@@ -462,6 +462,7 @@ button.chip-link:hover { background: var(--blue-100); transform: translateY(-1px
 .dg-fill, .dg-head { fill: var(--text); stroke: none; } .dg-hollow { fill: var(--card); stroke: var(--text); stroke-width: 2; }
 .dg-dot { fill: var(--text); }
 .dg-box rect { fill: var(--card-2); stroke: var(--blue-500); stroke-width: 2; }
+.dg-box.dg-water rect { fill: rgba(70, 150, 235, .28); stroke: none; }
 .dg-chip-body { fill: var(--blue-50); stroke: var(--blue-600); stroke-width: 2.2; }
 .dg-pin-end { fill: var(--card); stroke: var(--text); stroke-width: 1.5; }
 .dg-pin.used line { stroke: var(--green); stroke-width: 3; } .dg-pin.avoid line { stroke: var(--red); } .dg-pin.power line { stroke: var(--orange); } .dg-pin.free line { stroke: var(--grey); }

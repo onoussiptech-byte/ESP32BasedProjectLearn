@@ -192,6 +192,10 @@ Quiz: 8 questions, at least 4 types (match pin to role, which pin to avoid, divi
 
 Two pages only (kept short on purpose). p1: the two links (HTTP on the AQUA-NODE access point, JSON lines on Bluetooth SPP), diagram `aquanode-messages`, the 11 status fields, `JsonProtocol::buildStatus`, the four commands and their refusals. p2: the five alarms and `alarmCode` priority, diagram `aquanode-modes` (boot, AUTO, MANUAL, safety task), the ICD 4.6 safe defaults, `SafetyManager` interlocks, development, pitfalls, conclusion. Quiz: 8 questions, 6 types, 2 with a diagram.
 
+## 8d. Sub-lesson 3.1.6 (written in 1.1.0) "Safety around water"
+
+Two pages. p1: where the danger is (230 V only at the socket and adapter, low-voltage rails behind the 3 A fuse, water, power cuts), diagram `safe-rig` (RCD socket, adapter on a shelf, closed box above the highest water level, power and signal zones, glands, drip loops), FAO 8.6 (added to the document index) and 4.1. p2: checks before power-up, `cfg::level` and `LevelSwitch::update` (trip 0.3 s, return 3 s), tests, backup air, pitfalls, conclusion. Quiz: 8 questions, 6 types, 2 with the drawing.
+
 ## 9. Order of work
 
 1. Overview, Account, Settings, workspace switch, separate scores, recovery code removed, Tabs 3 and 4 with all titles (EN/FR).
