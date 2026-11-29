@@ -196,6 +196,10 @@ Two pages only (kept short on purpose). p1: the two links (HTTP on the AQUA-NODE
 
 Two pages. p1: where the danger is (230 V only at the socket and adapter, low-voltage rails behind the 3 A fuse, water, power cuts), diagram `safe-rig` (RCD socket, adapter on a shelf, closed box above the highest water level, power and signal zones, glands, drip loops), FAO 8.6 (added to the document index) and 4.1. p2: checks before power-up, `cfg::level` and `LevelSwitch::update` (trip 0.3 s, return 3 s), tests, backup air, pitfalls, conclusion. Quiz: 8 questions, 6 types, 2 with the drawing.
 
+## 8e. Sub-lesson 3.1.7 (written in 1.2.0) "Installing PlatformIO, creating the project"
+
+Four pages. p1: what PlatformIO is, diagram `pio-toolchain` (project, VS Code, Core, registry, espressif32@8.0.0, lib_deps, firmware.bin, USB-UART bridge, ESP32), words platform/board/framework/environment. p2: install VS Code, the PlatformIO IDE extension, the COM port and the CP210x/CH340 driver (ESP-IDF guide p112-113), internet once. p3: New Project (esp32dev, Arduino), the generated frame, the wizard platformio.ini and the first AquaNode lines (pinned platform), opening the team project, `pio project init`. p4: status bar, Project Tasks, Devices, pitfalls, conclusion. Quiz: 8 questions, 6 types, 2 with the drawing. Also fixed: online (Arduino) references no longer show "p. null".
+
 ## 9. Order of work
 
 1. Overview, Account, Settings, workspace switch, separate scores, recovery code removed, Tabs 3 and 4 with all titles (EN/FR).
