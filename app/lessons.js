@@ -86,9 +86,9 @@
       case 'gallery': return h('div', { class: 'gallery' }, b.items.map((it) => h('section', { class: 'gal-card' },
         it.name ? UI.figureBlock(it.name, null) : h('div', { class: 'gal-icon' }, icon(it.icon)),
         h('div', { class: 'gal-text' }, h('b', null, L(it.title)), h('p', null, rich(it.text)),
-          it.ref ? h('p', { class: 'gal-ref' }, icon('file-text'), UI.docLink(t('src.' + it.ref.doc) + ' · ' + t('learn.page.short', { n: it.ref.page }), it.ref.url)) : null))));
+          it.ref ? h('p', { class: 'gal-ref' }, icon('file-text'), UI.docLink(t('src.' + it.ref.doc) + (it.ref.page ? ' · ' + t('learn.page.short', { n: it.ref.page }) : ''), it.ref.url)) : null))));
       case 'refs': return h('div', { class: 'refs' }, icon('book-marked'), h('span', { class: 'refs-label' }, t('learn.refs')),
-        b.items.map((s) => h('span', { class: 'ref-chip' }, UI.docLink(t('src.' + s.doc) + ' · ' + s.section + ' · ' + t('learn.page.short', { n: s.page }), s.url))));
+        b.items.map((s) => h('span', { class: 'ref-chip' }, UI.docLink(t('src.' + s.doc) + ' · ' + s.section + (s.page ? ' · ' + t('learn.page.short', { n: s.page }) : ''), s.url))));
       case 'code': return UI.codeBlock(b.lang || 'plain', b.code, b.caption ? L(b.caption) : null);
       default: return null;
     }
