@@ -1,0 +1,1149 @@
+{
+ "id": "t3.l01.s08",
+ "summary": {
+  "en": "Velxio runs real ESP32 firmware on a simulated board in your browser. Meet its interface, run a first example, add parts and wires, read the Serial monitor, and build an AquaNode test bench with stand-in parts.",
+  "fr": "Velxio exécute un vrai firmware ESP32 sur une carte simulée dans votre navigateur. Découvrez son interface, lancez un premier exemple, ajoutez composants et fils, lisez le moniteur série, et montez un banc d’essai AquaNode avec des composants de remplacement."
+ },
+ "goals": [
+  {
+   "en": "Say what Velxio is, how it simulates an ESP32 and its circuit, and what the free plan allows.",
+   "fr": "Dire ce qu’est Velxio, comment il simule un ESP32 et son circuit, et ce que permet l’offre gratuite."
+  },
+  {
+   "en": "Find your way in the interface: files, code, canvas, toolbar, Output and Serial monitor.",
+   "fr": "S’orienter dans l’interface : fichiers, code, schéma, barre d’outils, Output et moniteur série."
+  },
+  {
+   "en": "Add a part, wire it, run the simulation and read or send serial messages.",
+   "fr": "Ajouter un composant, le câbler, lancer la simulation et lire ou envoyer des messages série."
+  },
+  {
+   "en": "Replace AquaNode’s missing parts with stand-ins on the real pins, and know Velxio’s limits (Wi-Fi as a client, no Bluetooth).",
+   "fr": "Remplacer les composants absents d’AquaNode par des équivalents sur les vraies broches, et connaître les limites de Velxio (Wi-Fi en client, pas de Bluetooth)."
+  }
+ ],
+ "pages": [
+  {
+   "id": "p1",
+   "title": {
+    "en": "What Velxio is",
+    "fr": "Ce qu’est Velxio"
+   },
+   "blocks": [
+    {
+     "type": "h",
+     "id": "why",
+     "text": {
+      "en": "1. Why this lesson",
+      "fr": "1. Pourquoi cette leçon"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "In [[3.1.7|t3.l01.s07/p1#chain]] you installed PlatformIO for the real board. But the parts are not always on the table, and a wrong wire can burn a pin. A **simulator** lets you try the code first. The project chose **Velxio**: free, open source, it runs in the web browser and simulates the ESP32 DevKit V1 that AquaNode uses.",
+      "fr": "En [[3.1.7|t3.l01.s07/p1#chain]], vous avez installé PlatformIO pour la vraie carte. Mais les composants ne sont pas toujours sur la table, et un mauvais fil peut détruire une broche. Un **simulateur** permet d’essayer le code d’abord. Le projet a choisi **Velxio** : gratuit, open source, il tourne dans le navigateur web et simule l’ESP32 DevKit V1 qu’utilise AquaNode."
+     }
+    },
+    {
+     "type": "facts",
+     "items": [
+      {
+       "value": "0",
+       "label": {
+        "en": "installation: open velxio.dev in the browser",
+        "fr": "installation : ouvrir velxio.dev dans le navigateur"
+       }
+      },
+      {
+       "value": "150+",
+       "label": {
+        "en": "parts: LEDs, sensors, motors, MOSFETs, instruments…",
+        "fr": "composants : LED, capteurs, moteurs, MOSFET, instruments…"
+       }
+      },
+      {
+       "value": "10",
+       "label": {
+        "en": "ESP32-family boards, among them the ESP32 DevKit V1",
+        "fr": "cartes de la famille ESP32, dont l’ESP32 DevKit V1"
+       }
+      },
+      {
+       "value": "AGPLv3",
+       "label": {
+        "en": "open-source licence",
+        "fr": "licence open source"
+       }
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "how",
+     "text": {
+      "en": "2. Useful concepts: how Velxio simulates",
+      "fr": "2. Notions utiles : comment Velxio simule"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Piece",
+       "fr": "Pièce"
+      },
+      {
+       "en": "What it does",
+       "fr": "Ce qu’elle fait"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "The compiler",
+        "fr": "Le compilateur"
+       },
+       {
+        "en": "Your sketch is compiled for real, with the Arduino core for the ESP32 (arduino-esp32 3.3.10): the same kind of firmware as on the board.",
+        "fr": "Votre programme est vraiment compilé, avec le cœur Arduino pour l’ESP32 (arduino-esp32 3.3.10) : le même genre de firmware que sur la carte."
+       }
+      ],
+      [
+       {
+        "en": "The ESP32 emulator",
+        "fr": "L’émulateur ESP32"
+       },
+       {
+        "en": "A QEMU machine on Velxio’s server runs that firmware instruction by instruction: GPIO, PWM (LEDC), ADC, I²C, SPI, UART, timers, Wi-Fi.",
+        "fr": "Une machine QEMU sur le serveur de Velxio exécute ce firmware instruction par instruction : GPIO, MLI (LEDC), ADC, I²C, SPI, UART, timers, Wi-Fi."
+       }
+      ],
+      [
+       {
+        "en": "The circuit solver",
+        "fr": "Le solveur de circuit"
+       },
+       {
+        "en": "Resistors, potentiometers, diodes, transistors and supplies are solved by a SPICE engine (ngspice) that runs together with the digital simulation.",
+        "fr": "Résistances, potentiomètres, diodes, transistors et alimentations sont calculés par un moteur SPICE (ngspice) qui tourne avec la simulation numérique."
+       }
+      ],
+      [
+       {
+        "en": "The parts",
+        "fr": "Les composants"
+       },
+       {
+        "en": "Each part on the canvas reacts to its pins: an LED lights when its pin is HIGH, a potentiometer sets the voltage that analogRead() sees.",
+        "fr": "Chaque composant du schéma réagit à ses broches : une LED s’allume quand sa broche est HIGH, un potentiomètre fixe la tension que voit analogRead()."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Velxio is used at [velxio.dev](https://velxio.dev) with no installation, or on your own computer with Docker. The free plan runs the Arduino, Raspberry Pi Pico and ESP32 boards; an account is needed to save projects, and private projects and some boards (Raspberry Pi Linux, STM32) are paid. Velxio changes quickly: its official guide is at [velxio.dev/docs](https://velxio.dev/docs/).",
+      "fr": "Velxio s’utilise sur [velxio.dev](https://velxio.dev) sans installation, ou sur votre ordinateur avec Docker. L’offre gratuite fait tourner les cartes Arduino, Raspberry Pi Pico et ESP32 ; un compte est nécessaire pour enregistrer des projets, et les projets privés et certaines cartes (Raspberry Pi Linux, STM32) sont payants. Velxio évolue vite : son guide officiel est sur [velxio.dev/docs](https://velxio.dev/docs/)."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "velxio-examples-gallery",
+     "caption": {
+      "en": "The examples gallery: hundreds of ready projects, filtered by board, level and topic. One click loads a project. (Screenshot from the Velxio project, AGPLv3.)",
+      "fr": "La galerie d’exemples : des centaines de projets prêts, filtrés par carte, niveau et thème. Un clic charge un projet. (Capture du projet Velxio, AGPLv3.)"
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "A simulator does not replace the bench",
+      "fr": "Un simulateur ne remplace pas le banc"
+     },
+     "text": {
+      "en": "Velxio checks the logic of the code and the wiring. pH drift, sensor noise, the minimum flow of the YF-S201 and the start-up of a real pump must still be measured on a real breadboard.",
+      "fr": "Velxio vérifie la logique du code et le câblage. La dérive du pH, le bruit des capteurs, le débit minimum du YF-S201 et le démarrage d’une vraie pompe doivent toujours être mesurés sur une vraie platine."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "doc": "arduino",
+     "page": "getting_started",
+     "section": "Supported IDEs"
+    },
+    {
+     "doc": "datasheet",
+     "section": "2.2 Pin Overview"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": {
+    "en": "The interface and a first ESP32 run",
+    "fr": "L’interface et un premier essai ESP32"
+   },
+   "blocks": [
+    {
+     "type": "h",
+     "id": "interface",
+     "text": {
+      "en": "The editor, piece by piece",
+      "fr": "L’éditeur, pièce par pièce"
+     }
+    },
+    {
+     "type": "figure",
+     "name": "velxio-stepper-canvas",
+     "caption": {
+      "en": "An ESP32 DevKit V1 driving a stepper motor through an A4988 driver. Left: the workspace with sketch.ino and libraries.json. Middle: the code. Right: the canvas, with the SPICE badge and the small tool bar under the selected board.",
+      "fr": "Un ESP32 DevKit V1 qui pilote un moteur pas à pas par un pilote A4988. À gauche : l’espace de travail avec sketch.ino et libraries.json. Au milieu : le code. À droite : le schéma, avec le badge SPICE et la petite barre d’outils sous la carte sélectionnée."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Element",
+       "fr": "Élément"
+      },
+      {
+       "en": "Use",
+       "fr": "Usage"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Menu File · Edit · View · Account · Help",
+        "fr": "Menu File · Edit · View · Account · Help"
+       },
+       {
+        "en": "Projects, settings, your account and the help pages.",
+        "fr": "Projets, réglages, votre compte et les pages d’aide."
+       }
+      ],
+      [
+       {
+        "en": "The first buttons of the toolbar",
+        "fr": "Les premiers boutons de la barre"
+       },
+       {
+        "en": "Show the files, the code, or code and circuit side by side.",
+        "fr": "Montrer les fichiers, le code, ou le code et le schéma côte à côte."
+       }
+      ],
+      [
+       {
+        "en": "Language list (Arduino C++)",
+        "fr": "Liste des langages (Arduino C++)"
+       },
+       {
+        "en": "Arduino C++, MicroPython or ESP-IDF on the ESP32. AquaNode uses Arduino C++.",
+        "fr": "Arduino C++, MicroPython ou ESP-IDF sur l’ESP32. AquaNode utilise Arduino C++."
+       }
+      ],
+      [
+       {
+        "en": "Wrench · ▶ · ■ · ↻",
+        "fr": "Clé · ▶ · ■ · ↻"
+       },
+       {
+        "en": "**Compile** (Ctrl+B), **Run** (compiles if needed, then starts), **Stop**, **Reset** (restarts the firmware from the top).",
+        "fr": "**Compile** (Ctrl+B), **Run** (compile si besoin, puis démarre), **Stop**, **Reset** (redémarre le firmware depuis le début)."
+       }
+      ],
+      [
+       {
+        "en": "Libraries · Output (>_)",
+        "fr": "Libraries · Output (>_)"
+       },
+       {
+        "en": "Add Arduino libraries; show or hide the compiler messages.",
+        "fr": "Ajouter des bibliothèques Arduino ; montrer ou cacher les messages du compilateur."
+       }
+      ],
+      [
+       {
+        "en": "Board list (ESP32 DevKit V1)",
+        "fr": "Liste des cartes (ESP32 DevKit V1)"
+       },
+       {
+        "en": "Which board the code is for.",
+        "fr": "Pour quelle carte est le code."
+       }
+      ],
+      [
+       {
+        "en": "Serial (screen) · Scope (wave) · + (Add)",
+        "fr": "Serial (écran) · Scope (onde) · + (Add)"
+       },
+       {
+        "en": "Open the Serial monitor, open the oscilloscope, add a part. A Wi-Fi icon appears while a Wi-Fi sketch runs.",
+        "fr": "Ouvrir le moniteur série, ouvrir l’oscilloscope, ajouter un composant. Une icône Wi-Fi apparaît pendant qu’un programme Wi-Fi tourne."
+       }
+      ],
+      [
+       {
+        "en": "Bottom: OUTPUT and Serial monitor",
+        "fr": "En bas : OUTPUT et moniteur série"
+       },
+       {
+        "en": "Compilation messages on the left; what the board prints on the right, one tab per board.",
+        "fr": "Les messages de compilation à gauche ; ce que la carte écrit à droite, un onglet par carte."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "first-run",
+     "text": {
+      "en": "3. The code: a first ESP32 run",
+      "fr": "3. Le code : un premier essai ESP32"
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Open the example",
+        "fr": "Ouvrir l’exemple"
+       },
+       "text": {
+        "en": "Go to [velxio.dev/example/esp32-blink-led](https://velxio.dev/example/esp32-blink-led): an ESP32 DevKit V1, the on-board LED on GPIO2, and a red LED on GPIO4 through a resistor.",
+        "fr": "Aller sur [velxio.dev/example/esp32-blink-led](https://velxio.dev/example/esp32-blink-led) : un ESP32 DevKit V1, la LED de la carte sur GPIO2, et une LED rouge sur GPIO4 par une résistance."
+       }
+      },
+      {
+       "title": {
+        "en": "Press ▶ Run",
+        "fr": "Appuyer sur ▶ Run"
+       },
+       "text": {
+        "en": "Velxio compiles, then boots the firmware. The first ESP32 build can take a few minutes; the next ones take seconds.",
+        "fr": "Velxio compile, puis démarre le firmware. La première compilation ESP32 peut prendre quelques minutes ; les suivantes quelques secondes."
+       }
+      },
+      {
+       "title": {
+        "en": "Read the two panels",
+        "fr": "Lire les deux panneaux"
+       },
+       "text": {
+        "en": "OUTPUT ends with **✓ Compilation successful**; the Serial monitor shows the ESP32 boot lines, then **LED ON / LED OFF**, while the LEDs blink on the canvas.",
+        "fr": "OUTPUT finit par **✓ Compilation successful** ; le moniteur série montre les lignes de démarrage de l’ESP32, puis **LED ON / LED OFF**, pendant que les LED clignotent sur le schéma."
+       }
+      },
+      {
+       "title": {
+        "en": "Change and run again",
+        "fr": "Modifier et relancer"
+       },
+       "text": {
+        "en": "Change `delay(1000)` to `delay(100)`, press ▶ again: the LEDs blink faster.",
+        "fr": "Remplacer `delay(1000)` par `delay(100)`, appuyer encore sur ▶ : les LED clignotent plus vite."
+       }
+      }
+     ]
+    },
+    {
+     "type": "figure",
+     "name": "velxio-blink-run",
+     "caption": {
+      "en": "ESP32 Blink running: the red LED on GPIO4 is lit, OUTPUT shows the firmware size and “Compilation successful”, the Serial monitor prints LED ON / LED OFF at 115200 baud.",
+      "fr": "ESP32 Blink en marche : la LED rouge sur GPIO4 est allumée, OUTPUT montre la taille du firmware et « Compilation successful », le moniteur série affiche LED ON / LED OFF à 115200 bauds."
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": {
+      "en": "The SPICE badge",
+      "fr": "Le badge SPICE"
+     },
+     "text": {
+      "en": "The small yellow badge above the board (“SPICE 4 nets | 0 ms”) tells how many electrical nodes the circuit solver found and how long it took. A wire that does not land on a pin is simply not counted.",
+      "fr": "Le petit badge jaune au-dessus de la carte (« SPICE 4 nets | 0 ms ») indique combien de nœuds électriques le solveur a trouvés et le temps de calcul. Un fil qui ne tombe pas sur une broche n’est simplement pas compté."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "doc": "arduino",
+     "page": "api/gpio",
+     "section": "pinMode"
+    },
+    {
+     "doc": "idf",
+     "section": "ESP32-DevKitC V4 Getting Started Guide"
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": {
+    "en": "Parts, wires, Serial, libraries and projects",
+    "fr": "Composants, fils, série, bibliothèques et projets"
+   },
+   "blocks": [
+    {
+     "type": "h",
+     "id": "parts",
+     "text": {
+      "en": "Adding and wiring parts",
+      "fr": "Ajouter et câbler des composants"
+     }
+    },
+    {
+     "type": "figure",
+     "name": "velxio-component-picker",
+     "caption": {
+      "en": "The Add Component window: type in the search box or choose a category, then click a card. Cards marked PRO need a paid plan. (Screenshot from the Velxio project, AGPLv3.)",
+      "fr": "La fenêtre Add Component : écrire dans la recherche ou choisir une catégorie, puis cliquer sur une carte. Les cartes marquées PRO demandent une offre payante. (Capture du projet Velxio, AGPLv3.)"
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Add",
+        "fr": "Ajouter"
+       },
+       "text": {
+        "en": "Click **+** (Add) in the toolbar or on the canvas, search “LED”, click the card: the part appears. Drag it to place it.",
+        "fr": "Cliquer sur **+** (Add) dans la barre ou sur le schéma, chercher « LED », cliquer sur la carte : le composant apparaît. Le faire glisser pour le placer."
+       }
+      },
+      {
+       "title": {
+        "en": "Wire",
+        "fr": "Câbler"
+       },
+       "text": {
+        "en": "Click a pin, then click the other pin: the wire follows right angles. **Esc** cancels a wire; click a wire and press **Delete** to remove it. While drawing, a number key changes the colour (2 red, 5 green, 6 blue…).",
+        "fr": "Cliquer sur une broche, puis sur l’autre broche : le fil suit des angles droits. **Échap** annule un fil ; cliquer sur un fil et appuyer sur **Suppr** pour l’enlever. Pendant le tracé, une touche chiffre change la couleur (2 rouge, 5 vert, 6 bleu…)."
+       }
+      },
+      {
+       "title": {
+        "en": "Set its properties",
+        "fr": "Régler ses propriétés"
+       },
+       "text": {
+        "en": "Right-click a part to open its inspector: properties (resistance, colour…), pinout, datasheet, rotate, delete. A selected part also shows a small tool bar under it.",
+        "fr": "Clic droit sur un composant pour ouvrir son inspecteur : propriétés (résistance, couleur…), brochage, fiche technique, rotation, suppression. Un composant sélectionné montre aussi une petite barre d’outils dessous."
+       }
+      },
+      {
+       "title": {
+        "en": "Interact while it runs",
+        "fr": "Agir pendant la simulation"
+       },
+       "text": {
+        "en": "During a run you can turn a potentiometer, press a button or slide a switch: the firmware sees the change on its pin at once.",
+        "fr": "Pendant la simulation, vous pouvez tourner un potentiomètre, appuyer sur un bouton ou faire glisser un interrupteur : le firmware voit le changement sur sa broche aussitôt."
+       }
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "serial",
+     "text": {
+      "en": "The Serial monitor and the oscilloscope",
+      "fr": "Le moniteur série et l’oscilloscope"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The Serial monitor shows what the board prints with `Serial.print()`. Its speed must match `Serial.begin(115200)`. To send a line to the board, type it in **Type message to send…**, choose the line ending (**Newline** for AquaNode’s JSON commands) and press **Send**. The **Scope** button opens an oscilloscope that traces a pin over time: useful to see PWM.",
+      "fr": "Le moniteur série montre ce que la carte écrit avec `Serial.print()`. Sa vitesse doit correspondre à `Serial.begin(115200)`. Pour envoyer une ligne à la carte, l’écrire dans **Type message to send…**, choisir la fin de ligne (**Newline** pour les commandes JSON d’AquaNode) et appuyer sur **Send**. Le bouton **Scope** ouvre un oscilloscope qui trace une broche dans le temps : utile pour voir la MLI."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "velxio-oscilloscope",
+     "caption": {
+      "en": "The oscilloscope under the Serial monitor, tracing GPIO2 of the ESP32 (Add Channel, Time/div, Trigger). (Screenshot from the Velxio project, AGPLv3.)",
+      "fr": "L’oscilloscope sous le moniteur série, qui trace GPIO2 de l’ESP32 (Add Channel, Time/div, Trigger). (Capture du projet Velxio, AGPLv3.)"
+     }
+    },
+    {
+     "type": "h",
+     "id": "libraries",
+     "text": {
+      "en": "Libraries and projects",
+      "fr": "Bibliothèques et projets"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "en": "**Libraries**: search the Arduino library registry and add one to the board; it is written in `libraries.json`, then `#include` it as usual. The error “No such file or directory” on a header means the library is not added yet.",
+       "fr": "**Libraries** : chercher dans le registre des bibliothèques Arduino et en ajouter une à la carte ; elle est écrite dans `libraries.json`, puis on l’inclut avec `#include` comme d’habitude. L’erreur « No such file or directory » sur un en-tête signifie que la bibliothèque n’est pas encore ajoutée."
+      },
+      {
+       "en": "**Files**: the workspace can hold several `.ino`, `.h` and `.cpp` files, created with the icons above the file tree.",
+       "fr": "**Fichiers** : l’espace de travail peut contenir plusieurs fichiers `.ino`, `.h` et `.cpp`, créés avec les icônes au-dessus de l’arborescence."
+      },
+      {
+       "en": "**Save** with the save icon or Ctrl+S (account needed): Public projects are free and can be shared by their link. The open icon also loads `.vlx` files and Wokwi `.zip` archives.",
+       "fr": "**Enregistrer** avec l’icône de sauvegarde ou Ctrl+S (compte nécessaire) : les projets publics sont gratuits et se partagent par leur lien. L’icône d’ouverture charge aussi les fichiers `.vlx` et les archives Wokwi `.zip`."
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "doc": "arduino",
+     "page": "api/gpio",
+     "section": "digitalRead"
+    },
+    {
+     "doc": "arduino",
+     "page": "api/adc",
+     "section": "analogRead"
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "title": {
+    "en": "AquaNode on Velxio, pitfalls and conclusion",
+    "fr": "AquaNode sur Velxio, pièges et conclusion"
+   },
+   "blocks": [
+    {
+     "type": "h",
+     "id": "bench",
+     "text": {
+      "en": "4. Development: an AquaNode test bench with stand-ins",
+      "fr": "4. Développement : un banc d’essai AquaNode avec des équivalents"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Velxio has no DS18B20, no ADS1115, no pH probe, no YF-S201 and no float switch. We keep **the real AquaNode pins** and put a simple part on each one. **Tap a part** of the drawing.",
+      "fr": "Velxio n’a ni DS18B20, ni ADS1115, ni sonde pH, ni YF-S201, ni flotteur. Nous gardons **les vraies broches d’AquaNode** et mettons un composant simple sur chacune. **Touchez un composant** du dessin."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "velxio-bench",
+     "caption": {
+      "en": "The AquaNode bench in Velxio: potentiometer for pH, signal generator for flow, slide switch for the float, LEDs for the four outputs.",
+      "fr": "Le banc AquaNode dans Velxio : potentiomètre pour le pH, générateur pour le débit, interrupteur pour le flotteur, LED pour les quatre sorties."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Real part",
+       "fr": "Composant réel"
+      },
+      {
+       "en": "Stand-in in Velxio",
+       "fr": "Équivalent dans Velxio"
+      },
+      {
+       "en": "Pin",
+       "fr": "Broche"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "pH probe + PH-4502C + ADS1115",
+        "fr": "Sonde pH + PH-4502C + ADS1115"
+       },
+       {
+        "en": "Potentiometer, 0 to 3.3 V",
+        "fr": "Potentiomètre, 0 à 3,3 V"
+       },
+       "GPIO35"
+      ],
+      [
+       "YF-S201",
+       {
+        "en": "Signal generator, square wave (about 7.5 Hz per L/min)",
+        "fr": "Générateur de signal, carré (environ 7,5 Hz par L/min)"
+       },
+       "GPIO34"
+      ],
+      [
+       {
+        "en": "Float switch",
+        "fr": "Flotteur"
+       },
+       {
+        "en": "Slide switch (or pushbutton) to GND",
+        "fr": "Interrupteur à glissière (ou bouton) vers GND"
+       },
+       "GPIO27"
+      ],
+      [
+       "DS18B20",
+       {
+        "en": "Not available: a fixed value in code, or an NTC thermistor on an ADC pin",
+        "fr": "Absent : une valeur fixe dans le code, ou une thermistance CTN sur une broche ADC"
+       }
+      ,
+       "—"
+      ],
+      [
+       {
+        "en": "Pumps and heater through IRLZ44N",
+        "fr": "Pompes et chauffage par IRLZ44N"
+       },
+       {
+        "en": "LED + 220 Ω (IRF540 and 2N7000 MOSFETs and the 1N5819 diode also exist)",
+        "fr": "LED + 220 Ω (les MOSFET IRF540 et 2N7000 et la diode 1N5819 existent aussi)"
+       },
+       "25, 26, 33, 32"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "A short sketch tries three of them. It uses the PWM functions of the Arduino core 3.x (`ledcAttach`, `ledcWrite`), the same as AquaNode:",
+      "fr": "Un court programme en essaie trois. Il utilise les fonctions MLI du cœur Arduino 3.x (`ledcAttach`, `ledcWrite`), les mêmes qu’AquaNode :"
+     }
+    },
+    {
+     "type": "code",
+     "lang": "cpp",
+     "caption": {
+      "en": "sketch.ino: pot = pH, slide switch = float, LED = pump",
+      "fr": "sketch.ino : potentiomètre = pH, interrupteur = flotteur, LED = pompe"
+     },
+     "code": "const int PH_PIN = 35, FLOAT_PIN = 27, PUMP_PIN = 25;   // the real AquaNode pins\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(FLOAT_PIN, INPUT_PULLUP);        // switch to GND: LOW = low water\n  ledcAttach(PUMP_PIN, 20000, 10);         // 20 kHz PWM, 10 bits (0..1023)\n}\n\nvoid loop() {\n  int raw = analogRead(PH_PIN);            // 0..4095 for 0..3.3 V\n  float ph = raw * 14.0f / 4095.0f;        // stand-in: knob position as a pH\n  bool lowWater = digitalRead(FLOAT_PIN) == LOW;\n  ledcWrite(PUMP_PIN, lowWater ? 0 : 614); // about 60 %, OFF on low water\n  Serial.printf(\"pH %.2f  level %s  pump %s\\n\", ph,\n                lowWater ? \"LOW\" : \"OK\", lowWater ? \"OFF\" : \"60%\");\n  delay(1000);\n}"
+    },
+    {
+     "type": "h",
+     "id": "wifi",
+     "text": {
+      "en": "5. Wi-Fi in Velxio, and what is missing",
+      "fr": "5. Le Wi-Fi dans Velxio, et ce qui manque"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "In Velxio the ESP32 joins a simulated network **as a client** (station): **Velxio-GUEST**, open, is one of the built-in networks, and it reaches the internet. The simulated ESP32 cannot create its own access point, so AquaNode’s `SIM_MODE` joins a network instead of starting `AQUA-NODE`, with the same web pages. While a Wi-Fi sketch runs, a Wi-Fi icon in the toolbar opens the ESP32’s own web page through Velxio’s gateway. Treat **Bluetooth as not available** in simulation; test it on the real board.",
+      "fr": "Dans Velxio, l’ESP32 rejoint un réseau simulé **en client** (station) : **Velxio-GUEST**, ouvert, est l’un des réseaux intégrés, et il atteint internet. L’ESP32 simulé ne peut pas créer son propre point d’accès : le `SIM_MODE` d’AquaNode rejoint donc un réseau au lieu de lancer `AQUA-NODE`, avec les mêmes pages web. Pendant qu’un programme Wi-Fi tourne, une icône Wi-Fi de la barre ouvre la page web de l’ESP32 par la passerelle de Velxio. Considérez **le Bluetooth comme absent** en simulation ; testez-le sur la vraie carte."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "velxio-esp32-wifi-mqtt",
+     "caption": {
+      "en": "An ESP32 joins Velxio-GUEST, gets an IP address, and exchanges MQTT messages with a public broker; the Wi-Fi icon is in the toolbar. (Screenshot from the Velxio project, AGPLv3.)",
+      "fr": "Un ESP32 rejoint Velxio-GUEST, reçoit une adresse IP et échange des messages MQTT avec un serveur public ; l’icône Wi-Fi est dans la barre. (Capture du projet Velxio, AGPLv3.)"
+     }
+    },
+    {
+     "type": "h",
+     "id": "pitfalls",
+     "text": {
+      "en": "6. Pitfalls",
+      "fr": "6. Pièges"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Pitfall",
+       "fr": "Piège"
+      },
+      {
+       "en": "What to do",
+       "fr": "Que faire"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "The Serial monitor stays empty",
+        "fr": "Le moniteur série reste vide"
+       },
+       {
+        "en": "Call `Serial.begin(115200)` in setup() and use the same speed in the monitor.",
+        "fr": "Appeler `Serial.begin(115200)` dans setup() et choisir la même vitesse dans le moniteur."
+       }
+      ],
+      [
+       {
+        "en": "A sketch with ledcSetup() or ledcAttachPin() does not compile",
+        "fr": "Un programme avec ledcSetup() ou ledcAttachPin() ne compile pas"
+       },
+       {
+        "en": "Those are the old 2.x functions; use `ledcAttach(pin, freq, bits)` and `ledcWrite(pin, duty)`.",
+        "fr": "Ce sont les anciennes fonctions 2.x ; utiliser `ledcAttach(pin, freq, bits)` et `ledcWrite(pin, duty)`."
+       }
+      ],
+      [
+       {
+        "en": "A wire seems connected but nothing happens",
+        "fr": "Un fil semble branché mais rien ne se passe"
+       },
+       {
+        "en": "Its end did not land on a pin: zoom in and draw it again from pin to pin.",
+        "fr": "Son bout n’est pas tombé sur une broche : zoomer et le retracer de broche à broche."
+       }
+      ],
+      [
+       {
+        "en": "A 5 V part on an ESP32 pin",
+        "fr": "Un composant 5 V sur une broche de l’ESP32"
+       },
+       {
+        "en": "The simulation forgives it, the real board does not: keep the 3.3 V rule and the dividers of 3.1.4.",
+        "fr": "La simulation le pardonne, la vraie carte non : garder la règle des 3,3 V et les ponts de 3.1.4."
+       }
+      ],
+      [
+       {
+        "en": "Believing the simulated values",
+        "fr": "Croire les valeurs simulées"
+       },
+       {
+        "en": "Velxio checks logic and wiring; real noise, drift and pump start-up are checked on the bench.",
+        "fr": "Velxio vérifie la logique et le câblage ; le bruit réel, la dérive et le démarrage de la pompe se vérifient sur le banc."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "conclusion",
+     "text": {
+      "en": "7. Conclusion",
+      "fr": "7. Conclusion"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "en": "Velxio compiles the real sketch and runs it on an emulated ESP32, with a SPICE solver for the analog parts, in the browser.",
+       "fr": "Velxio compile le vrai programme et l’exécute sur un ESP32 émulé, avec un solveur SPICE pour l’analogique, dans le navigateur."
+      },
+      {
+       "en": "Run with ▶, read OUTPUT and the Serial monitor, add parts with +, wire pin to pin, change values while it runs.",
+       "fr": "Lancer avec ▶, lire OUTPUT et le moniteur série, ajouter avec +, câbler de broche à broche, changer des valeurs pendant la simulation."
+      },
+      {
+       "en": "For AquaNode: potentiometer on 35, signal generator on 34, slide switch on 27, LEDs on 25, 26, 33, 32; Wi-Fi as a client, no Bluetooth.",
+       "fr": "Pour AquaNode : potentiomètre sur 35, générateur sur 34, interrupteur sur 27, LED sur 25, 26, 33, 32 ; Wi-Fi en client, pas de Bluetooth."
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Next, in 3.1.9, we follow what happens between the source files and the firmware: compiling and linking.",
+      "fr": "Ensuite, en 3.1.9, nous suivons ce qui se passe entre les fichiers source et le firmware : compiler et lier."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "arduino",
+       "page": "api/ledc",
+       "section": "ledcAttach"
+      },
+      {
+       "doc": "arduino",
+       "page": "api/wifi",
+       "section": "Working as STA"
+      },
+      {
+       "doc": "datasheet",
+       "section": "2.3.1 Restrictions for GPIOs and RTC_GPIOs"
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "doc": "arduino",
+     "page": "api/ledc",
+     "section": "ledcAttach"
+    },
+    {
+     "doc": "arduino",
+     "page": "api/wifi",
+     "section": "Working as STA"
+    },
+    {
+     "doc": "datasheet",
+     "section": "2.3.1 Restrictions for GPIOs and RTC_GPIOs"
+    }
+   ]
+  }
+ ],
+ "quiz": {
+  "questions": [
+   {
+    "id": "q1",
+    "type": "single",
+    "diagram": {
+     "name": "velxio-bench",
+     "caption": {
+      "en": "The AquaNode bench in Velxio.",
+      "fr": "Le banc AquaNode dans Velxio."
+     }
+    },
+    "prompt": {
+     "en": "Which part stands in for the pH probe, and on which pin?",
+     "fr": "Quel composant remplace la sonde pH, et sur quelle broche ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "The potentiometer, on GPIO35",
+       "fr": "Le potentiomètre, sur GPIO35"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "The signal generator, on GPIO34",
+       "fr": "Le générateur de signal, sur GPIO34"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "The slide switch, on GPIO27",
+       "fr": "L’interrupteur à glissière, sur GPIO27"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "An ADS1115, on GPIO21",
+       "fr": "Un ADS1115, sur GPIO21"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Velxio has no pH probe and no ADS1115, so a potentiometer gives 0 to 3.3 V on GPIO35, the firmware’s fallback pH pin.",
+     "fr": "Velxio n’a ni sonde pH ni ADS1115 : un potentiomètre donne 0 à 3,3 V sur GPIO35, la broche pH de secours du firmware."
+    }
+   },
+   {
+    "id": "q2",
+    "type": "multi",
+    "prompt": {
+     "en": "Which statements about how Velxio simulates an ESP32 are true? Choose all that apply.",
+     "fr": "Quelles affirmations sur la façon dont Velxio simule un ESP32 sont vraies ? Choisissez toutes les bonnes réponses."
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "The sketch is really compiled with the Arduino core for the ESP32",
+       "fr": "Le programme est vraiment compilé avec le cœur Arduino pour l’ESP32"
+      }
+     },
+     {
+      "id": "b",
+      "correct": true,
+      "text": {
+       "en": "An emulator (QEMU) runs the firmware instruction by instruction",
+       "fr": "Un émulateur (QEMU) exécute le firmware instruction par instruction"
+      }
+     },
+     {
+      "id": "c",
+      "correct": true,
+      "text": {
+       "en": "Resistors and potentiometers are solved by a SPICE engine",
+       "fr": "Résistances et potentiomètres sont calculés par un moteur SPICE"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "The real board must be plugged into the computer",
+       "fr": "La vraie carte doit être branchée à l’ordinateur"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "It reads the platformio.ini of the project",
+       "fr": "Il lit le platformio.ini du projet"
+      }
+     },
+     {
+      "id": "f",
+      "text": {
+       "en": "It guesses the result without compiling",
+       "fr": "Il devine le résultat sans compiler"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Velxio compiles the sketch for real, runs it on an emulated ESP32 and solves the analog parts with SPICE. No board is needed, and it builds Arduino sketches, not PlatformIO projects.",
+     "fr": "Velxio compile vraiment le programme, l’exécute sur un ESP32 émulé et calcule l’analogique avec SPICE. Aucune carte n’est nécessaire, et il compile des programmes Arduino, pas des projets PlatformIO."
+    }
+   },
+   {
+    "id": "q3",
+    "type": "order",
+    "prompt": {
+     "en": "Put the steps of a first simulation in order.",
+     "fr": "Mettez dans l’ordre les étapes d’une première simulation."
+    },
+    "items": [
+     {
+      "id": "board",
+      "text": {
+       "en": "Choose the board ESP32 DevKit V1",
+       "fr": "Choisir la carte ESP32 DevKit V1"
+      }
+     },
+     {
+      "id": "code",
+      "text": {
+       "en": "Write the sketch",
+       "fr": "Écrire le programme"
+      }
+     },
+     {
+      "id": "add",
+      "text": {
+       "en": "Add the parts with +",
+       "fr": "Ajouter les composants avec +"
+      }
+     },
+     {
+      "id": "wire",
+      "text": {
+       "en": "Wire them pin to pin",
+       "fr": "Les câbler de broche à broche"
+      }
+     },
+     {
+      "id": "run",
+      "text": {
+       "en": "Press ▶ Run and read the Serial monitor",
+       "fr": "Appuyer sur ▶ Run et lire le moniteur série"
+      }
+     }
+    ],
+    "explain": {
+     "en": "The board first, then the code and the circuit; Run compiles and starts, and the Serial monitor shows the result.",
+     "fr": "D’abord la carte, puis le code et le circuit ; Run compile et démarre, et le moniteur série montre le résultat."
+    }
+   },
+   {
+    "id": "q4",
+    "type": "truefalse",
+    "answer": false,
+    "prompt": {
+     "en": "In Velxio, the simulated ESP32 can create its own Wi-Fi access point AQUA-NODE, like the real board.",
+     "fr": "Dans Velxio, l’ESP32 simulé peut créer son propre point d’accès Wi-Fi AQUA-NODE, comme la vraie carte."
+    },
+    "explain": {
+     "en": "False. The simulated ESP32 joins a network as a client (for example Velxio-GUEST). That is why AquaNode has SIM_MODE.",
+     "fr": "Faux. L’ESP32 simulé rejoint un réseau en client (par exemple Velxio-GUEST). C’est pourquoi AquaNode a un SIM_MODE."
+    }
+   },
+   {
+    "id": "q5",
+    "type": "fill_blank",
+    "prompt": {
+     "en": "Complete the text by tapping a word for each blank.",
+     "fr": "Complétez le texte en touchant un mot pour chaque trou."
+    },
+    "template": {
+     "en": "The wrench button is {1}; ▶ is {2}. What Serial.println() writes appears in the {3}. A new part is added with {4}.",
+     "fr": "Le bouton clé est {1} ; ▶ est {2}. Ce qu’écrit Serial.println() apparaît dans le {3}. Un nouveau composant s’ajoute avec {4}."
+    },
+    "choices": [
+     {
+      "id": "compile",
+      "text": {
+       "en": "Compile",
+       "fr": "Compile"
+      }
+     },
+     {
+      "id": "run",
+      "text": {
+       "en": "Run",
+       "fr": "Run"
+      }
+     },
+     {
+      "id": "serial",
+      "text": {
+       "en": "Serial monitor",
+       "fr": "moniteur série"
+      }
+     },
+     {
+      "id": "add",
+      "text": {
+       "en": "+ (Add)",
+       "fr": "+ (Add)"
+      }
+     },
+     {
+      "id": "libs",
+      "text": {
+       "en": "Libraries",
+       "fr": "Libraries"
+      }
+     }
+    ],
+    "blanks": {
+     "1": "compile",
+     "2": "run",
+     "3": "serial",
+     "4": "add"
+    },
+    "explain": {
+     "en": "Wrench = Compile, ▶ = Run, Serial.println() goes to the Serial monitor, and + opens Add Component. Libraries adds Arduino libraries.",
+     "fr": "Clé = Compile, ▶ = Run, Serial.println() va dans le moniteur série, et + ouvre Add Component. Libraries ajoute des bibliothèques Arduino."
+    }
+   },
+   {
+    "id": "q6",
+    "type": "code_output",
+    "prompt": {
+     "en": "The knob is at mid-travel (analogRead returns 2048) and the slide switch is open. Which line does the bench sketch print?",
+     "fr": "Le bouton est à mi-course (analogRead renvoie 2048) et l’interrupteur est ouvert. Quelle ligne le programme du banc écrit-il ?"
+    },
+    "code": {
+     "lang": "cpp",
+     "text": "int raw = analogRead(PH_PIN);            // 2048\nfloat ph = raw * 14.0f / 4095.0f;\nbool lowWater = digitalRead(FLOAT_PIN) == LOW;   // pull-up, switch open\nSerial.printf(\"pH %.2f  level %s  pump %s\\n\", ph,\n              lowWater ? \"LOW\" : \"OK\", lowWater ? \"OFF\" : \"60%\");"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": "pH 7.00  level OK  pump 60%"
+     },
+     {
+      "id": "b",
+      "text": "pH 7.00  level LOW  pump OFF"
+     },
+     {
+      "id": "c",
+      "text": "pH 2048.00  level OK  pump 60%"
+     },
+     {
+      "id": "d",
+      "text": "pH 14.00  level OK  pump 60%"
+     }
+    ],
+    "explain": {
+     "en": "2048 × 14 / 4095 ≈ 7.00. An open switch leaves the pull-up HIGH, so the level is OK and the pump runs.",
+     "fr": "2048 × 14 / 4095 ≈ 7,00. Un interrupteur ouvert laisse le pull-up à HIGH : le niveau est correct et la pompe tourne."
+    }
+   },
+   {
+    "id": "q7",
+    "type": "single",
+    "diagram": {
+     "name": "velxio-bench",
+     "caption": {
+      "en": "The AquaNode bench in Velxio.",
+      "fr": "Le banc AquaNode dans Velxio."
+     }
+    },
+    "prompt": {
+     "en": "Which pin receives the signal generator that stands in for the YF-S201 flow sensor?",
+     "fr": "Quelle broche reçoit le générateur de signal qui remplace le débitmètre YF-S201 ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": "GPIO34"
+     },
+     {
+      "id": "b",
+      "text": "GPIO35"
+     },
+     {
+      "id": "c",
+      "text": "GPIO25"
+     },
+     {
+      "id": "d",
+      "text": "GPIO2"
+     }
+    ],
+    "explain": {
+     "en": "The flow pulses arrive on GPIO34, an input-only pin, as on the real AquaNode.",
+     "fr": "Les impulsions de débit arrivent sur GPIO34, une broche en entrée seule, comme sur le vrai AquaNode."
+    }
+   },
+   {
+    "id": "q8",
+    "type": "single",
+    "prompt": {
+     "en": "The LED blinks on the canvas, but the Serial monitor stays empty. What is the most likely cause?",
+     "fr": "La LED clignote sur le schéma, mais le moniteur série reste vide. Quelle est la cause la plus probable ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "Serial.begin(115200) is missing, or the monitor uses another speed",
+       "fr": "Serial.begin(115200) manque, ou le moniteur utilise une autre vitesse"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "The LED is wired to the wrong pin",
+       "fr": "La LED est câblée sur la mauvaise broche"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "The SPICE badge is yellow",
+       "fr": "Le badge SPICE est jaune"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Velxio needs the real board for serial output",
+       "fr": "Velxio a besoin de la vraie carte pour la sortie série"
+      }
+     }
+    ],
+    "explain": {
+     "en": "The code runs (the LED blinks), so the serial port is the problem: start it with Serial.begin(115200) and match the speed.",
+     "fr": "Le code tourne (la LED clignote), donc c’est le port série : le démarrer avec Serial.begin(115200) et accorder la vitesse."
+    }
+   }
+  ]
+ }
+}

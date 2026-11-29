@@ -398,8 +398,8 @@
     {
      "type": "p",
      "text": {
-      "en": "AquaNode keeps the same three settings but writes them once in a shared `[env]` section, and **pins** the platform version with `@8.0.0`, so every computer of the team builds with exactly the same compiler and Arduino core. The rest of the file is read line by line in 3.1.8.",
-      "fr": "AquaNode garde les trois mêmes réglages mais les écrit une seule fois dans une section commune `[env]`, et **fixe** la version de la plateforme avec `@8.0.0` : chaque ordinateur de l’équipe compile avec exactement le même compilateur et le même cœur Arduino. Le reste du fichier est lu ligne par ligne en 3.1.8."
+      "en": "AquaNode keeps the same three settings but writes them once in a shared `[env]` section, and **pins** the platform version with `@8.0.0`, so every computer of the team builds with exactly the same compiler and Arduino core. The other lines (environments, libraries, partitions) come back when we build, in 3.1.9.",
+      "fr": "AquaNode garde les trois mêmes réglages mais les écrit une seule fois dans une section commune `[env]`, et **fixe** la version de la plateforme avec `@8.0.0` : chaque ordinateur de l’équipe compile avec exactement le même compilateur et le même cœur Arduino. Les autres lignes (environnements, bibliothèques, partitions) reviennent quand nous compilons, en 3.1.9."
      }
     },
     {
@@ -616,8 +616,8 @@
     {
      "type": "p",
      "text": {
-      "en": "Next, in 3.1.8, we read the whole `platformio.ini` of AquaNode, line by line.",
-      "fr": "Ensuite, en 3.1.8, nous lisons tout le `platformio.ini` d’AquaNode, ligne par ligne."
+      "en": "Next, in 3.1.8, we try code in a simulator, Velxio, before using the real board.",
+      "fr": "Ensuite, en 3.1.8, nous essayons du code dans un simulateur, Velxio, avant d’utiliser la vraie carte."
      }
     }
    ],

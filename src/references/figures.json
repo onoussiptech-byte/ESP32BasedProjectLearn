@@ -1016,6 +1016,96 @@
    },
    "w": 1005,
    "h": 749
+  },
+  "velxio-stepper-canvas": {
+   "image": "velxio-stepper-canvas.png",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "The Velxio editor: workspace files on the left, code in the middle, circuit canvas on the right with an ESP32, an A4988 driver and a stepper motor",
+    "fr": "L’éditeur Velxio : fichiers à gauche, code au milieu, schéma à droite avec un ESP32, un pilote A4988 et un moteur pas à pas"
+   },
+   "w": 1100,
+   "h": 539
+  },
+  "velxio-blink-run": {
+   "image": "velxio-blink-run.png",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "ESP32 Blink running in Velxio: the LED is lit, the Output shows a successful compilation and the Serial monitor prints LED ON / LED OFF",
+    "fr": "ESP32 Blink en marche dans Velxio : la LED est allumée, l’Output montre une compilation réussie et le moniteur série affiche LED ON / LED OFF"
+   },
+   "w": 1100,
+   "h": 539
+  },
+  "velxio-component-picker": {
+   "image": "velxio-component-picker.png",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "The Add Component window of Velxio: search box, category filter and cards for each board and part",
+    "fr": "La fenêtre Add Component de Velxio : recherche, filtre de catégorie et une carte par carte électronique ou composant"
+   },
+   "w": 1100,
+   "h": 619
+  },
+  "velxio-examples-gallery": {
+   "image": "velxio-examples-gallery.png",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "The Velxio examples gallery, filtered by board, with level and topic labels",
+    "fr": "La galerie d’exemples de Velxio, filtrée par carte, avec niveau et thème"
+   },
+   "w": 1100,
+   "h": 619
+  },
+  "velxio-esp32-wifi-mqtt": {
+   "image": "velxio-esp32-wifi-mqtt.png",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "An ESP32 joins the Velxio-GUEST network, gets an IP address and exchanges MQTT messages, shown in the Serial monitor",
+    "fr": "Un ESP32 rejoint le réseau Velxio-GUEST, reçoit une adresse IP et échange des messages MQTT, visibles dans le moniteur série"
+   },
+   "w": 1100,
+   "h": 619
+  },
+  "velxio-oscilloscope": {
+   "image": "velxio-oscilloscope.png",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "The Velxio oscilloscope panel tracing GPIO2 of an ESP32 under the Serial monitor",
+    "fr": "Le panneau oscilloscope de Velxio qui trace GPIO2 d’un ESP32 sous le moniteur série"
+   },
+   "w": 1100,
+   "h": 619
   }
  }
 }

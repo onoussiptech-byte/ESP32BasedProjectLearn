@@ -62,7 +62,7 @@ the code goes. The build checks that every firmware line is taught somewhere.
 | 5 | Messages, alarms and safe defaults | The float switch: LevelSwitch.h | PhSensor.cpp: volts to pH and temperature ▶ |
 | 6 | Safety around water | LevelSwitch.cpp: debounce ▶ | PhSensor.cpp: two-point calibration ▶ |
 | 7 | Installing PlatformIO, creating the project | SignalFilter.h: median and average ▶ | Interrupts and pulses: FlowSensor.h and the ISR |
-| 8 | platformio.ini line by line | The DS18B20: TemperatureSensor.h | FlowSensor.cpp: pulses to L/min ▶ |
+| 8 | Get started with Velxio | The DS18B20: TemperatureSensor.h | FlowSensor.cpp: pulses to L/min ▶ |
 | 9 | From source to firmware: compile and link | TemperatureSensor.cpp: non-blocking reading ▶ | SimulatedSensors: fake values ▶ |
 | 10 | Build, upload, monitor: first run ▶ | Unplug tests and review | Noise control and accuracy targets |
 
@@ -199,6 +199,10 @@ Two pages. p1: where the danger is (230 V only at the socket and adapter, low-vo
 ## 8e. Sub-lesson 3.1.7 (written in 1.2.0) "Installing PlatformIO, creating the project"
 
 Four pages. p1: what PlatformIO is, diagram `pio-toolchain` (project, VS Code, Core, registry, espressif32@8.0.0, lib_deps, firmware.bin, USB-UART bridge, ESP32), words platform/board/framework/environment. p2: install VS Code, the PlatformIO IDE extension, the COM port and the CP210x/CH340 driver (ESP-IDF guide p112-113), internet once. p3: New Project (esp32dev, Arduino), the generated frame, the wizard platformio.ini and the first AquaNode lines (pinned platform), opening the team project, `pio project init`. p4: status bar, Project Tasks, Devices, pitfalls, conclusion. Quiz: 8 questions, 6 types, 2 with the drawing. Also fixed: online (Arduino) references no longer show "p. null".
+
+## 8f. Sub-lesson 3.1.8 (written in 1.3.0) "Get started with Velxio" (was "platformio.ini line by line")
+
+Four pages, from docs/VELXIO_STUDY.md. p1: what Velxio is (real compile, QEMU ESP32, SPICE), plans, examples gallery. p2: the interface (the user's stepper screenshot), toolbar table, first ESP32 Blink run (the user's run screenshot). p3: Add Component, wiring, inspector, Serial monitor and oscilloscope, libraries, projects. p4: diagram `velxio-bench` (pot GPIO35, generator GPIO34, slide switch GPIO27, LEDs 25/26/33/32), a bench sketch, Wi-Fi as a client (Velxio-GUEST, Wi-Fi icon to the web page), no Bluetooth, pitfalls. Six pictures in Images/ (two user screenshots, four AGPLv3 screenshots from the Velxio repository; licence in licenses/). 3.1.7 now announces Velxio.
 
 ## 9. Order of work
 

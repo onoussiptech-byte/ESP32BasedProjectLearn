@@ -4,20 +4,27 @@ The PDFs live in docs/. Sections come from the PDF bookmarks, or from MANUAL bel
 Every page number is checked against the text of the page: when the heading is really on the page before or after
 (some bookmarks point one page too early), the number is corrected. A link to <pdf>#page=N then opens the right page.
 
-Author's machine only:   pip install -r requirements-dev.txt    then    python src/tools/pdf_index.py
+Author's machine only:   pip install -r requirements-dev.txt    then    python src/tools/pdf_index.py [key ...]
+With keys, only those documents are indexed again; the others keep their entries exactly as they are.
+If PyMuPDF cannot be loaded (for example blocked by a Windows Application Control policy), pypdf reads the page text.
 """
 import json
 import re
 import sys
 from pathlib import Path
 
-import pymupdf
 from pypdf import PdfReader
+
+try:
+    import pymupdf
+except ImportError:                                 # blocked or not installed: pypdf reads the text instead
+    pymupdf = None
 
 ROOT = Path(__file__).resolve().parents[2]          # ESP32BasedProjectLearn/
 DOC_DIR = ROOT / "docs"
 OUT = ROOT / "src" / "references" / "index.json"
-pymupdf.TOOLS.mupdf_display_errors(False)
+if pymupdf:
+    pymupdf.TOOLS.mupdf_display_errors(False)
 
 # key -> (file name, short title, official online URL or None)
 DOCS = {
@@ -50,6 +57,18 @@ DOCS = {
     "dcjack": ("pj-102a.pdf", "PJ-102A DC power jack datasheet", None),
     "toggle": ("MTS-SMTS-Series.pdf", "MTS/SMTS toggle switch datasheet", None),
     "fuse": ("Littelfuse ATO.pdf", "ATO blade fuse datasheet (Littelfuse)", None),
+    # Basic project (3.1.9, 3.1.10): FreeRTOS, C and C++, PlatformIO, the Arduino core, Velxio, the stepper driver
+    "freertos_book": ("freertos-mastering-kernel-v1.1.0.pdf", "Mastering the FreeRTOS Real Time Kernel v1.1.0 (FreeRTOS, CC BY-SA 4.0)",
+                      "https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/releases/tag/V1.1.0"),
+    "beej_c": ("beej-guide-c-programming.pdf", "Beej's Guide to C Programming (B. Hall)", "https://beej.us/guide/bgc/"),
+    "cpp_ref": ("cpp-language-reference.pdf", "C/C++ language reference (cppreference.com and the GCC preprocessor manual, offline copy)", "https://en.cppreference.com/w/cpp"),
+    "pio_docs": ("platformio-docs-guide.pdf", "PlatformIO documentation (offline copy)", "https://docs.platformio.org/en/latest/"),
+    "pio_rnt": ("Getting Started with VS Code and PlatformIO IDE for ESP32 and ESP8266 Windows Mac OS X Linux Ubuntu.pdf",
+                "Getting Started with VS Code and PlatformIO IDE (Random Nerd Tutorials)", "https://randomnerdtutorials.com/vs-code-platformio-ide-esp32-esp8266-arduino/"),
+    "arduino_esp32": ("arduino-esp32-api-guide.pdf", "Arduino core for the ESP32: API guide (offline copy)", "https://docs.espressif.com/projects/arduino-esp32/en/latest/"),
+    "arduino_ref": ("arduino-language-reference.pdf", "Arduino language reference (offline copy)", "https://docs.arduino.cc/language-reference/"),
+    "velxio_docs": ("velxio-user-guide.pdf", "Velxio user guide (offline copy)", "https://velxio.dev/docs/"),
+    "a4988": ("a4988-datasheet.pdf", "A4988 microstepping driver datasheet (Allegro)", None),
 }
 
 # Documents without usable bookmarks: (section title shown to the learner, page, words that must be on that page).
@@ -98,6 +117,17 @@ MANUAL = {
     "dcjack": [("Features and specifications", 1, "SPECIFICATIONS"), ("Mechanical drawing", 2, "MECHANICAL DRAWING")],
     "toggle": [("SMTS series", 1, "SMTS Series"), ("MTS series: circuits and ratings", 4, "Circuitry trait"), ("MTS series: models (MTS-102 ON-ON)", 5, "MTS-102")],
     "fuse": [("Description and electrical characteristics", 1, "ATO"), ("Ratings and time-current curves", 1, "Time")],
+    "freertos_book": [("1 Preface", 19, "Preface"), ("2 The FreeRTOS Kernel Distribution", 23, "Kernel Distribution"), ("3 Heap Memory Management", 33, "Heap Memory"),
+                      ("4 Task Management", 49, "Task Management"), ("4.2 Task Functions", 49, "Task Functions"), ("4.3 Top Level Task States", 50, "Top Level Task States"),
+                      ("4.4 Task Creation", 51, "Task Creation"), ("4.5 Task Priorities", 59, "Task Priorities"),
+                      ("4.6 Time Measurement and the Tick Interrupt", 60, "Tick Interrupt"), ("4.7 Expanding the Not Running State", 64, "Not Running State"),
+                      ("4.8 The Idle Task and the Idle Task Hook", 75, "Idle Task"), ("4.12 Scheduling Algorithms", 88, "Scheduling Algorithms"),
+                      ("5 Queue Management", 97, "Queue Management"), ("5.2 Characteristics of a Queue", 97, "Characteristics of a Queue"), ("5.3 Using a Queue", 100, "Using a Queue"),
+                      ("6 Software Timer Management", 133, "Software Timer"), ("7 Interrupt Management", 157, "Interrupt Management"),
+                      ("8 Resource Management", 198, "Resource Management"), ("8.2 Critical Sections and Suspending the Scheduler", 201, "Critical Sections"),
+                      ("8.3 Mutexes (and Binary Semaphores)", 205, "Mutexes"), ("10 Task Notifications", 245, "Task Notifications"),
+                      ("10.3 Using Task Notifications", 248, "Using Task Notifications"), ("13 Troubleshooting", 298, "Troubleshooting")],
+    "a4988": [("Features and description", 1, "Features and Benefits"), ("Typical application", 1, "Typical Application"), ("Functional block diagram", 3, "Functional Block Diagram"), ("Microstepping resolution truth table", 6, "Microstepping Resolution"), ("Functional description: STEP and DIR inputs", 7, "Functional Description"), ("Pin-out diagram and terminal list", 18, "Terminal List")],
 }
 
 
@@ -118,18 +148,46 @@ def walk(reader, items, depth, out):
         out.append({"title": str(it.title).strip(), "depth": depth, "page": page})
 
 
+class PypdfDoc:
+    """The little of PyMuPDF's interface used below, on top of pypdf."""
+    def __init__(self, path):
+        self.r = PdfReader(str(path))
+
+    def __len__(self):
+        return len(self.r.pages)
+
+    def page_text(self, i):
+        return self.r.pages[i].extract_text() or ""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
 def main():
+    only = set(sys.argv[1:])                         # keys to index again; none = all
+    old = json.loads(OUT.read_text(encoding="utf-8")) if only and OUT.exists() else {}
     index, problems = {}, []
     for key, (name, title, url) in DOCS.items():
+        if only and key not in only:
+            if key in old:
+                index[key] = old[key]                # kept exactly as it was
+                continue
+            sys.exit(f"{key} is not in the index yet: name it on the command line")
         path = DOC_DIR / name
         if not path.exists():
             sys.exit(f"missing: {path}")
-        with pymupdf.open(path) as doc:
+        with (pymupdf.open(path) if pymupdf else PypdfDoc(path)) as doc:
             cache = {}
 
             def text(n):
                 if n not in cache:
-                    cache[n] = squash(doc[n - 1].get_text()) if 1 <= n <= len(doc) else ""
+                    if not 1 <= n <= len(doc):
+                        cache[n] = ""
+                    else:
+                        cache[n] = squash(doc[n - 1].get_text() if pymupdf else doc.page_text(n - 1))
                 return cache[n]
 
             moved = missing = 0
