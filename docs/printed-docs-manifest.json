@@ -1,0 +1,476 @@
+{
+ "velxio-user-guide.pdf": {
+  "title": "Velxio user guide (velxio.dev/docs, offline copy)",
+  "printed": "2026-11-29",
+  "pages": [
+   {
+    "title": "Welcome",
+    "url": "https://velxio.dev/docs/getting-started/welcome/",
+    "first_page": 1,
+    "pages": 2
+   },
+   {
+    "title": "Your first project",
+    "url": "https://velxio.dev/docs/getting-started/first-project/",
+    "first_page": 3,
+    "pages": 4
+   },
+   {
+    "title": "Interface tour",
+    "url": "https://velxio.dev/docs/getting-started/interface-tour/",
+    "first_page": 7,
+    "pages": 6
+   },
+   {
+    "title": "Saving and opening projects",
+    "url": "https://velxio.dev/docs/getting-started/projects/",
+    "first_page": 13,
+    "pages": 3
+   },
+   {
+    "title": "Examples gallery",
+    "url": "https://velxio.dev/docs/getting-started/examples-gallery/",
+    "first_page": 16,
+    "pages": 2
+   },
+   {
+    "title": "Circuit editor overview",
+    "url": "https://velxio.dev/docs/circuit-editor/overview/",
+    "first_page": 18,
+    "pages": 1
+   },
+   {
+    "title": "Placing components",
+    "url": "https://velxio.dev/docs/circuit-editor/placing-components/",
+    "first_page": 19,
+    "pages": 2
+   },
+   {
+    "title": "Wiring",
+    "url": "https://velxio.dev/docs/circuit-editor/wiring/",
+    "first_page": 21,
+    "pages": 2
+   },
+   {
+    "title": "Part inspector",
+    "url": "https://velxio.dev/docs/circuit-editor/part-inspector/",
+    "first_page": 23,
+    "pages": 2
+   },
+   {
+    "title": "Keyboard shortcuts",
+    "url": "https://velxio.dev/docs/circuit-editor/keyboard-shortcuts/",
+    "first_page": 25,
+    "pages": 2
+   },
+   {
+    "title": "Code & run overview",
+    "url": "https://velxio.dev/docs/programming/overview/",
+    "first_page": 27,
+    "pages": 1
+   },
+   {
+    "title": "Compile and run",
+    "url": "https://velxio.dev/docs/programming/compile-and-run/",
+    "first_page": 28,
+    "pages": 2
+   },
+   {
+    "title": "Controlling the simulation",
+    "url": "https://velxio.dev/docs/programming/simulation-control/",
+    "first_page": 30,
+    "pages": 2
+   },
+   {
+    "title": "Languages",
+    "url": "https://velxio.dev/docs/programming/languages/",
+    "first_page": 32,
+    "pages": 2
+   },
+   {
+    "title": "Serial monitor",
+    "url": "https://velxio.dev/docs/programming/serial-monitor/",
+    "first_page": 34,
+    "pages": 2
+   },
+   {
+    "title": "Libraries",
+    "url": "https://velxio.dev/docs/programming/libraries/",
+    "first_page": 36,
+    "pages": 2
+   },
+   {
+    "title": "ESP32 (classic)",
+    "url": "https://velxio.dev/docs/boards/esp32/",
+    "first_page": 38,
+    "pages": 4
+   },
+   {
+    "title": "ESP32 DevKit V1",
+    "url": "https://velxio.dev/docs/boards/reference/esp32/",
+    "first_page": 42,
+    "pages": 3
+   },
+   {
+    "title": "Instruments overview",
+    "url": "https://velxio.dev/docs/instruments/overview/",
+    "first_page": 45,
+    "pages": 1
+   },
+   {
+    "title": "Oscilloscope",
+    "url": "https://velxio.dev/docs/instruments/oscilloscope/",
+    "first_page": 46,
+    "pages": 3
+   },
+   {
+    "title": "Analog simulation",
+    "url": "https://velxio.dev/docs/instruments/analog-simulation/",
+    "first_page": 49,
+    "pages": 2
+   },
+   {
+    "title": "Pushbutton",
+    "url": "https://velxio.dev/docs/parts/input/pushbutton/",
+    "first_page": 51,
+    "pages": 3
+   },
+   {
+    "title": "Potentiometer",
+    "url": "https://velxio.dev/docs/parts/input/potentiometer/",
+    "first_page": 54,
+    "pages": 2
+   },
+   {
+    "title": "LED",
+    "url": "https://velxio.dev/docs/parts/output/led/",
+    "first_page": 56,
+    "pages": 3
+   },
+   {
+    "title": "Resistor 220 Ω",
+    "url": "https://velxio.dev/docs/parts/passive/resistor-220/",
+    "first_page": 59,
+    "pages": 1
+   },
+   {
+    "title": "Stepper Motor",
+    "url": "https://velxio.dev/docs/parts/motors/stepper-motor/",
+    "first_page": 60,
+    "pages": 2
+   },
+   {
+    "title": "A4988 Stepper Driver",
+    "url": "https://velxio.dev/docs/parts/motors/a4988/",
+    "first_page": 62,
+    "pages": 2
+   },
+   {
+    "title": "FAQ",
+    "url": "https://velxio.dev/docs/getting-started/faq/",
+    "first_page": 64,
+    "pages": 2
+   }
+  ]
+ },
+ "platformio-docs-guide.pdf": {
+  "title": "PlatformIO documentation (docs.platformio.org, Apache-2.0, offline copy)",
+  "printed": "2026-11-29",
+  "pages": [
+   {
+    "title": "What is PlatformIO?",
+    "url": "https://docs.platformio.org/en/latest/what-is-platformio.html",
+    "first_page": 1,
+    "pages": 3
+   },
+   {
+    "title": "PlatformIO IDE for VSCode",
+    "url": "https://docs.platformio.org/en/latest/integration/ide/vscode.html",
+    "first_page": 4,
+    "pages": 19
+   },
+   {
+    "title": "platformio.ini",
+    "url": "https://docs.platformio.org/en/latest/projectconf/index.html",
+    "first_page": 23,
+    "pages": 4
+   },
+   {
+    "title": "Section [env]",
+    "url": "https://docs.platformio.org/en/latest/projectconf/sections/env/index.html",
+    "first_page": 27,
+    "pages": 5
+   },
+   {
+    "title": "build_flags",
+    "url": "https://docs.platformio.org/en/latest/projectconf/sections/env/options/build/build_flags.html",
+    "first_page": 32,
+    "pages": 5
+   },
+   {
+    "title": "lib_deps",
+    "url": "https://docs.platformio.org/en/latest/projectconf/sections/env/options/library/lib_deps.html",
+    "first_page": 37,
+    "pages": 2
+   },
+   {
+    "title": "monitor_speed",
+    "url": "https://docs.platformio.org/en/latest/projectconf/sections/env/options/monitor/monitor_speed.html",
+    "first_page": 39,
+    "pages": 1
+   },
+   {
+    "title": "upload_port",
+    "url": "https://docs.platformio.org/en/latest/projectconf/sections/env/options/upload/upload_port.html",
+    "first_page": 40,
+    "pages": 2
+   },
+   {
+    "title": "Library Dependency Finder (LDF)",
+    "url": "https://docs.platformio.org/en/latest/librarymanager/ldf.html",
+    "first_page": 42,
+    "pages": 4
+   },
+   {
+    "title": "pio project init",
+    "url": "https://docs.platformio.org/en/latest/core/userguide/project/cmd_init.html",
+    "first_page": 46,
+    "pages": 4
+   },
+   {
+    "title": "pio run",
+    "url": "https://docs.platformio.org/en/latest/core/userguide/cmd_run.html",
+    "first_page": 50,
+    "pages": 10
+   },
+   {
+    "title": "pio device monitor",
+    "url": "https://docs.platformio.org/en/latest/core/userguide/device/cmd_monitor.html",
+    "first_page": 60,
+    "pages": 8
+   },
+   {
+    "title": "Espressif 32",
+    "url": "https://docs.platformio.org/en/latest/platforms/espressif32.html",
+    "first_page": 68,
+    "pages": 42
+   },
+   {
+    "title": "Board esp32dev",
+    "url": "https://docs.platformio.org/en/latest/boards/espressif32/esp32dev.html",
+    "first_page": 110,
+    "pages": 4
+   },
+   {
+    "title": "Arduino",
+    "url": "https://docs.platformio.org/en/latest/frameworks/arduino.html",
+    "first_page": 114,
+    "pages": 155
+   }
+  ]
+ },
+ "arduino-esp32-api-guide.pdf": {
+  "title": "Arduino core for the ESP32 (docs.espressif.com/projects/arduino-esp32, LGPL-2.1, offline copy)",
+  "printed": "2026-11-29",
+  "pages": [
+   {
+    "title": "Getting Started",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/getting_started.html",
+    "first_page": 1,
+    "pages": 5
+   },
+   {
+    "title": "GPIO",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html",
+    "first_page": 6,
+    "pages": 5
+   },
+   {
+    "title": "ADC",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html",
+    "first_page": 11,
+    "pages": 10
+   },
+   {
+    "title": "LED Control (LEDC)",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html",
+    "first_page": 21,
+    "pages": 18
+   },
+   {
+    "title": "Timer",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/timer.html",
+    "first_page": 39,
+    "pages": 12
+   },
+   {
+    "title": "Troubleshooting",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/troubleshooting.html",
+    "first_page": 51,
+    "pages": 12
+   }
+  ]
+ },
+ "arduino-language-reference.pdf": {
+  "title": "Arduino language reference (docs.arduino.cc, CC BY-SA, offline copy)",
+  "printed": "2026-11-29",
+  "pages": [
+   {
+    "title": "pinMode()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "first_page": 1,
+    "pages": 4
+   },
+   {
+    "title": "digitalRead()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalRead/",
+    "first_page": 5,
+    "pages": 3
+   },
+   {
+    "title": "digitalWrite()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalWrite/",
+    "first_page": 8,
+    "pages": 4
+   },
+   {
+    "title": "analogRead()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
+    "first_page": 12,
+    "pages": 4
+   },
+   {
+    "title": "map()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/math/map/",
+    "first_page": 16,
+    "pages": 5
+   },
+   {
+    "title": "millis()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/time/millis/",
+    "first_page": 21,
+    "pages": 3
+   },
+   {
+    "title": "micros()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/time/micros/",
+    "first_page": 24,
+    "pages": 3
+   },
+   {
+    "title": "delay()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
+    "first_page": 27,
+    "pages": 3
+   },
+   {
+    "title": "delayMicroseconds()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/time/delayMicroseconds/",
+    "first_page": 30,
+    "pages": 3
+   },
+   {
+    "title": "attachInterrupt()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/external-interrupts/attachInterrupt/",
+    "first_page": 33,
+    "pages": 6
+   }
+  ]
+ },
+ "cpp-language-reference.pdf": {
+  "title": "C/C++ language reference (cppreference.com CC BY-SA 3.0, and the GCC C preprocessor manual GFDL, offline copy)",
+  "printed": "2026-11-29",
+  "pages": [
+   {
+    "title": "Source file inclusion (#include)",
+    "url": "https://en.cppreference.com/w/cpp/preprocessor/include",
+    "first_page": 1,
+    "pages": 3
+   },
+   {
+    "title": "Header Files",
+    "url": "https://gcc.gnu.org/onlinedocs/cpp/Header-Files.html",
+    "first_page": 4,
+    "pages": 1
+   },
+   {
+    "title": "Once-Only Headers",
+    "url": "https://gcc.gnu.org/onlinedocs/cpp/Once-Only-Headers.html",
+    "first_page": 5,
+    "pages": 1
+   },
+   {
+    "title": "Phases of translation",
+    "url": "https://en.cppreference.com/w/cpp/language/translation_phases",
+    "first_page": 6,
+    "pages": 5
+   },
+   {
+    "title": "Definitions and ODR (One Definition Rule)",
+    "url": "https://en.cppreference.com/w/cpp/language/definition",
+    "first_page": 11,
+    "pages": 4
+   },
+   {
+    "title": "Storage class specifiers",
+    "url": "https://en.cppreference.com/w/cpp/language/storage_duration",
+    "first_page": 15,
+    "pages": 4
+   },
+   {
+    "title": "Language linkage (extern \"C\")",
+    "url": "https://en.cppreference.com/w/cpp/language/language_linkage",
+    "first_page": 19,
+    "pages": 4
+   },
+   {
+    "title": "Namespaces",
+    "url": "https://en.cppreference.com/w/cpp/language/namespace",
+    "first_page": 23,
+    "pages": 8
+   },
+   {
+    "title": "Classes",
+    "url": "https://en.cppreference.com/w/cpp/language/classes",
+    "first_page": 31,
+    "pages": 3
+   },
+   {
+    "title": "Enumerations",
+    "url": "https://en.cppreference.com/w/cpp/language/enum",
+    "first_page": 34,
+    "pages": 6
+   },
+   {
+    "title": "constexpr",
+    "url": "https://en.cppreference.com/w/cpp/language/constexpr",
+    "first_page": 40,
+    "pages": 4
+   },
+   {
+    "title": "const and volatile",
+    "url": "https://en.cppreference.com/w/cpp/language/cv",
+    "first_page": 44,
+    "pages": 3
+   },
+   {
+    "title": "References",
+    "url": "https://en.cppreference.com/w/cpp/language/reference",
+    "first_page": 47,
+    "pages": 4
+   },
+   {
+    "title": "Lambda expressions",
+    "url": "https://en.cppreference.com/w/cpp/language/lambda",
+    "first_page": 51,
+    "pages": 12
+   },
+   {
+    "title": "std::atomic",
+    "url": "https://en.cppreference.com/w/cpp/atomic/atomic",
+    "first_page": 63,
+    "pages": 5
+   }
+  ]
+ }
+}

@@ -142,10 +142,15 @@ def load_figures():
 
 def firmware_code(c, where, b, taught):
     """Fill a code block from src/firmware: {"firmware": "src/main.cpp", "start": "text of the first line", "end": "... last line"}.
-    The lessons can therefore never show code that differs from the firmware. Returns nothing; b gets code, lang, caption."""
-    f = SRC / "firmware" / b["firmware"]
+    The lessons can therefore never show code that differs from the firmware. Returns nothing; b gets code, lang, caption.
+    With "project": "basic" the file comes from src/basic_project/ (the basic project of 3.1.9 and 3.1.10) instead."""
+    project = b.get("project", "aquanode")
+    if project not in ("aquanode", "basic"):
+        c.err(where, f"unknown project {project!r}: use 'aquanode' or 'basic'")
+        return
+    f = SRC / ("basic_project" if project == "basic" else "firmware") / b["firmware"]
     if not f.is_file():
-        c.err(where, f"firmware file not found: {b['firmware']}")
+        c.err(where, f"{project} file not found: {b['firmware']}")
         return
     lines = f.read_text(encoding="utf-8").replace("\r\n", "\n").rstrip("\n").split("\n")
     first = [0] if b.get("start") is None else [i for i, x in enumerate(lines) if b["start"] in x]
@@ -157,12 +162,15 @@ def firmware_code(c, where, b, taught):
     if z is None:
         c.err(where, f"'end' not found after 'start' in {b['firmware']}")
         return
-    taught.setdefault(b["firmware"], set()).update(range(a, z + 1))
+    if project == "aquanode":                                # the coverage note counts AquaNode only
+        taught.setdefault(b["firmware"], set()).update(range(a, z + 1))
     b["code"] = "\n".join(lines[a:z + 1])
     b.setdefault("lang", "ini" if f.suffix == ".ini" else "cpp")
     b["caption"] = ({"en": f"{b['firmware']}, line {a + 1}", "fr": f"{b['firmware']}, ligne {a + 1}"} if a == z else
                     {"en": f"{b['firmware']}, lines {a + 1} to {z + 1}", "fr": f"{b['firmware']}, lignes {a + 1} à {z + 1}"})
-    for k in ("firmware", "start", "end"):
+    if project == "basic":
+        b["caption"] = {"en": "BasicProject/" + b["caption"]["en"], "fr": "BasicProject/" + b["caption"]["fr"]}
+    for k in ("firmware", "start", "end", "project"):
         b.pop(k, None)
 
 

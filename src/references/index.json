@@ -35370,5 +35370,2750 @@
     "manual": true
    }
   ]
+ },
+ "freertos_book": {
+  "file": "freertos-mastering-kernel-v1.1.0.pdf",
+  "title": "Mastering the FreeRTOS Real Time Kernel v1.1.0 (FreeRTOS, CC BY-SA 4.0)",
+  "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/releases/tag/V1.1.0",
+  "pages": 304,
+  "sections": [
+   {
+    "title": "1 Preface",
+    "depth": 0,
+    "page": 19,
+    "manual": true
+   },
+   {
+    "title": "2 The FreeRTOS Kernel Distribution",
+    "depth": 0,
+    "page": 23,
+    "manual": true
+   },
+   {
+    "title": "3 Heap Memory Management",
+    "depth": 0,
+    "page": 33,
+    "manual": true
+   },
+   {
+    "title": "4 Task Management",
+    "depth": 0,
+    "page": 49,
+    "manual": true
+   },
+   {
+    "title": "4.2 Task Functions",
+    "depth": 0,
+    "page": 49,
+    "manual": true
+   },
+   {
+    "title": "4.3 Top Level Task States",
+    "depth": 0,
+    "page": 50,
+    "manual": true
+   },
+   {
+    "title": "4.4 Task Creation",
+    "depth": 0,
+    "page": 51,
+    "manual": true
+   },
+   {
+    "title": "4.5 Task Priorities",
+    "depth": 0,
+    "page": 59,
+    "manual": true
+   },
+   {
+    "title": "4.6 Time Measurement and the Tick Interrupt",
+    "depth": 0,
+    "page": 60,
+    "manual": true
+   },
+   {
+    "title": "4.7 Expanding the Not Running State",
+    "depth": 0,
+    "page": 64,
+    "manual": true
+   },
+   {
+    "title": "4.8 The Idle Task and the Idle Task Hook",
+    "depth": 0,
+    "page": 75,
+    "manual": true
+   },
+   {
+    "title": "4.12 Scheduling Algorithms",
+    "depth": 0,
+    "page": 88,
+    "manual": true
+   },
+   {
+    "title": "5 Queue Management",
+    "depth": 0,
+    "page": 97,
+    "manual": true
+   },
+   {
+    "title": "5.2 Characteristics of a Queue",
+    "depth": 0,
+    "page": 97,
+    "manual": true
+   },
+   {
+    "title": "5.3 Using a Queue",
+    "depth": 0,
+    "page": 100,
+    "manual": true
+   },
+   {
+    "title": "6 Software Timer Management",
+    "depth": 0,
+    "page": 133,
+    "manual": true
+   },
+   {
+    "title": "7 Interrupt Management",
+    "depth": 0,
+    "page": 157,
+    "manual": true
+   },
+   {
+    "title": "8 Resource Management",
+    "depth": 0,
+    "page": 198,
+    "manual": true
+   },
+   {
+    "title": "8.2 Critical Sections and Suspending the Scheduler",
+    "depth": 0,
+    "page": 201,
+    "manual": true
+   },
+   {
+    "title": "8.3 Mutexes (and Binary Semaphores)",
+    "depth": 0,
+    "page": 205,
+    "manual": true
+   },
+   {
+    "title": "10 Task Notifications",
+    "depth": 0,
+    "page": 245,
+    "manual": true
+   },
+   {
+    "title": "10.3 Using Task Notifications",
+    "depth": 0,
+    "page": 248,
+    "manual": true
+   },
+   {
+    "title": "13 Troubleshooting",
+    "depth": 0,
+    "page": 298,
+    "manual": true
+   }
+  ]
+ },
+ "beej_c": {
+  "file": "beej-guide-c-programming.pdf",
+  "title": "Beej's Guide to C Programming (B. Hall)",
+  "url": "https://beej.us/guide/bgc/",
+  "pages": 332,
+  "sections": [
+   {
+    "title": "Foreword",
+    "depth": 0,
+    "page": 11
+   },
+   {
+    "title": "Audience",
+    "depth": 1,
+    "page": 11
+   },
+   {
+    "title": "How to Read This Book",
+    "depth": 1,
+    "page": 12
+   },
+   {
+    "title": "Platform and Compiler",
+    "depth": 1,
+    "page": 12
+   },
+   {
+    "title": "Official Homepage",
+    "depth": 1,
+    "page": 12
+   },
+   {
+    "title": "Email Policy",
+    "depth": 1,
+    "page": 12
+   },
+   {
+    "title": "Mirroring",
+    "depth": 1,
+    "page": 13
+   },
+   {
+    "title": "Note for Translators",
+    "depth": 1,
+    "page": 13
+   },
+   {
+    "title": "Copyright and Distribution",
+    "depth": 1,
+    "page": 13
+   },
+   {
+    "title": "Dedication",
+    "depth": 1,
+    "page": 13
+   },
+   {
+    "title": "Hello, World!",
+    "depth": 0,
+    "page": 15
+   },
+   {
+    "title": "What to Expect from C",
+    "depth": 1,
+    "page": 15
+   },
+   {
+    "title": "Hello, World!",
+    "depth": 1,
+    "page": 16
+   },
+   {
+    "title": "Compilation Details",
+    "depth": 1,
+    "page": 18
+   },
+   {
+    "title": "Building with gcc",
+    "depth": 1,
+    "page": 18
+   },
+   {
+    "title": "Building with clang",
+    "depth": 1,
+    "page": 18
+   },
+   {
+    "title": "Building from IDEs",
+    "depth": 1,
+    "page": 19
+   },
+   {
+    "title": "C Versions",
+    "depth": 1,
+    "page": 19
+   },
+   {
+    "title": "Variables and Statements",
+    "depth": 0,
+    "page": 21
+   },
+   {
+    "title": "Variables",
+    "depth": 1,
+    "page": 21
+   },
+   {
+    "title": "Variable Names",
+    "depth": 2,
+    "page": 21
+   },
+   {
+    "title": "Variable Types",
+    "depth": 2,
+    "page": 22
+   },
+   {
+    "title": "Boolean Types",
+    "depth": 2,
+    "page": 23
+   },
+   {
+    "title": "Operators and Expressions",
+    "depth": 1,
+    "page": 24
+   },
+   {
+    "title": "Arithmetic",
+    "depth": 2,
+    "page": 24
+   },
+   {
+    "title": "Ternary Operator",
+    "depth": 2,
+    "page": 25
+   },
+   {
+    "title": "Pre-and-Post Increment-and-Decrement",
+    "depth": 2,
+    "page": 25
+   },
+   {
+    "title": "The Comma Operator",
+    "depth": 2,
+    "page": 26
+   },
+   {
+    "title": "Conditional Operators",
+    "depth": 2,
+    "page": 27
+   },
+   {
+    "title": "Boolean Operators",
+    "depth": 2,
+    "page": 27
+   },
+   {
+    "title": "The sizeof Operator",
+    "depth": 2,
+    "page": 27
+   },
+   {
+    "title": "Flow Control",
+    "depth": 1,
+    "page": 28
+   },
+   {
+    "title": "The if-else statement",
+    "depth": 2,
+    "page": 29
+   },
+   {
+    "title": "The while statement",
+    "depth": 2,
+    "page": 30
+   },
+   {
+    "title": "The do-while statement",
+    "depth": 2,
+    "page": 31
+   },
+   {
+    "title": "The for statement",
+    "depth": 2,
+    "page": 32
+   },
+   {
+    "title": "The switch Statement",
+    "depth": 2,
+    "page": 33
+   },
+   {
+    "title": "Functions",
+    "depth": 0,
+    "page": 36
+   },
+   {
+    "title": "Passing by Value",
+    "depth": 1,
+    "page": 37
+   },
+   {
+    "title": "Function Prototypes",
+    "depth": 1,
+    "page": 38
+   },
+   {
+    "title": "Empty Parameter Lists",
+    "depth": 1,
+    "page": 39
+   },
+   {
+    "title": "Pointers—Cower In Fear!",
+    "depth": 0,
+    "page": 41
+   },
+   {
+    "title": "Memory and Variables",
+    "depth": 1,
+    "page": 41
+   },
+   {
+    "title": "Pointer Types",
+    "depth": 1,
+    "page": 43
+   },
+   {
+    "title": "Dereferencing",
+    "depth": 1,
+    "page": 44
+   },
+   {
+    "title": "Passing Pointers as Arguments",
+    "depth": 1,
+    "page": 45
+   },
+   {
+    "title": "The NULL Pointer",
+    "depth": 1,
+    "page": 46
+   },
+   {
+    "title": "A Note on Declaring Pointers",
+    "depth": 1,
+    "page": 47
+   },
+   {
+    "title": "sizeof and Pointers",
+    "depth": 1,
+    "page": 47
+   },
+   {
+    "title": "Arrays",
+    "depth": 0,
+    "page": 49
+   },
+   {
+    "title": "Easy Example",
+    "depth": 1,
+    "page": 49
+   },
+   {
+    "title": "Getting the Length of an Array",
+    "depth": 1,
+    "page": 50
+   },
+   {
+    "title": "Array Initializers",
+    "depth": 1,
+    "page": 50
+   },
+   {
+    "title": "Out of Bounds!",
+    "depth": 1,
+    "page": 52
+   },
+   {
+    "title": "Multidimensional Arrays",
+    "depth": 1,
+    "page": 53
+   },
+   {
+    "title": "Arrays and Pointers",
+    "depth": 1,
+    "page": 54
+   },
+   {
+    "title": "Getting a Pointer to an Array",
+    "depth": 2,
+    "page": 54
+   },
+   {
+    "title": "Passing Single Dimensional Arrays to Functions",
+    "depth": 2,
+    "page": 54
+   },
+   {
+    "title": "Changing Arrays in Functions",
+    "depth": 2,
+    "page": 55
+   },
+   {
+    "title": "Passing Multidimensional Arrays to Functions",
+    "depth": 2,
+    "page": 56
+   },
+   {
+    "title": "Strings",
+    "depth": 0,
+    "page": 58
+   },
+   {
+    "title": "String Literals",
+    "depth": 1,
+    "page": 58
+   },
+   {
+    "title": "String Variables",
+    "depth": 1,
+    "page": 58
+   },
+   {
+    "title": "String Variables as Arrays",
+    "depth": 1,
+    "page": 59
+   },
+   {
+    "title": "String Initializers",
+    "depth": 1,
+    "page": 59
+   },
+   {
+    "title": "Getting String Length",
+    "depth": 1,
+    "page": 60
+   },
+   {
+    "title": "String Termination",
+    "depth": 1,
+    "page": 61
+   },
+   {
+    "title": "Copying a String",
+    "depth": 1,
+    "page": 61
+   },
+   {
+    "title": "Structs",
+    "depth": 0,
+    "page": 63
+   },
+   {
+    "title": "Declaring a Struct",
+    "depth": 1,
+    "page": 63
+   },
+   {
+    "title": "Struct Initializers",
+    "depth": 1,
+    "page": 64
+   },
+   {
+    "title": "Passing Structs to Functions",
+    "depth": 1,
+    "page": 64
+   },
+   {
+    "title": "The Arrow Operator",
+    "depth": 1,
+    "page": 66
+   },
+   {
+    "title": "Copying and Returning structs",
+    "depth": 1,
+    "page": 66
+   },
+   {
+    "title": "Comparing structs",
+    "depth": 1,
+    "page": 66
+   },
+   {
+    "title": "File Input/Output",
+    "depth": 0,
+    "page": 67
+   },
+   {
+    "title": "The FILE* Data Type",
+    "depth": 1,
+    "page": 67
+   },
+   {
+    "title": "Reading Text Files",
+    "depth": 1,
+    "page": 68
+   },
+   {
+    "title": "End of File: EOF",
+    "depth": 1,
+    "page": 69
+   },
+   {
+    "title": "Reading a Line at a Time",
+    "depth": 2,
+    "page": 69
+   },
+   {
+    "title": "Formatted Input",
+    "depth": 1,
+    "page": 70
+   },
+   {
+    "title": "Writing Text Files",
+    "depth": 1,
+    "page": 71
+   },
+   {
+    "title": "Binary File I/O",
+    "depth": 1,
+    "page": 72
+   },
+   {
+    "title": "struct and Number Caveats",
+    "depth": 2,
+    "page": 73
+   },
+   {
+    "title": "typedef: Making New Types",
+    "depth": 0,
+    "page": 75
+   },
+   {
+    "title": "typedef in Theory",
+    "depth": 1,
+    "page": 75
+   },
+   {
+    "title": "Scoping",
+    "depth": 2,
+    "page": 75
+   },
+   {
+    "title": "typedef in Practice",
+    "depth": 1,
+    "page": 75
+   },
+   {
+    "title": "typedef and structs",
+    "depth": 2,
+    "page": 75
+   },
+   {
+    "title": "typedef and Other Types",
+    "depth": 2,
+    "page": 77
+   },
+   {
+    "title": "typedef and Pointers",
+    "depth": 2,
+    "page": 77
+   },
+   {
+    "title": "typedef and Capitalization",
+    "depth": 2,
+    "page": 77
+   },
+   {
+    "title": "Arrays and typedef",
+    "depth": 1,
+    "page": 78
+   },
+   {
+    "title": "Pointers II: Arithmetic",
+    "depth": 0,
+    "page": 79
+   },
+   {
+    "title": "Pointer Arithmetic",
+    "depth": 1,
+    "page": 79
+   },
+   {
+    "title": "Adding to Pointers",
+    "depth": 2,
+    "page": 79
+   },
+   {
+    "title": "Changing Pointers",
+    "depth": 2,
+    "page": 80
+   },
+   {
+    "title": "Subtracting Pointers",
+    "depth": 2,
+    "page": 81
+   },
+   {
+    "title": "Array/Pointer Equivalence",
+    "depth": 1,
+    "page": 82
+   },
+   {
+    "title": "Array/Pointer Equivalence in Function Calls",
+    "depth": 2,
+    "page": 83
+   },
+   {
+    "title": "void Pointers",
+    "depth": 1,
+    "page": 83
+   },
+   {
+    "title": "Manual Memory Allocation",
+    "depth": 0,
+    "page": 88
+   },
+   {
+    "title": "Allocating and Deallocating, malloc() and free()",
+    "depth": 1,
+    "page": 88
+   },
+   {
+    "title": "Error Checking",
+    "depth": 1,
+    "page": 89
+   },
+   {
+    "title": "Allocating Space for an Array",
+    "depth": 1,
+    "page": 90
+   },
+   {
+    "title": "An Alternative: calloc()",
+    "depth": 1,
+    "page": 90
+   },
+   {
+    "title": "Changing Allocated Size with realloc()",
+    "depth": 1,
+    "page": 91
+   },
+   {
+    "title": "Reading in Lines of Arbitrary Length",
+    "depth": 2,
+    "page": 92
+   },
+   {
+    "title": "realloc() with NULL",
+    "depth": 2,
+    "page": 94
+   },
+   {
+    "title": "Aligned Allocations",
+    "depth": 1,
+    "page": 94
+   },
+   {
+    "title": "Scope",
+    "depth": 0,
+    "page": 96
+   },
+   {
+    "title": "Block Scope",
+    "depth": 1,
+    "page": 96
+   },
+   {
+    "title": "Where To Define Variables",
+    "depth": 2,
+    "page": 96
+   },
+   {
+    "title": "Variable Hiding",
+    "depth": 2,
+    "page": 97
+   },
+   {
+    "title": "File Scope",
+    "depth": 1,
+    "page": 97
+   },
+   {
+    "title": "for-loop Scope",
+    "depth": 1,
+    "page": 98
+   },
+   {
+    "title": "A Note on Function Scope",
+    "depth": 1,
+    "page": 98
+   },
+   {
+    "title": "Types II: Way More Types!",
+    "depth": 0,
+    "page": 99
+   },
+   {
+    "title": "Signed and Unsigned Integers",
+    "depth": 1,
+    "page": 99
+   },
+   {
+    "title": "Character Types",
+    "depth": 1,
+    "page": 100
+   },
+   {
+    "title": "More Integer Types: short, long, long long",
+    "depth": 1,
+    "page": 101
+   },
+   {
+    "title": "More Float: double and long double",
+    "depth": 1,
+    "page": 103
+   },
+   {
+    "title": "How Many Decimal Digits?",
+    "depth": 2,
+    "page": 104
+   },
+   {
+    "title": "Converting to Decimal and Back",
+    "depth": 2,
+    "page": 105
+   },
+   {
+    "title": "Constant Numeric Types",
+    "depth": 1,
+    "page": 106
+   },
+   {
+    "title": "Hexadecimal and Octal",
+    "depth": 2,
+    "page": 106
+   },
+   {
+    "title": "Integer Constants",
+    "depth": 2,
+    "page": 107
+   },
+   {
+    "title": "Floating Point Constants",
+    "depth": 2,
+    "page": 109
+   },
+   {
+    "title": "Types III: Conversions",
+    "depth": 0,
+    "page": 111
+   },
+   {
+    "title": "String Conversions",
+    "depth": 1,
+    "page": 111
+   },
+   {
+    "title": "Numeric Value to String",
+    "depth": 2,
+    "page": 111
+   },
+   {
+    "title": "String to Numeric Value",
+    "depth": 2,
+    "page": 112
+   },
+   {
+    "title": "char Conversions",
+    "depth": 1,
+    "page": 114
+   },
+   {
+    "title": "Numeric Conversions",
+    "depth": 1,
+    "page": 115
+   },
+   {
+    "title": "Boolean",
+    "depth": 2,
+    "page": 115
+   },
+   {
+    "title": "Integer to Integer Conversions",
+    "depth": 2,
+    "page": 115
+   },
+   {
+    "title": "Integer and Floating Point Conversions",
+    "depth": 2,
+    "page": 116
+   },
+   {
+    "title": "Implicit Conversions",
+    "depth": 1,
+    "page": 116
+   },
+   {
+    "title": "The Integer Promotions",
+    "depth": 2,
+    "page": 116
+   },
+   {
+    "title": "The Usual Arithmetic Conversions",
+    "depth": 2,
+    "page": 116
+   },
+   {
+    "title": "void*",
+    "depth": 2,
+    "page": 117
+   },
+   {
+    "title": "Explicit Conversions",
+    "depth": 1,
+    "page": 117
+   },
+   {
+    "title": "Casting",
+    "depth": 2,
+    "page": 117
+   },
+   {
+    "title": "Types IV: Qualifiers and Specifiers",
+    "depth": 0,
+    "page": 119
+   },
+   {
+    "title": "Type Qualifiers",
+    "depth": 1,
+    "page": 119
+   },
+   {
+    "title": "const",
+    "depth": 2,
+    "page": 119
+   },
+   {
+    "title": "restrict",
+    "depth": 2,
+    "page": 121
+   },
+   {
+    "title": "volatile",
+    "depth": 2,
+    "page": 122
+   },
+   {
+    "title": "_Atomic",
+    "depth": 2,
+    "page": 122
+   },
+   {
+    "title": "Storage-Class Specifiers",
+    "depth": 1,
+    "page": 123
+   },
+   {
+    "title": "auto",
+    "depth": 2,
+    "page": 123
+   },
+   {
+    "title": "static",
+    "depth": 2,
+    "page": 123
+   },
+   {
+    "title": "extern",
+    "depth": 2,
+    "page": 124
+   },
+   {
+    "title": "register",
+    "depth": 2,
+    "page": 125
+   },
+   {
+    "title": "_Thread_local",
+    "depth": 2,
+    "page": 126
+   },
+   {
+    "title": "Multifile Projects",
+    "depth": 0,
+    "page": 127
+   },
+   {
+    "title": "Includes and Function Prototypes",
+    "depth": 1,
+    "page": 127
+   },
+   {
+    "title": "Dealing with Repeated Includes",
+    "depth": 1,
+    "page": 129
+   },
+   {
+    "title": "static and extern",
+    "depth": 1,
+    "page": 130
+   },
+   {
+    "title": "Compiling with Object Files",
+    "depth": 1,
+    "page": 130
+   },
+   {
+    "title": "The Outside Environment",
+    "depth": 0,
+    "page": 132
+   },
+   {
+    "title": "Command Line Arguments",
+    "depth": 1,
+    "page": 132
+   },
+   {
+    "title": "The Last argv is NULL",
+    "depth": 2,
+    "page": 134
+   },
+   {
+    "title": "The Alternate: char **argv",
+    "depth": 2,
+    "page": 134
+   },
+   {
+    "title": "Fun Facts",
+    "depth": 2,
+    "page": 135
+   },
+   {
+    "title": "Exit Status",
+    "depth": 1,
+    "page": 136
+   },
+   {
+    "title": "Other Exit Status Values",
+    "depth": 2,
+    "page": 137
+   },
+   {
+    "title": "Environment Variables",
+    "depth": 1,
+    "page": 138
+   },
+   {
+    "title": "Setting Environment Variables",
+    "depth": 2,
+    "page": 139
+   },
+   {
+    "title": "Unix-like Alternative Environment Variables",
+    "depth": 2,
+    "page": 139
+   },
+   {
+    "title": "The C Preprocessor",
+    "depth": 0,
+    "page": 141
+   },
+   {
+    "title": "#include",
+    "depth": 1,
+    "page": 141
+   },
+   {
+    "title": "Simple Macros",
+    "depth": 1,
+    "page": 142
+   },
+   {
+    "title": "Conditional Compilation",
+    "depth": 1,
+    "page": 142
+   },
+   {
+    "title": "If Defined, #ifdef and #endif",
+    "depth": 2,
+    "page": 143
+   },
+   {
+    "title": "If Not Defined, #ifndef",
+    "depth": 2,
+    "page": 143
+   },
+   {
+    "title": "#else",
+    "depth": 2,
+    "page": 144
+   },
+   {
+    "title": "Else-If: #elifdef, #elifndef",
+    "depth": 2,
+    "page": 144
+   },
+   {
+    "title": "General Conditional: #if, #elif",
+    "depth": 2,
+    "page": 144
+   },
+   {
+    "title": "Losing a Macro: #undef",
+    "depth": 2,
+    "page": 146
+   },
+   {
+    "title": "Built-in Macros",
+    "depth": 1,
+    "page": 146
+   },
+   {
+    "title": "Mandatory Macros",
+    "depth": 2,
+    "page": 147
+   },
+   {
+    "title": "Optional Macros",
+    "depth": 2,
+    "page": 148
+   },
+   {
+    "title": "Macros with Arguments",
+    "depth": 1,
+    "page": 148
+   },
+   {
+    "title": "Macros with One Argument",
+    "depth": 2,
+    "page": 148
+   },
+   {
+    "title": "Macros with More than One Argument",
+    "depth": 2,
+    "page": 149
+   },
+   {
+    "title": "Macros with Variable Arguments",
+    "depth": 2,
+    "page": 150
+   },
+   {
+    "title": "Stringification",
+    "depth": 2,
+    "page": 151
+   },
+   {
+    "title": "Concatenation",
+    "depth": 2,
+    "page": 151
+   },
+   {
+    "title": "Multiline Macros",
+    "depth": 1,
+    "page": 152
+   },
+   {
+    "title": "Example: An Assert Macro",
+    "depth": 1,
+    "page": 153
+   },
+   {
+    "title": "The #error Directive",
+    "depth": 1,
+    "page": 154
+   },
+   {
+    "title": "The #embed Directive",
+    "depth": 1,
+    "page": 155
+   },
+   {
+    "title": "#embed Parameters",
+    "depth": 2,
+    "page": 156
+   },
+   {
+    "title": "The limit() Parameter",
+    "depth": 2,
+    "page": 156
+   },
+   {
+    "title": "The if_empty Parameter",
+    "depth": 2,
+    "page": 156
+   },
+   {
+    "title": "The prefix() and suffix() Parameters",
+    "depth": 2,
+    "page": 157
+   },
+   {
+    "title": "The __has_embed() Identifier",
+    "depth": 2,
+    "page": 157
+   },
+   {
+    "title": "Other Parameters",
+    "depth": 2,
+    "page": 158
+   },
+   {
+    "title": "Embedding Multi-Byte Values",
+    "depth": 2,
+    "page": 159
+   },
+   {
+    "title": "The #pragma Directive",
+    "depth": 1,
+    "page": 159
+   },
+   {
+    "title": "Non-Standard Pragmas",
+    "depth": 2,
+    "page": 159
+   },
+   {
+    "title": "Standard Pragmas",
+    "depth": 2,
+    "page": 159
+   },
+   {
+    "title": "_Pragma Operator",
+    "depth": 2,
+    "page": 160
+   },
+   {
+    "title": "The #line Directive",
+    "depth": 1,
+    "page": 160
+   },
+   {
+    "title": "The Null Directive",
+    "depth": 1,
+    "page": 160
+   },
+   {
+    "title": "structs II: More Fun with structs",
+    "depth": 0,
+    "page": 162
+   },
+   {
+    "title": "Initializers of Nested structs and Arrays",
+    "depth": 1,
+    "page": 162
+   },
+   {
+    "title": "Anonymous structs",
+    "depth": 1,
+    "page": 164
+   },
+   {
+    "title": "Self-Referential structs",
+    "depth": 1,
+    "page": 165
+   },
+   {
+    "title": "Flexible Array Members",
+    "depth": 1,
+    "page": 165
+   },
+   {
+    "title": "Padding Bytes",
+    "depth": 1,
+    "page": 167
+   },
+   {
+    "title": "offsetof",
+    "depth": 1,
+    "page": 168
+   },
+   {
+    "title": "Fake OOP",
+    "depth": 1,
+    "page": 168
+   },
+   {
+    "title": "Bit-Fields",
+    "depth": 1,
+    "page": 170
+   },
+   {
+    "title": "Non-Adjacent Bit-Fields",
+    "depth": 2,
+    "page": 170
+   },
+   {
+    "title": "Signed or Unsigned ints",
+    "depth": 2,
+    "page": 171
+   },
+   {
+    "title": "Unnamed Bit-Fields",
+    "depth": 2,
+    "page": 171
+   },
+   {
+    "title": "Zero-Width Unnamed Bit-Fields",
+    "depth": 2,
+    "page": 172
+   },
+   {
+    "title": "Unions",
+    "depth": 1,
+    "page": 172
+   },
+   {
+    "title": "Unions and Type Punning",
+    "depth": 2,
+    "page": 173
+   },
+   {
+    "title": "Pointers to unions",
+    "depth": 2,
+    "page": 173
+   },
+   {
+    "title": "Common Initial Sequences in Unions",
+    "depth": 2,
+    "page": 174
+   },
+   {
+    "title": "Unions and Unnamed Structs",
+    "depth": 1,
+    "page": 177
+   },
+   {
+    "title": "Passing and Returning structs and unions",
+    "depth": 1,
+    "page": 177
+   },
+   {
+    "title": "Characters and Strings II",
+    "depth": 0,
+    "page": 179
+   },
+   {
+    "title": "Escape Sequences",
+    "depth": 1,
+    "page": 179
+   },
+   {
+    "title": "Frequently-used Escapes",
+    "depth": 2,
+    "page": 179
+   },
+   {
+    "title": "Rarely-used Escapes",
+    "depth": 2,
+    "page": 180
+   },
+   {
+    "title": "Numeric Escapes",
+    "depth": 2,
+    "page": 182
+   },
+   {
+    "title": "Enumerated Types: enum",
+    "depth": 0,
+    "page": 183
+   },
+   {
+    "title": "Behavior of enum",
+    "depth": 1,
+    "page": 183
+   },
+   {
+    "title": "Numbering",
+    "depth": 2,
+    "page": 183
+   },
+   {
+    "title": "Trailing Commas",
+    "depth": 2,
+    "page": 184
+   },
+   {
+    "title": "Scope",
+    "depth": 2,
+    "page": 184
+   },
+   {
+    "title": "Style",
+    "depth": 2,
+    "page": 184
+   },
+   {
+    "title": "Your enum is a Type",
+    "depth": 1,
+    "page": 184
+   },
+   {
+    "title": "Pointers III: Pointers to Pointers and More",
+    "depth": 0,
+    "page": 187
+   },
+   {
+    "title": "Pointers to Pointers",
+    "depth": 1,
+    "page": 187
+   },
+   {
+    "title": "Pointer Pointers and const",
+    "depth": 2,
+    "page": 189
+   },
+   {
+    "title": "Multibyte Values",
+    "depth": 1,
+    "page": 190
+   },
+   {
+    "title": "The NULL Pointer and Zero",
+    "depth": 1,
+    "page": 192
+   },
+   {
+    "title": "Pointers as Integers",
+    "depth": 1,
+    "page": 192
+   },
+   {
+    "title": "Casting Pointers to other Pointers",
+    "depth": 1,
+    "page": 193
+   },
+   {
+    "title": "Pointer Differences",
+    "depth": 1,
+    "page": 195
+   },
+   {
+    "title": "Pointers to Functions",
+    "depth": 1,
+    "page": 195
+   },
+   {
+    "title": "Bitwise Operations",
+    "depth": 0,
+    "page": 198
+   },
+   {
+    "title": "Bitwise AND, OR, XOR, and NOT",
+    "depth": 1,
+    "page": 198
+   },
+   {
+    "title": "Bitwise Shift",
+    "depth": 1,
+    "page": 198
+   },
+   {
+    "title": "Variadic Functions",
+    "depth": 0,
+    "page": 200
+   },
+   {
+    "title": "Ellipses in Function Signatures",
+    "depth": 1,
+    "page": 200
+   },
+   {
+    "title": "Getting the Extra Arguments",
+    "depth": 1,
+    "page": 201
+   },
+   {
+    "title": "va_list Functionality",
+    "depth": 1,
+    "page": 202
+   },
+   {
+    "title": "Library Functions That Use va_lists",
+    "depth": 1,
+    "page": 203
+   },
+   {
+    "title": "Variadic Macro Gotchas",
+    "depth": 1,
+    "page": 203
+   },
+   {
+    "title": "Locale and Internationalization",
+    "depth": 0,
+    "page": 205
+   },
+   {
+    "title": "Setting the Localization, Quick and Dirty",
+    "depth": 1,
+    "page": 205
+   },
+   {
+    "title": "Getting the Monetary Locale Settings",
+    "depth": 1,
+    "page": 206
+   },
+   {
+    "title": "Monetary Digit Grouping",
+    "depth": 2,
+    "page": 207
+   },
+   {
+    "title": "Separators and Sign Position",
+    "depth": 2,
+    "page": 208
+   },
+   {
+    "title": "Example Values",
+    "depth": 2,
+    "page": 208
+   },
+   {
+    "title": "Localization Specifics",
+    "depth": 1,
+    "page": 209
+   },
+   {
+    "title": "Unicode, Wide Characters, and All That",
+    "depth": 0,
+    "page": 210
+   },
+   {
+    "title": "What is Unicode?",
+    "depth": 1,
+    "page": 210
+   },
+   {
+    "title": "Code Points",
+    "depth": 1,
+    "page": 210
+   },
+   {
+    "title": "Encoding",
+    "depth": 1,
+    "page": 211
+   },
+   {
+    "title": "Source and Execution Character Sets",
+    "depth": 1,
+    "page": 212
+   },
+   {
+    "title": "Unicode in C",
+    "depth": 1,
+    "page": 212
+   },
+   {
+    "title": "A Quick Note on UTF-8 Before We Swerve into the Weeds",
+    "depth": 1,
+    "page": 213
+   },
+   {
+    "title": "Different Character Types",
+    "depth": 1,
+    "page": 214
+   },
+   {
+    "title": "Multibyte Characters",
+    "depth": 2,
+    "page": 214
+   },
+   {
+    "title": "Wide Characters",
+    "depth": 2,
+    "page": 215
+   },
+   {
+    "title": "Using Wide Characters and wchar_t",
+    "depth": 1,
+    "page": 215
+   },
+   {
+    "title": "Multibyte to wchar_t Conversions",
+    "depth": 2,
+    "page": 216
+   },
+   {
+    "title": "Wide Character Functionality",
+    "depth": 1,
+    "page": 217
+   },
+   {
+    "title": "wint_t",
+    "depth": 2,
+    "page": 217
+   },
+   {
+    "title": "I/O Stream Orientation",
+    "depth": 2,
+    "page": 217
+   },
+   {
+    "title": "I/O Functions",
+    "depth": 2,
+    "page": 218
+   },
+   {
+    "title": "Type Conversion Functions",
+    "depth": 2,
+    "page": 218
+   },
+   {
+    "title": "String and Memory Copying Functions",
+    "depth": 2,
+    "page": 218
+   },
+   {
+    "title": "String and Memory Comparing Functions",
+    "depth": 2,
+    "page": 219
+   },
+   {
+    "title": "String Searching Functions",
+    "depth": 2,
+    "page": 219
+   },
+   {
+    "title": "Length/Miscellaneous Functions",
+    "depth": 2,
+    "page": 219
+   },
+   {
+    "title": "Character Classification Functions",
+    "depth": 2,
+    "page": 219
+   },
+   {
+    "title": "Parse State, Restartable Functions",
+    "depth": 1,
+    "page": 220
+   },
+   {
+    "title": "Unicode Encodings and C",
+    "depth": 1,
+    "page": 222
+   },
+   {
+    "title": "UTF-8",
+    "depth": 2,
+    "page": 222
+   },
+   {
+    "title": "UTF-16, UTF-32, char16_t, and char32_t",
+    "depth": 2,
+    "page": 222
+   },
+   {
+    "title": "Multibyte Conversions",
+    "depth": 2,
+    "page": 223
+   },
+   {
+    "title": "Third-Party Libraries",
+    "depth": 2,
+    "page": 224
+   },
+   {
+    "title": "Exiting a Program",
+    "depth": 0,
+    "page": 225
+   },
+   {
+    "title": "Normal Exits",
+    "depth": 1,
+    "page": 225
+   },
+   {
+    "title": "Returning From main()",
+    "depth": 2,
+    "page": 225
+   },
+   {
+    "title": "exit()",
+    "depth": 2,
+    "page": 225
+   },
+   {
+    "title": "Setting Up Exit Handlers with atexit()",
+    "depth": 2,
+    "page": 226
+   },
+   {
+    "title": "Quicker Exits with quick_exit()",
+    "depth": 1,
+    "page": 226
+   },
+   {
+    "title": "Nuke it from Orbit: _Exit()",
+    "depth": 1,
+    "page": 227
+   },
+   {
+    "title": "Exiting Sometimes: assert()",
+    "depth": 1,
+    "page": 227
+   },
+   {
+    "title": "Abnormal Exit: abort()",
+    "depth": 1,
+    "page": 228
+   },
+   {
+    "title": "Signal Handling",
+    "depth": 0,
+    "page": 229
+   },
+   {
+    "title": "What Are Signals?",
+    "depth": 1,
+    "page": 229
+   },
+   {
+    "title": "Handling Signals with signal()",
+    "depth": 1,
+    "page": 229
+   },
+   {
+    "title": "Writing Signal Handlers",
+    "depth": 1,
+    "page": 230
+   },
+   {
+    "title": "What Can We Actually Do?",
+    "depth": 1,
+    "page": 232
+   },
+   {
+    "title": "Friends Don't Let Friends signal()",
+    "depth": 1,
+    "page": 234
+   },
+   {
+    "title": "Variable-Length Arrays (VLAs)",
+    "depth": 0,
+    "page": 235
+   },
+   {
+    "title": "The Basics",
+    "depth": 1,
+    "page": 235
+   },
+   {
+    "title": "sizeof and VLAs",
+    "depth": 1,
+    "page": 236
+   },
+   {
+    "title": "Multidimensional VLAs",
+    "depth": 1,
+    "page": 237
+   },
+   {
+    "title": "Passing One-Dimensional VLAs to Functions",
+    "depth": 1,
+    "page": 237
+   },
+   {
+    "title": "Passing Multi-Dimensional VLAs to Functions",
+    "depth": 1,
+    "page": 238
+   },
+   {
+    "title": "Partial Multidimensional VLAs",
+    "depth": 2,
+    "page": 239
+   },
+   {
+    "title": "Compatibility with Regular Arrays",
+    "depth": 1,
+    "page": 239
+   },
+   {
+    "title": "typedef and VLAs",
+    "depth": 1,
+    "page": 240
+   },
+   {
+    "title": "Jumping Pitfalls",
+    "depth": 1,
+    "page": 240
+   },
+   {
+    "title": "General Issues",
+    "depth": 1,
+    "page": 240
+   },
+   {
+    "title": "goto",
+    "depth": 0,
+    "page": 242
+   },
+   {
+    "title": "A Simple Example",
+    "depth": 1,
+    "page": 242
+   },
+   {
+    "title": "Labeled continue",
+    "depth": 1,
+    "page": 243
+   },
+   {
+    "title": "Bailing Out",
+    "depth": 1,
+    "page": 244
+   },
+   {
+    "title": "Labeled break",
+    "depth": 1,
+    "page": 245
+   },
+   {
+    "title": "Multi-level Cleanup",
+    "depth": 1,
+    "page": 245
+   },
+   {
+    "title": "Tail Call Optimization",
+    "depth": 1,
+    "page": 246
+   },
+   {
+    "title": "Restarting Interrupted System Calls",
+    "depth": 1,
+    "page": 247
+   },
+   {
+    "title": "goto and Thread Preemption",
+    "depth": 1,
+    "page": 248
+   },
+   {
+    "title": "goto and Variable Scope",
+    "depth": 1,
+    "page": 248
+   },
+   {
+    "title": "goto and Variable-Length Arrays",
+    "depth": 1,
+    "page": 249
+   },
+   {
+    "title": "Types Part V: Compound Literals and Generic Selections",
+    "depth": 0,
+    "page": 251
+   },
+   {
+    "title": "Compound Literals",
+    "depth": 1,
+    "page": 251
+   },
+   {
+    "title": "Passing Unnamed Objects to Functions",
+    "depth": 2,
+    "page": 252
+   },
+   {
+    "title": "Unnamed structs",
+    "depth": 2,
+    "page": 252
+   },
+   {
+    "title": "Pointers to Unnamed Objects",
+    "depth": 2,
+    "page": 253
+   },
+   {
+    "title": "Unnamed Objects and Scope",
+    "depth": 2,
+    "page": 253
+   },
+   {
+    "title": "Silly Unnamed Object Example",
+    "depth": 2,
+    "page": 254
+   },
+   {
+    "title": "Generic Selections",
+    "depth": 1,
+    "page": 254
+   },
+   {
+    "title": "Arrays Part II",
+    "depth": 0,
+    "page": 258
+   },
+   {
+    "title": "Type Qualifiers for Arrays in Parameter Lists",
+    "depth": 1,
+    "page": 258
+   },
+   {
+    "title": "static for Arrays in Parameter Lists",
+    "depth": 1,
+    "page": 258
+   },
+   {
+    "title": "Equivalent Initializers",
+    "depth": 1,
+    "page": 259
+   },
+   {
+    "title": "Long Jumps with setjmp, longjmp",
+    "depth": 0,
+    "page": 262
+   },
+   {
+    "title": "Using setjmp and longjmp",
+    "depth": 1,
+    "page": 262
+   },
+   {
+    "title": "Pitfalls",
+    "depth": 1,
+    "page": 263
+   },
+   {
+    "title": "The Values of Local Variables",
+    "depth": 2,
+    "page": 263
+   },
+   {
+    "title": "How Much State is Saved?",
+    "depth": 2,
+    "page": 264
+   },
+   {
+    "title": "You Can't Name Anything setjmp",
+    "depth": 2,
+    "page": 264
+   },
+   {
+    "title": "You Can't setjmp() in a Larger Expression",
+    "depth": 2,
+    "page": 264
+   },
+   {
+    "title": "When Can't You longjmp()?",
+    "depth": 2,
+    "page": 265
+   },
+   {
+    "title": "You Can't Pass 0 to longjmp()",
+    "depth": 2,
+    "page": 265
+   },
+   {
+    "title": "longjmp() and Variable Length Arrays",
+    "depth": 2,
+    "page": 265
+   },
+   {
+    "title": "Incomplete Types",
+    "depth": 0,
+    "page": 266
+   },
+   {
+    "title": "Use Case: Self-Referential Structures",
+    "depth": 1,
+    "page": 266
+   },
+   {
+    "title": "Incomplete Type Error Messages",
+    "depth": 1,
+    "page": 267
+   },
+   {
+    "title": "Other Incomplete Types",
+    "depth": 1,
+    "page": 267
+   },
+   {
+    "title": "Use Case: Arrays in Header Files",
+    "depth": 1,
+    "page": 268
+   },
+   {
+    "title": "Completing Incomplete Types",
+    "depth": 1,
+    "page": 268
+   },
+   {
+    "title": "Complex Numbers",
+    "depth": 0,
+    "page": 270
+   },
+   {
+    "title": "Complex Types",
+    "depth": 1,
+    "page": 270
+   },
+   {
+    "title": "Assigning Complex Numbers",
+    "depth": 1,
+    "page": 271
+   },
+   {
+    "title": "Constructing, Deconstructing, and Printing",
+    "depth": 1,
+    "page": 271
+   },
+   {
+    "title": "Complex Arithmetic and Comparisons",
+    "depth": 1,
+    "page": 272
+   },
+   {
+    "title": "Complex Math",
+    "depth": 1,
+    "page": 273
+   },
+   {
+    "title": "Trigonometry Functions",
+    "depth": 2,
+    "page": 274
+   },
+   {
+    "title": "Exponential and Logarithmic Functions",
+    "depth": 2,
+    "page": 274
+   },
+   {
+    "title": "Power and Absolute Value Functions",
+    "depth": 2,
+    "page": 274
+   },
+   {
+    "title": "Manipulation Functions",
+    "depth": 2,
+    "page": 274
+   },
+   {
+    "title": "Fixed Width Integer Types",
+    "depth": 0,
+    "page": 275
+   },
+   {
+    "title": "The Bit-Sized Types",
+    "depth": 1,
+    "page": 275
+   },
+   {
+    "title": "Maximum Integer Size Type",
+    "depth": 1,
+    "page": 276
+   },
+   {
+    "title": "Using Fixed Size Constants",
+    "depth": 1,
+    "page": 276
+   },
+   {
+    "title": "Limits of Fixed Size Integers",
+    "depth": 1,
+    "page": 277
+   },
+   {
+    "title": "Format Specifiers",
+    "depth": 1,
+    "page": 277
+   },
+   {
+    "title": "Date and Time Functionality",
+    "depth": 0,
+    "page": 279
+   },
+   {
+    "title": "Quick Terminology and Information",
+    "depth": 1,
+    "page": 279
+   },
+   {
+    "title": "Date Types",
+    "depth": 1,
+    "page": 280
+   },
+   {
+    "title": "Initialization and Conversion Between Types",
+    "depth": 1,
+    "page": 280
+   },
+   {
+    "title": "Converting time_t to struct tm",
+    "depth": 2,
+    "page": 281
+   },
+   {
+    "title": "Converting struct tm to time_t",
+    "depth": 2,
+    "page": 281
+   },
+   {
+    "title": "Formatted Date Output",
+    "depth": 1,
+    "page": 282
+   },
+   {
+    "title": "More Resolution with timespec_get()",
+    "depth": 1,
+    "page": 283
+   },
+   {
+    "title": "Differences Between Times",
+    "depth": 1,
+    "page": 284
+   },
+   {
+    "title": "Multithreading",
+    "depth": 0,
+    "page": 286
+   },
+   {
+    "title": "Background",
+    "depth": 1,
+    "page": 286
+   },
+   {
+    "title": "Things You Can Do",
+    "depth": 1,
+    "page": 287
+   },
+   {
+    "title": "Data Races and the Standard Library",
+    "depth": 1,
+    "page": 287
+   },
+   {
+    "title": "Creating and Waiting for Threads",
+    "depth": 1,
+    "page": 287
+   },
+   {
+    "title": "Detaching Threads",
+    "depth": 1,
+    "page": 291
+   },
+   {
+    "title": "Thread Local Data",
+    "depth": 1,
+    "page": 292
+   },
+   {
+    "title": "_Thread_local Storage-Class",
+    "depth": 2,
+    "page": 294
+   },
+   {
+    "title": "Another Option: Thread-Specific Storage",
+    "depth": 2,
+    "page": 294
+   },
+   {
+    "title": "Mutexes",
+    "depth": 1,
+    "page": 296
+   },
+   {
+    "title": "Different Mutex Types",
+    "depth": 2,
+    "page": 299
+   },
+   {
+    "title": "Condition Variables",
+    "depth": 1,
+    "page": 299
+   },
+   {
+    "title": "Timed Condition Wait",
+    "depth": 2,
+    "page": 303
+   },
+   {
+    "title": "Broadcast: Wake Up All Waiting Threads",
+    "depth": 2,
+    "page": 303
+   },
+   {
+    "title": "Running a Function One Time",
+    "depth": 1,
+    "page": 304
+   },
+   {
+    "title": "Atomics",
+    "depth": 0,
+    "page": 305
+   },
+   {
+    "title": "Testing for Atomic Support",
+    "depth": 1,
+    "page": 305
+   },
+   {
+    "title": "Atomic Variables",
+    "depth": 1,
+    "page": 305
+   },
+   {
+    "title": "Synchronization",
+    "depth": 1,
+    "page": 307
+   },
+   {
+    "title": "Acquire and Release",
+    "depth": 1,
+    "page": 309
+   },
+   {
+    "title": "Sequential Consistency",
+    "depth": 1,
+    "page": 310
+   },
+   {
+    "title": "Atomic Assignments and Operators",
+    "depth": 1,
+    "page": 311
+   },
+   {
+    "title": "Library Functions that Automatically Synchronize",
+    "depth": 1,
+    "page": 311
+   },
+   {
+    "title": "Atomic Type Specifier, Qualifier",
+    "depth": 1,
+    "page": 312
+   },
+   {
+    "title": "Lock-Free Atomic Variables",
+    "depth": 1,
+    "page": 313
+   },
+   {
+    "title": "Signal Handlers and Lock-Free Atomics",
+    "depth": 2,
+    "page": 314
+   },
+   {
+    "title": "Atomic Flags",
+    "depth": 1,
+    "page": 315
+   },
+   {
+    "title": "Atomic structs and unions",
+    "depth": 1,
+    "page": 315
+   },
+   {
+    "title": "Atomic Pointers",
+    "depth": 1,
+    "page": 316
+   },
+   {
+    "title": "Memory Order",
+    "depth": 1,
+    "page": 317
+   },
+   {
+    "title": "Sequential Consistency",
+    "depth": 2,
+    "page": 317
+   },
+   {
+    "title": "Acquire",
+    "depth": 2,
+    "page": 318
+   },
+   {
+    "title": "Release",
+    "depth": 2,
+    "page": 318
+   },
+   {
+    "title": "Consume",
+    "depth": 2,
+    "page": 318
+   },
+   {
+    "title": "Acquire/Release",
+    "depth": 2,
+    "page": 318
+   },
+   {
+    "title": "Relaxed",
+    "depth": 2,
+    "page": 318
+   },
+   {
+    "title": "Fences",
+    "depth": 1,
+    "page": 318
+   },
+   {
+    "title": "References",
+    "depth": 1,
+    "page": 319
+   },
+   {
+    "title": "Function Specifiers, Alignment Specifiers/Operators",
+    "depth": 0,
+    "page": 320
+   },
+   {
+    "title": "Function Specifiers",
+    "depth": 1,
+    "page": 320
+   },
+   {
+    "title": "inline for Speed—Maybe",
+    "depth": 2,
+    "page": 320
+   },
+   {
+    "title": "noreturn and _Noreturn",
+    "depth": 2,
+    "page": 321
+   },
+   {
+    "title": "Alignment Specifiers and Operators",
+    "depth": 1,
+    "page": 322
+   },
+   {
+    "title": "alignas and _Alignas",
+    "depth": 2,
+    "page": 322
+   },
+   {
+    "title": "alignof and _Alignof",
+    "depth": 2,
+    "page": 322
+   },
+   {
+    "title": "memalignment() Function",
+    "depth": 1,
+    "page": 323
+   }
+  ]
+ },
+ "cpp_ref": {
+  "file": "cpp-language-reference.pdf",
+  "title": "C/C++ language reference (cppreference.com and the GCC preprocessor manual, offline copy)",
+  "url": "https://en.cppreference.com/w/cpp",
+  "pages": 67,
+  "sections": [
+   {
+    "title": "Source file inclusion (#include)",
+    "depth": 0,
+    "page": 1
+   },
+   {
+    "title": "Header Files",
+    "depth": 0,
+    "page": 4
+   },
+   {
+    "title": "Once-Only Headers",
+    "depth": 0,
+    "page": 5
+   },
+   {
+    "title": "Phases of translation",
+    "depth": 0,
+    "page": 6
+   },
+   {
+    "title": "Definitions and ODR (One Definition Rule)",
+    "depth": 0,
+    "page": 11
+   },
+   {
+    "title": "Storage class specifiers",
+    "depth": 0,
+    "page": 15
+   },
+   {
+    "title": "Language linkage (extern \"C\")",
+    "depth": 0,
+    "page": 19
+   },
+   {
+    "title": "Namespaces",
+    "depth": 0,
+    "page": 23
+   },
+   {
+    "title": "Classes",
+    "depth": 0,
+    "page": 31
+   },
+   {
+    "title": "Enumerations",
+    "depth": 0,
+    "page": 34
+   },
+   {
+    "title": "constexpr",
+    "depth": 0,
+    "page": 40
+   },
+   {
+    "title": "const and volatile",
+    "depth": 0,
+    "page": 44
+   },
+   {
+    "title": "References",
+    "depth": 0,
+    "page": 47
+   },
+   {
+    "title": "Lambda expressions",
+    "depth": 0,
+    "page": 51
+   },
+   {
+    "title": "std::atomic",
+    "depth": 0,
+    "page": 63
+   }
+  ]
+ },
+ "pio_docs": {
+  "file": "platformio-docs-guide.pdf",
+  "title": "PlatformIO documentation (offline copy)",
+  "url": "https://docs.platformio.org/en/latest/",
+  "pages": 268,
+  "sections": [
+   {
+    "title": "What is PlatformIO?",
+    "depth": 0,
+    "page": 1
+   },
+   {
+    "title": "PlatformIO IDE for VSCode",
+    "depth": 0,
+    "page": 4
+   },
+   {
+    "title": "platformio.ini",
+    "depth": 0,
+    "page": 23
+   },
+   {
+    "title": "Section [env]",
+    "depth": 0,
+    "page": 27
+   },
+   {
+    "title": "build_flags",
+    "depth": 0,
+    "page": 32
+   },
+   {
+    "title": "lib_deps",
+    "depth": 0,
+    "page": 37
+   },
+   {
+    "title": "monitor_speed",
+    "depth": 0,
+    "page": 39
+   },
+   {
+    "title": "upload_port",
+    "depth": 0,
+    "page": 40
+   },
+   {
+    "title": "Library Dependency Finder (LDF)",
+    "depth": 0,
+    "page": 42
+   },
+   {
+    "title": "pio project init",
+    "depth": 0,
+    "page": 46
+   },
+   {
+    "title": "pio run",
+    "depth": 0,
+    "page": 50
+   },
+   {
+    "title": "pio device monitor",
+    "depth": 0,
+    "page": 60
+   },
+   {
+    "title": "Espressif 32",
+    "depth": 0,
+    "page": 68
+   },
+   {
+    "title": "Board esp32dev",
+    "depth": 0,
+    "page": 110
+   },
+   {
+    "title": "Arduino",
+    "depth": 0,
+    "page": 114
+   }
+  ]
+ },
+ "pio_rnt": {
+  "file": "Getting Started with VS Code and PlatformIO IDE for ESP32 and ESP8266 Windows Mac OS X Linux Ubuntu.pdf",
+  "title": "Getting Started with VS Code and PlatformIO IDE (Random Nerd Tutorials)",
+  "url": "https://randomnerdtutorials.com/vs-code-platformio-ide-esp32-esp8266-arduino/",
+  "pages": 29,
+  "sections": []
+ },
+ "arduino_esp32": {
+  "file": "arduino-esp32-api-guide.pdf",
+  "title": "Arduino core for the ESP32: API guide (offline copy)",
+  "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+  "pages": 62,
+  "sections": [
+   {
+    "title": "Getting Started",
+    "depth": 0,
+    "page": 1
+   },
+   {
+    "title": "GPIO",
+    "depth": 0,
+    "page": 6
+   },
+   {
+    "title": "ADC",
+    "depth": 0,
+    "page": 11
+   },
+   {
+    "title": "LED Control (LEDC)",
+    "depth": 0,
+    "page": 21
+   },
+   {
+    "title": "Timer",
+    "depth": 0,
+    "page": 39
+   },
+   {
+    "title": "Troubleshooting",
+    "depth": 0,
+    "page": 51
+   }
+  ]
+ },
+ "arduino_ref": {
+  "file": "arduino-language-reference.pdf",
+  "title": "Arduino language reference (offline copy)",
+  "url": "https://docs.arduino.cc/language-reference/",
+  "pages": 38,
+  "sections": [
+   {
+    "title": "pinMode()",
+    "depth": 0,
+    "page": 1
+   },
+   {
+    "title": "digitalRead()",
+    "depth": 0,
+    "page": 5
+   },
+   {
+    "title": "digitalWrite()",
+    "depth": 0,
+    "page": 8
+   },
+   {
+    "title": "analogRead()",
+    "depth": 0,
+    "page": 12
+   },
+   {
+    "title": "map()",
+    "depth": 0,
+    "page": 16
+   },
+   {
+    "title": "millis()",
+    "depth": 0,
+    "page": 21
+   },
+   {
+    "title": "micros()",
+    "depth": 0,
+    "page": 24
+   },
+   {
+    "title": "delay()",
+    "depth": 0,
+    "page": 27
+   },
+   {
+    "title": "delayMicroseconds()",
+    "depth": 0,
+    "page": 30
+   },
+   {
+    "title": "attachInterrupt()",
+    "depth": 0,
+    "page": 33
+   }
+  ]
+ },
+ "velxio_docs": {
+  "file": "velxio-user-guide.pdf",
+  "title": "Velxio user guide (offline copy)",
+  "url": "https://velxio.dev/docs/",
+  "pages": 65,
+  "sections": [
+   {
+    "title": "Welcome",
+    "depth": 0,
+    "page": 1
+   },
+   {
+    "title": "Your first project",
+    "depth": 0,
+    "page": 3
+   },
+   {
+    "title": "Interface tour",
+    "depth": 0,
+    "page": 7
+   },
+   {
+    "title": "Saving and opening projects",
+    "depth": 0,
+    "page": 13
+   },
+   {
+    "title": "Examples gallery",
+    "depth": 0,
+    "page": 16
+   },
+   {
+    "title": "Circuit editor overview",
+    "depth": 0,
+    "page": 18
+   },
+   {
+    "title": "Placing components",
+    "depth": 0,
+    "page": 19
+   },
+   {
+    "title": "Wiring",
+    "depth": 0,
+    "page": 21
+   },
+   {
+    "title": "Part inspector",
+    "depth": 0,
+    "page": 23
+   },
+   {
+    "title": "Keyboard shortcuts",
+    "depth": 0,
+    "page": 25
+   },
+   {
+    "title": "Code & run overview",
+    "depth": 0,
+    "page": 27
+   },
+   {
+    "title": "Compile and run",
+    "depth": 0,
+    "page": 28
+   },
+   {
+    "title": "Controlling the simulation",
+    "depth": 0,
+    "page": 30
+   },
+   {
+    "title": "Languages",
+    "depth": 0,
+    "page": 32
+   },
+   {
+    "title": "Serial monitor",
+    "depth": 0,
+    "page": 34
+   },
+   {
+    "title": "Libraries",
+    "depth": 0,
+    "page": 36
+   },
+   {
+    "title": "ESP32 (classic)",
+    "depth": 0,
+    "page": 38
+   },
+   {
+    "title": "ESP32 DevKit V1",
+    "depth": 0,
+    "page": 42
+   },
+   {
+    "title": "Instruments overview",
+    "depth": 0,
+    "page": 45
+   },
+   {
+    "title": "Oscilloscope",
+    "depth": 0,
+    "page": 46
+   },
+   {
+    "title": "Analog simulation",
+    "depth": 0,
+    "page": 49
+   },
+   {
+    "title": "Pushbutton",
+    "depth": 0,
+    "page": 51
+   },
+   {
+    "title": "Potentiometer",
+    "depth": 0,
+    "page": 54
+   },
+   {
+    "title": "LED",
+    "depth": 0,
+    "page": 56
+   },
+   {
+    "title": "Resistor 220 Ω",
+    "depth": 0,
+    "page": 59
+   },
+   {
+    "title": "Stepper Motor",
+    "depth": 0,
+    "page": 60
+   },
+   {
+    "title": "A4988 Stepper Driver",
+    "depth": 0,
+    "page": 62
+   },
+   {
+    "title": "FAQ",
+    "depth": 0,
+    "page": 64
+   }
+  ]
+ },
+ "a4988": {
+  "file": "a4988-datasheet.pdf",
+  "title": "A4988 microstepping driver datasheet (Allegro)",
+  "url": null,
+  "pages": 20,
+  "sections": [
+   {
+    "title": "Features and description",
+    "depth": 0,
+    "page": 1,
+    "manual": true
+   },
+   {
+    "title": "Typical application",
+    "depth": 0,
+    "page": 1,
+    "manual": true
+   },
+   {
+    "title": "Functional block diagram",
+    "depth": 0,
+    "page": 3,
+    "manual": true
+   },
+   {
+    "title": "Microstepping resolution truth table",
+    "depth": 0,
+    "page": 6,
+    "manual": true
+   },
+   {
+    "title": "Functional description: STEP and DIR inputs",
+    "depth": 0,
+    "page": 7,
+    "manual": true
+   },
+   {
+    "title": "Pin-out diagram and terminal list",
+    "depth": 0,
+    "page": 18,
+    "manual": true
+   }
+  ]
  }
 }

@@ -63,8 +63,8 @@ the code goes. The build checks that every firmware line is taught somewhere.
 | 6 | Safety around water | LevelSwitch.cpp: debounce ▶ | PhSensor.cpp: two-point calibration ▶ |
 | 7 | Installing PlatformIO, creating the project | SignalFilter.h: median and average ▶ | Interrupts and pulses: FlowSensor.h and the ISR |
 | 8 | Get started with Velxio | The DS18B20: TemperatureSensor.h | FlowSensor.cpp: pulses to L/min ▶ |
-| 9 | From source to firmware: compile and link | TemperatureSensor.cpp: non-blocking reading ▶ | SimulatedSensors: fake values ▶ |
-| 10 | Build, upload, monitor: first run ▶ | Unplug tests and review | Noise control and accuracy targets |
+| 9 | Realising basic Project Part 1 | TemperatureSensor.cpp: non-blocking reading ▶ | SimulatedSensors: fake values ▶ |
+| 10 | Realising basic Project Part 2 ▶ | Unplug tests and review | Noise control and accuracy targets |
 
 | # | 3.4 Output modules | 3.5 Dosing, rails and trust |
 |---|---|---|
@@ -203,6 +203,10 @@ Four pages. p1: what PlatformIO is, diagram `pio-toolchain` (project, VS Code, C
 ## 8f. Sub-lesson 3.1.8 (written in 1.3.0) "Get started with Velxio" (was "platformio.ini line by line")
 
 Four pages, from docs/VELXIO_STUDY.md. p1: what Velxio is (real compile, QEMU ESP32, SPICE), plans, examples gallery. p2: the interface (the user's stepper screenshot), toolbar table, first ESP32 Blink run (the user's run screenshot). p3: Add Component, wiring, inspector, Serial monitor and oscilloscope, libraries, projects. p4: diagram `velxio-bench` (pot GPIO35, generator GPIO34, slide switch GPIO27, LEDs 25/26/33/32), a bench sketch, Wi-Fi as a client (Velxio-GUEST, Wi-Fi icon to the web page), no Bluetooth, pitfalls. Six pictures in Images/ (two user screenshots, four AGPLv3 screenshots from the Velxio repository; licence in licenses/). 3.1.7 now announces Velxio.
+
+## 8g. Sub-lessons 3.1.9 and 3.1.10 "Realising basic Project" (3.1.9 written in 1.4.0)
+
+A basic project before AquaNode: push button (GPIO18) lights an LED (GPIO4); a potentiometer (GPIO34) sets the speed of a stepper motor driven by an A4988 (STEP GPIO26, DIR GPIO27). The compiled PlatformIO project is in src/basic_project/ (modules button, led, potentiometer in Arduino-like C, stepper as a C++ class with gpio_set_level; steps/ holds the four test sketches of 3.1.9). 3.1.9 (4 pages): modules and linking, create the project in PlatformIO and Velxio, then each input/output: concept, .h/.cpp, test sketch, Velxio part and wiring (diagrams basic-project, bp-button, bp-led, bp-pot, bp-stepper). 3.1.10 (to write): main.cpp with FreeRTOS tasks, compile and flash with PlatformIO, compile and simulate with Velxio. References: docs/REFERENCES_BASIC_PROJECT.md.
 
 ## 9. Order of work
 

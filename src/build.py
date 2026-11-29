@@ -99,8 +99,8 @@ def cited_docs(contents):
     return sorted(names)
 
 
-LIGHT_OVER = 2_000_000                                     # phones get a light copy of documents larger than this
-LIGHT_DPI, LIGHT_JPEG = 130, 70                            # its kept pages become pictures: readable, and much smaller
+LIGHT_OVER = 1_000_000                                     # phones get a light copy of documents larger than this
+LIGHT_DPI, LIGHT_JPEG = 100, 60                            # its kept pages become pictures: readable, and much smaller
 _LIGHT = {}
 
 
@@ -126,9 +126,15 @@ def phone_doc(contents, name):
     if src.stat().st_size <= LIGHT_OVER:
         return src
     if name not in _LIGHT:
-        import pymupdf                                         # pip install pymupdf (see requirements-dev.txt)
         keep = {n for p in doc_pages(contents, name) for n in (p, p + 1)}
         out = Path(tempfile.mkdtemp(prefix="esp32tour-light-")) / name
+        try:
+            import pymupdf                                     # pip install pymupdf (see requirements-dev.txt)
+        except ImportError:                                    # blocked or missing: PDF.js in headless Edge draws the pages
+            sys.path.insert(0, str(SRC / "tools"))
+            import light_pdf
+            _LIGHT[name] = light_pdf.light_copy(src, keep, out, LIGHT_DPI, LIGHT_JPEG)
+            return _LIGHT[name]
         with pymupdf.open(src) as doc, pymupdf.open() as light:
             for i in range(len(doc)):
                 if i + 1 in keep:

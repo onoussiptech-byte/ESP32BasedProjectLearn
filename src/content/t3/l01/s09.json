@@ -1,0 +1,1207 @@
+{
+ "id": "t3.l01.s09",
+ "summary": {
+  "en": "Build a small project from theory to practice: a push button lights an LED and a potentiometer sets the speed of a stepper motor. Each input and output gets its own module, written in PlatformIO and wired and run in Velxio, one part at a time.",
+  "fr": "Construire un petit projet, de la théorie à la pratique : un bouton allume une LED et un potentiomètre règle la vitesse d’un moteur pas à pas. Chaque entrée et chaque sortie a son module, écrit dans PlatformIO puis câblé et lancé dans Velxio, une partie à la fois."
+ },
+ "goals": [
+  {
+   "en": "Split a program into modules: a header (.h) with declarations, a source (.cpp) with definitions, and say how the compiler and the linker join them.",
+   "fr": "Découper un programme en modules : un en-tête (.h) avec les déclarations, une source (.cpp) avec les définitions, et dire comment le compilateur et l’éditeur de liens les réunissent."
+  },
+  {
+   "en": "Create the files of a module in PlatformIO and in Velxio, and test each module alone.",
+   "fr": "Créer les fichiers d’un module dans PlatformIO et dans Velxio, et tester chaque module seul."
+  },
+  {
+   "en": "Find each part in Velxio (Pushbutton, LED, Resistor, Potentiometer, A4988 Stepper Driver, Stepper Motor) and wire it to the right ESP32 pin.",
+   "fr": "Trouver chaque composant dans Velxio (Pushbutton, LED, Resistor, Potentiometer, A4988 Stepper Driver, Stepper Motor) et le câbler sur la bonne broche de l’ESP32."
+  },
+  {
+   "en": "Choose between Arduino-like C functions and a pure C++ class, and call a fast ESP-IDF C function from C++.",
+   "fr": "Choisir entre des fonctions C façon Arduino et une classe en C++ pur, et appeler une fonction C rapide d’ESP-IDF depuis le C++."
+  }
+ ],
+ "pages": [
+  {
+   "id": "p1",
+   "title": {
+    "en": "The project, modules and the two workspaces",
+    "fr": "Le projet, les modules et les deux espaces de travail"
+   },
+   "blocks": [
+    {
+     "type": "h",
+     "id": "why",
+     "text": {
+      "en": "1. Why this lesson",
+      "fr": "1. Pourquoi cette leçon"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "AquaNode has sensors, outputs and many files. Before it, we build a **basic project** with the same habits: two inputs, two outputs, one module per part, and every part tested in **PlatformIO** ([[3.1.7|t3.l01.s07/p3#create]]) and in **Velxio** ([[3.1.8|t3.l01.s08/p2#first-run]]) before the next one. The ESP32 lights an **LED** while a **push button** is pressed, and drives a **stepper motor** at a speed set by a **potentiometer**. Part 2 (3.1.10) joins everything with FreeRTOS.",
+      "fr": "AquaNode a des capteurs, des sorties et beaucoup de fichiers. Avant lui, nous construisons un **projet de base** avec les mêmes habitudes : deux entrées, deux sorties, un module par partie, et chaque partie testée dans **PlatformIO** ([[3.1.7|t3.l01.s07/p3#create]]) et dans **Velxio** ([[3.1.8|t3.l01.s08/p2#first-run]]) avant la suivante. L’ESP32 allume une **LED** tant qu’un **bouton poussoir** est appuyé, et fait tourner un **moteur pas à pas** à une vitesse réglée par un **potentiomètre**. La partie 2 (3.1.10) réunit le tout avec FreeRTOS."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "basic-project",
+     "caption": {
+      "en": "The basic project: two inputs, two outputs, one module each. Tap a box.",
+      "fr": "Le projet de base : deux entrées, deux sorties, un module chacune. Touchez une boîte."
+     }
+    },
+    {
+     "type": "h",
+     "id": "modules",
+     "text": {
+      "en": "2. Useful concepts: a module is a .h and a .cpp",
+      "fr": "2. Notions utiles : un module, c’est un .h et un .cpp"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Idea",
+       "fr": "Idée"
+      },
+      {
+       "en": "What it means here",
+       "fr": "Ce que cela veut dire ici"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Declaration (in the .h)",
+        "fr": "Déclaration (dans le .h)"
+       },
+       {
+        "en": "“This function exists, with these arguments”: `bool buttonIsPressed();`. Other files may call it.",
+        "fr": "« Cette fonction existe, avec ces arguments » : `bool buttonIsPressed();`. D’autres fichiers peuvent l’appeler."
+       }
+      ],
+      [
+       {
+        "en": "Definition (in the .cpp)",
+        "fr": "Définition (dans le .cpp)"
+       },
+       {
+        "en": "The body of the function, written **once** in the whole program (the one definition rule).",
+        "fr": "Le corps de la fonction, écrit **une seule fois** dans tout le programme (règle de la définition unique)."
+       }
+      ],
+      [
+       "#include \"button.h\"",
+       {
+        "en": "Copies the header text in place. Quotes look in the project first; `<Arduino.h>` (angle brackets) in the libraries.",
+        "fr": "Recopie le texte de l’en-tête à cet endroit. Les guillemets cherchent d’abord dans le projet ; `<Arduino.h>` (chevrons) dans les bibliothèques."
+       }
+      ],
+      [
+       "#pragma once",
+       {
+        "en": "The header is read only once per .cpp, even if two files include it (an include guard).",
+        "fr": "L’en-tête n’est lu qu’une fois par .cpp, même si deux fichiers l’incluent (une garde d’inclusion)."
+       }
+      ],
+      [
+       {
+        "en": "Compile, then link",
+        "fr": "Compiler, puis lier"
+       },
+       {
+        "en": "Each .cpp is compiled **alone** into an object file; the **linker** then joins them and connects each call to its definition. PlatformIO compiles every .cpp of `src/`.",
+        "fr": "Chaque .cpp est compilé **seul** en fichier objet ; l’**éditeur de liens** les réunit ensuite et relie chaque appel à sa définition. PlatformIO compile chaque .cpp de `src/`."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "Arduino-like C or pure C++?",
+      "fr": "C façon Arduino ou C++ pur ?"
+     },
+     "text": {
+      "en": "For a simple part, a few **functions** with the Arduino API (`pinMode`, `digitalRead`…) are the clearest: the button, the LED and the potentiometer. When a part has its own **state and timing**, or could exist twice, a **C++ class** keeps everything together: the stepper. For a very fast, critical action, C++ can call the **ESP-IDF C functions** directly (`gpio_set_level`). All three live in the same project: the C++ compiler accepts C code, and ESP-IDF headers declare their functions `extern \"C\"` so C++ can call them.",
+      "fr": "Pour une partie simple, quelques **fonctions** avec l’API Arduino (`pinMode`, `digitalRead`…) sont les plus claires : le bouton, la LED et le potentiomètre. Quand une partie a son propre **état et son timing**, ou pourrait exister deux fois, une **classe C++** garde tout ensemble : le moteur pas à pas. Pour une action très rapide et critique, le C++ peut appeler directement les **fonctions C d’ESP-IDF** (`gpio_set_level`). Les trois vivent dans le même projet : le compilateur C++ accepte le code C, et les en-têtes d’ESP-IDF déclarent leurs fonctions `extern \"C\"` pour que le C++ puisse les appeler."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "beej_c",
+       "section": "Multifile Projects"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Dealing with Repeated Includes"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Header Files"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Definitions and ODR (One Definition Rule)"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "Library Dependency Finder (LDF)"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "create",
+     "text": {
+      "en": "3. The code: create the project in both places",
+      "fr": "3. Le code : créer le projet aux deux endroits"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      "PlatformIO",
+      "Velxio"
+     ],
+     "rows": [
+      [
+       {
+        "en": "PIO Home → **New Project**: Name `BasicProject`, Board **Espressif ESP32 Dev Module**, Framework **Arduino**, then Finish.",
+        "fr": "PIO Home → **New Project** : Name `BasicProject`, Board **Espressif ESP32 Dev Module**, Framework **Arduino**, puis Finish."
+       },
+       {
+        "en": "Open [velxio.dev/editor](https://velxio.dev/editor), choose **ESP32 DevKit V1** in the board list and **Arduino C++** in the language list. The workspace shows `sketch.ino`.",
+        "fr": "Ouvrir [velxio.dev/editor](https://velxio.dev/editor), choisir **ESP32 DevKit V1** dans la liste des cartes et **Arduino C++** dans la liste des langages. L’espace de travail montre `sketch.ino`."
+       }
+      ],
+      [
+       {
+        "en": "Replace `platformio.ini` with the file below (same platform as AquaNode).",
+        "fr": "Remplacer `platformio.ini` par le fichier ci-dessous (même plateforme qu’AquaNode)."
+       },
+       {
+        "en": "No platformio.ini: the board list and the language list play its role.",
+        "fr": "Pas de platformio.ini : la liste des cartes et celle des langages jouent son rôle."
+       }
+      ],
+      [
+       {
+        "en": "Right-click `include` → **New File** → `pins.h`.",
+        "fr": "Clic droit sur `include` → **New File** → `pins.h`."
+       },
+       {
+        "en": "Click the **new file** icon above the file tree → `pins.h`. Velxio keeps all files side by side.",
+        "fr": "Cliquer sur l’icône **nouveau fichier** au-dessus de l’arborescence → `pins.h`. Velxio garde tous les fichiers côte à côte."
+       }
+      ],
+      [
+       {
+        "en": "Main file: `src/main.cpp`, starts with `#include <Arduino.h>`.",
+        "fr": "Fichier principal : `src/main.cpp`, commence par `#include <Arduino.h>`."
+       },
+       {
+        "en": "Main file: `sketch.ino`. The same code works; the include of Arduino.h is optional there.",
+        "fr": "Fichier principal : `sketch.ino`. Le même code fonctionne ; l’inclusion d’Arduino.h y est facultative."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "platformio.ini"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`pins.h` is the first module: one pin map that every other file includes. `constexpr` makes each pin a true constant known when compiling, with a type, which is safer than a `#define`. Type it in both places:",
+      "fr": "`pins.h` est le premier module : un plan des broches que tous les autres fichiers incluent. `constexpr` fait de chaque broche une vraie constante connue à la compilation, avec un type, plus sûre qu’un `#define`. Tapez-le aux deux endroits :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "include/pins.h"
+    }
+   ],
+   "sources": [
+    {
+     "doc": "beej_c",
+     "section": "Includes and Function Prototypes"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Once-Only Headers"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "constexpr"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "platformio.ini"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Your first project"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": {
+    "en": "Input 1: the push button, output 1: the LED",
+    "fr": "Entrée 1 : le bouton poussoir, sortie 1 : la LED"
+   },
+   "blocks": [
+    {
+     "type": "h",
+     "id": "button",
+     "text": {
+      "en": "Input 1: the push button",
+      "fr": "Entrée 1 : le bouton poussoir"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** The button joins GPIO18 to GND. With `INPUT_PULLUP` an internal resistor holds the pin HIGH, so **released = HIGH, pressed = LOW**: no external resistor. A real contact **bounces** for a few milliseconds, so we accept a new state only after 30 ms without change, measured with `millis()` instead of `delay()` so the program never stops. The variables of the module are `static` at file scope: they keep their value between calls and **no other file can see them**.",
+      "fr": "**D’abord les notions.** Le bouton relie GPIO18 à GND. Avec `INPUT_PULLUP`, une résistance interne tient la broche à HIGH : **relâché = HIGH, appuyé = LOW**, sans résistance externe. Un vrai contact **rebondit** quelques millisecondes : on n’accepte un nouvel état qu’après 30 ms sans changement, mesurées avec `millis()` au lieu de `delay()` pour que le programme ne s’arrête jamais. Les variables du module sont `static` au niveau du fichier : elles gardent leur valeur entre deux appels et **aucun autre fichier ne les voit**."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO:** right-click `src` → **New File** → `button.h`, then `button.cpp`. **Velxio:** new file icon → `button.h`, then `button.cpp`. The same two files in both:",
+      "fr": "**PlatformIO :** clic droit sur `src` → **New File** → `button.h`, puis `button.cpp`. **Velxio :** icône nouveau fichier → `button.h`, puis `button.cpp`. Les deux mêmes fichiers aux deux endroits :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/button.h"
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/button.cpp"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Test it alone: this is `src/main.cpp` in PlatformIO and `sketch.ino` in Velxio.",
+      "fr": "Testez-le seul : c’est `src/main.cpp` dans PlatformIO et `sketch.ino` dans Velxio."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "steps/step1_button.cpp"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Velxio circuit:** **+** → search **Pushbutton** → place it right of the board. Click the board pin **D18** (GPIO18), then the button pin **1.l**; click **GND**, then **2.l**. Press ▶ Run, click the button: the Serial monitor prints `pressed` / `released`.",
+      "fr": "**Circuit Velxio :** **+** → chercher **Pushbutton** → le placer à droite de la carte. Cliquer sur la broche **D18** (GPIO18) de la carte, puis sur la broche **1.l** du bouton ; cliquer sur **GND**, puis sur **2.l**. Appuyer sur ▶ Run, cliquer sur le bouton : le moniteur série affiche `pressed` / `released`."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "bp-button",
+     "caption": {
+      "en": "Velxio wiring of input 1: Pushbutton between GPIO18 and GND.",
+      "fr": "Câblage Velxio de l’entrée 1 : Pushbutton entre GPIO18 et GND."
+     }
+    },
+    {
+     "type": "h",
+     "id": "led",
+     "text": {
+      "en": "Output 1: the LED",
+      "fr": "Sortie 1 : la LED"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** `digitalWrite(PIN_LED, HIGH)` puts 3.3 V on GPIO4. An LED needs a **series resistor**: with about 2 V across a red LED, (3.3 − 2) / 220 Ω ≈ 6 mA, safe for the pin. `on ? HIGH : LOW` is the C conditional operator: “if on, HIGH, else LOW”.",
+      "fr": "**D’abord les notions.** `digitalWrite(PIN_LED, HIGH)` met 3,3 V sur GPIO4. Une LED a besoin d’une **résistance en série** : avec environ 2 V aux bornes d’une LED rouge, (3,3 − 2) / 220 Ω ≈ 6 mA, sans danger pour la broche. `on ? HIGH : LOW` est l’opérateur conditionnel du C : « si on, HIGH, sinon LOW »."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/led.h"
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/led.cpp"
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "steps/step2_led.cpp"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Velxio circuit:** add **Resistor 220 Ω** and **LED**. Wire **D4** → resistor pin **1**; resistor pin **2** → LED pin **A** (anode); LED pin **C** (cathode) → **GND**. Run: the LED lights while you hold the button.",
+      "fr": "**Circuit Velxio :** ajouter **Resistor 220 Ω** et **LED**. Câbler **D4** → broche **1** de la résistance ; broche **2** de la résistance → broche **A** (anode) de la LED ; broche **C** (cathode) de la LED → **GND**. Lancer : la LED s’allume tant que vous tenez le bouton."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "bp-led",
+     "caption": {
+      "en": "Velxio wiring of output 1: GPIO4, 220 Ω, LED, GND.",
+      "fr": "Câblage Velxio de la sortie 1 : GPIO4, 220 Ω, LED, GND."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "beej_c",
+       "section": "static and extern"
+      },
+      {
+       "doc": "arduino_ref",
+       "section": "pinMode()"
+      },
+      {
+       "doc": "arduino_ref",
+       "section": "millis()"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Pushbutton"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Wiring"
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "doc": "beej_c",
+     "section": "static and extern"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Storage class specifiers"
+    },
+    {
+     "doc": "arduino_ref",
+     "section": "digitalRead()"
+    },
+    {
+     "doc": "arduino_ref",
+     "section": "digitalWrite()"
+    },
+    {
+     "doc": "arduino_esp32",
+     "section": "GPIO"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "LED"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Resistor 220 Ω"
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": {
+    "en": "Input 2: the potentiometer",
+    "fr": "Entrée 2 : le potentiomètre"
+   },
+   "blocks": [
+    {
+     "type": "h",
+     "id": "pot",
+     "text": {
+      "en": "From a knob to a speed",
+      "fr": "D’un bouton tourné à une vitesse"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** The potentiometer is a voltage divider: its wiper (SIG) gives 0 V at one end and 3.3 V at the other. The ESP32’s **ADC** turns that voltage into a number: with 12 bits, **0 to 4095**. GPIO34 belongs to **ADC1**, which keeps working while Wi-Fi is on, and it is an input-only pin, perfect here ([[3.1.4|t3.l01.s04/p1#kinds]]). `map()` scales one range to another with integer arithmetic; a small **dead zone** near zero means “stopped”.",
+      "fr": "**D’abord les notions.** Le potentiomètre est un pont diviseur : son curseur (SIG) donne 0 V à un bout et 3,3 V à l’autre. L’**ADC** de l’ESP32 transforme cette tension en nombre : sur 12 bits, **0 à 4095**. GPIO34 appartient à l’**ADC1**, qui fonctionne même avec le Wi-Fi actif, et c’est une broche en entrée seule, parfaite ici ([[3.1.4|t3.l01.s04/p1#kinds]]). `map()` passe d’une plage à une autre en calcul entier ; une petite **zone morte** près de zéro veut dire « arrêté »."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO:** `src` → New File → `potentiometer.h` and `potentiometer.cpp`. **Velxio:** new file icon → the same two names.",
+      "fr": "**PlatformIO :** `src` → New File → `potentiometer.h` et `potentiometer.cpp`. **Velxio :** icône nouveau fichier → les deux mêmes noms."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/potentiometer.h"
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/potentiometer.cpp"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The test prints the raw value and the speed twice a second. It uses `millis()` again: the button and the LED keep answering while it waits.",
+      "fr": "Le test affiche la valeur brute et la vitesse deux fois par seconde. Il utilise encore `millis()` : le bouton et la LED continuent de répondre pendant l’attente."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "steps/step3_potentiometer.cpp"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Velxio circuit:** add **Potentiometer**. Wire **3V3** → **VCC**, **D34** → **SIG**, **GND** → **GND**. Run, then drag the knob: the Serial monitor goes from `raw 0 -> 0 steps/s` to `raw 4095 -> 800 steps/s`.",
+      "fr": "**Circuit Velxio :** ajouter **Potentiometer**. Câbler **3V3** → **VCC**, **D34** → **SIG**, **GND** → **GND**. Lancer, puis faire tourner le bouton : le moniteur série va de `raw 0 -> 0 steps/s` à `raw 4095 -> 800 steps/s`."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "bp-pot",
+     "caption": {
+      "en": "Velxio wiring of input 2: Potentiometer between 3V3 and GND, wiper on GPIO34.",
+      "fr": "Câblage Velxio de l’entrée 2 : Potentiometer entre 3V3 et GND, curseur sur GPIO34."
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": {
+      "en": "3.3 V only",
+      "fr": "3,3 V seulement"
+     },
+     "text": {
+      "en": "On the real board, feed the potentiometer from **3V3**, never from 5 V: its wiper goes straight to an ESP32 pin.",
+      "fr": "Sur la vraie carte, alimentez le potentiomètre par **3V3**, jamais par 5 V : son curseur va directement sur une broche de l’ESP32."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "arduino_esp32",
+       "section": "ADC"
+      },
+      {
+       "doc": "arduino_ref",
+       "section": "analogRead()"
+      },
+      {
+       "doc": "arduino_ref",
+       "section": "map()"
+      },
+      {
+       "doc": "datasheet",
+       "section": "4.9.1 Analog-to-Digital Converter (ADC)"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Potentiometer"
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "doc": "arduino_esp32",
+     "section": "ADC"
+    },
+    {
+     "doc": "arduino_ref",
+     "section": "analogRead()"
+    },
+    {
+     "doc": "arduino_ref",
+     "section": "map()"
+    },
+    {
+     "doc": "datasheet",
+     "section": "4.9.1 Analog-to-Digital Converter (ADC)"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Potentiometer"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Serial monitor"
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "title": {
+    "en": "Output 2: the stepper motor, pitfalls and conclusion",
+    "fr": "Sortie 2 : le moteur pas à pas, pièges et conclusion"
+   },
+   "blocks": [
+    {
+     "type": "h",
+     "id": "stepper",
+     "text": {
+      "en": "Output 2: the stepper motor through an A4988",
+      "fr": "Sortie 2 : le moteur pas à pas par un A4988"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** A stepper motor turns one small angle per **step**. The **A4988** driver does the hard work: each pulse on **STEP** moves the motor one step, **DIR** chooses the direction. The speed is the number of pulses per second: 400 steps/s means one pulse every 2500 µs. The pulse must be HIGH for at least 1 µs and must come **on time**, again and again: this is the time-critical part.",
+      "fr": "**D’abord les notions.** Un moteur pas à pas tourne d’un petit angle à chaque **pas**. Le pilote **A4988** fait le travail difficile : chaque impulsion sur **STEP** avance le moteur d’un pas, **DIR** choisit le sens. La vitesse est le nombre d’impulsions par seconde : 400 pas/s, c’est une impulsion toutes les 2500 µs. L’impulsion doit rester HIGH au moins 1 µs et arriver **à l’heure**, encore et encore : c’est la partie critique en temps."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "C++ idea",
+       "fr": "Notion C++"
+      },
+      {
+       "en": "In stepper.h / stepper.cpp",
+       "fr": "Dans stepper.h / stepper.cpp"
+      }
+     ],
+     "rows": [
+      [
+       "namespace basic { … }",
+       {
+        "en": "Our `Stepper` cannot clash with a library class of the same name; we write `basic::Stepper`.",
+        "fr": "Notre `Stepper` ne peut pas entrer en conflit avec une classe de bibliothèque du même nom ; on écrit `basic::Stepper`."
+       }
+      ],
+      [
+       "class, public, private",
+       {
+        "en": "The pins, the speed and the timing are **private** data; only `begin`, `setSpeed`, `update`, `position` are **public**.",
+        "fr": "Les broches, la vitesse et le timing sont des données **privées** ; seules `begin`, `setSpeed`, `update`, `position` sont **publiques**."
+       }
+      ],
+      [
+       {
+        "en": "Constructor and initialiser list",
+        "fr": "Constructeur et liste d’initialisation"
+       },
+       {
+        "en": "`Stepper(26, 27)` stores the two pins in `const` members when the object is created.",
+        "fr": "`Stepper(26, 27)` range les deux broches dans des membres `const` à la création de l’objet."
+       }
+      ],
+      [
+       {
+        "en": "Unsigned time arithmetic",
+        "fr": "Calcul du temps non signé"
+       },
+       {
+        "en": "`now - lastStepUs_ >= intervalUs_` stays right even when `micros()` wraps to 0 after about 71 minutes.",
+        "fr": "`now - lastStepUs_ >= intervalUs_` reste juste même quand `micros()` repasse à 0 après environ 71 minutes."
+       }
+      ],
+      [
+       {
+        "en": "C from C++",
+        "fr": "Du C depuis le C++"
+       },
+       {
+        "en": "`gpio_set_level()` is an ESP-IDF **C** function, faster than `digitalWrite()`; its header declares it `extern \"C\"`, so the C++ file calls it directly.",
+        "fr": "`gpio_set_level()` est une fonction **C** d’ESP-IDF, plus rapide que `digitalWrite()` ; son en-tête la déclare `extern \"C\"`, donc le fichier C++ l’appelle directement."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/stepper.h"
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/stepper.cpp"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The test creates one object, `basic::Stepper motor(PIN_STEP, PIN_DIR);`, and calls `motor.update()` on every turn of `loop()`. That is why **no `delay()`** is allowed in loop(): it would stop the steps.",
+      "fr": "Le test crée un objet, `basic::Stepper motor(PIN_STEP, PIN_DIR);`, et appelle `motor.update()` à chaque tour de `loop()`. C’est pourquoi **aucun `delay()`** n’est permis dans loop() : il arrêterait les pas."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "steps/step4_stepper.cpp"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Velxio circuit:** add **A4988 Stepper Driver** and **Stepper Motor**. Wire **D26** → **STEP**, **D27** → **DIR**, **3V3** → **VDD**, **GND** → **GND** and **ENABLE**; join **RESET** and **SLEEP**; **1A** → **A+**, **1B** → **A−**, **2A** → **B+**, **2B** → **B−**. Run and turn the potentiometer: the shaft turns faster or slower, and `position` grows in the Serial monitor.",
+      "fr": "**Circuit Velxio :** ajouter **A4988 Stepper Driver** et **Stepper Motor**. Câbler **D26** → **STEP**, **D27** → **DIR**, **3V3** → **VDD**, **GND** → **GND** et **ENABLE** ; relier **RESET** et **SLEEP** ; **1A** → **A+**, **1B** → **A−**, **2A** → **B+**, **2B** → **B−**. Lancer et tourner le potentiomètre : l’axe tourne plus ou moins vite, et `position` augmente dans le moniteur série."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "bp-stepper",
+     "caption": {
+      "en": "Velxio wiring of output 2: ESP32 → A4988 Stepper Driver → Stepper Motor.",
+      "fr": "Câblage Velxio de la sortie 2 : ESP32 → A4988 Stepper Driver → Stepper Motor."
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": {
+      "en": "On the real bench",
+      "fr": "Sur le vrai banc"
+     },
+     "text": {
+      "en": "The real A4988 needs a motor supply on **VMOT** (8 to 35 V) with a 100 µF capacitor close to it, and its current limit set with its small screw. Never connect or disconnect the motor while VMOT is on: the driver can be destroyed.",
+      "fr": "Le vrai A4988 a besoin d’une alimentation moteur sur **VMOT** (8 à 35 V) avec un condensateur de 100 µF tout près, et de sa limite de courant réglée par sa petite vis. Ne jamais brancher ni débrancher le moteur quand VMOT est sous tension : le pilote peut être détruit."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "a4988",
+       "section": "Functional description: STEP and DIR inputs"
+      },
+      {
+       "doc": "a4988",
+       "section": "Typical application"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Classes"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Namespaces"
+      },
+      {
+       "doc": "idf",
+       "section": "GPIO & RTC GPIO"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "A4988 Stepper Driver"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "pitfalls",
+     "text": {
+      "en": "Pitfalls",
+      "fr": "Pièges"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Error or sign",
+       "fr": "Erreur ou signe"
+      },
+      {
+       "en": "Cause and fix",
+       "fr": "Cause et correction"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "“'buttonIsPressed' was not declared in this scope”",
+        "fr": "« 'buttonIsPressed' was not declared in this scope »"
+       },
+       {
+        "en": "The file calling it forgot `#include \"button.h\"`.",
+        "fr": "Le fichier qui l’appelle a oublié `#include \"button.h\"`."
+       }
+      ],
+      [
+       {
+        "en": "“undefined reference to buttonBegin()” (a linker error)",
+        "fr": "« undefined reference to buttonBegin() » (erreur de l’éditeur de liens)"
+       },
+       {
+        "en": "The declaration is there but no .cpp defines it: button.cpp is missing or outside `src/`.",
+        "fr": "La déclaration existe mais aucun .cpp ne la définit : button.cpp manque ou est hors de `src/`."
+       }
+      ],
+      [
+       {
+        "en": "“multiple definition of …”",
+        "fr": "« multiple definition of … »"
+       },
+       {
+        "en": "A function body or a variable was written in a .h included twice: bodies go in the .cpp.",
+        "fr": "Un corps de fonction ou une variable a été écrit dans un .h inclus deux fois : les corps vont dans le .cpp."
+       }
+      ],
+      [
+       {
+        "en": "The motor jerks or stops",
+        "fr": "Le moteur saccade ou s’arrête"
+       },
+       {
+        "en": "A `delay()` in loop() blocks `motor.update()`. Use `millis()` timing; 3.1.10 moves the motor to its own FreeRTOS task.",
+        "fr": "Un `delay()` dans loop() bloque `motor.update()`. Utiliser `millis()` ; 3.1.10 donne au moteur sa propre tâche FreeRTOS."
+       }
+      ],
+      [
+       {
+        "en": "The button flickers between pressed and released",
+        "fr": "Le bouton clignote entre appuyé et relâché"
+       },
+       {
+        "en": "No debounce, or `INPUT` instead of `INPUT_PULLUP` (the pin floats).",
+        "fr": "Pas d’anti-rebond, ou `INPUT` au lieu de `INPUT_PULLUP` (la broche flotte)."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "conclusion",
+     "text": {
+      "en": "Conclusion",
+      "fr": "Conclusion"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "en": "Five modules: `pins.h`, button, LED, potentiometer (Arduino-like C) and stepper (a C++ class calling a fast ESP-IDF C function).",
+       "fr": "Cinq modules : `pins.h`, bouton, LED, potentiomètre (C façon Arduino) et moteur (une classe C++ qui appelle une fonction C rapide d’ESP-IDF)."
+      },
+      {
+       "en": "Each part was written in PlatformIO, then the same files were added in Velxio, wired and run, before the next part.",
+       "fr": "Chaque partie a été écrite dans PlatformIO, puis les mêmes fichiers ont été ajoutés dans Velxio, câblés et lancés, avant la partie suivante."
+      },
+      {
+       "en": "Declarations in the .h, definitions in the .cpp, `#include` to share, the linker to join.",
+       "fr": "Déclarations dans le .h, définitions dans le .cpp, `#include` pour partager, l’éditeur de liens pour réunir."
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Next, in 3.1.10 (Part 2), `main.cpp` joins the modules in FreeRTOS tasks, then PlatformIO flashes the real ESP32 and Velxio simulates the whole project.",
+      "fr": "Ensuite, en 3.1.10 (partie 2), `main.cpp` réunit les modules dans des tâches FreeRTOS, puis PlatformIO programme le vrai ESP32 et Velxio simule tout le projet."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "doc": "a4988",
+     "section": "Functional description: STEP and DIR inputs"
+    },
+    {
+     "doc": "a4988",
+     "section": "Pin-out diagram and terminal list"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Classes"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Language linkage (extern \"C\")"
+    },
+    {
+     "doc": "arduino_ref",
+     "section": "micros()"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Stepper Motor"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Compile and run"
+    }
+   ]
+  }
+ ],
+ "quiz": {
+  "questions": [
+   {
+    "id": "q1",
+    "type": "single",
+    "diagram": {
+     "name": "bp-button",
+     "caption": {
+      "en": "Input 1 in Velxio.",
+      "fr": "L’entrée 1 dans Velxio."
+     }
+    },
+    "prompt": {
+     "en": "With INPUT_PULLUP and the button to GND, what does digitalRead(18) return while the button is pressed?",
+     "fr": "Avec INPUT_PULLUP et le bouton vers GND, que renvoie digitalRead(18) pendant que le bouton est appuyé ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": "LOW"
+     },
+     {
+      "id": "b",
+      "text": "HIGH"
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "A value between 0 and 4095",
+       "fr": "Une valeur entre 0 et 4095"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "It changes at random",
+       "fr": "Elle change au hasard"
+      }
+     }
+    ],
+    "explain": {
+     "en": "The pull-up keeps the pin HIGH; the pressed button connects it to GND, so it reads LOW.",
+     "fr": "Le pull-up tient la broche à HIGH ; le bouton appuyé la relie à GND, elle lit donc LOW."
+    }
+   },
+   {
+    "id": "q2",
+    "type": "multi",
+    "prompt": {
+     "en": "What belongs in a header file such as button.h? Choose all that apply.",
+     "fr": "Qu’est-ce qui va dans un fichier d’en-tête comme button.h ? Choisissez toutes les bonnes réponses."
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "The declarations of the module’s functions",
+       "fr": "Les déclarations des fonctions du module"
+      }
+     },
+     {
+      "id": "b",
+      "correct": true,
+      "text": "#pragma once"
+     },
+     {
+      "id": "c",
+      "correct": true,
+      "text": {
+       "en": "constexpr pin constants shared by all files",
+       "fr": "Des constantes de broche constexpr partagées par tous les fichiers"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "The body of buttonIsPressed()",
+       "fr": "Le corps de buttonIsPressed()"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "The static variables of the module",
+       "fr": "Les variables static du module"
+      }
+     },
+     {
+      "id": "f",
+      "text": {
+       "en": "setup() and loop()",
+       "fr": "setup() et loop()"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Headers say what exists (declarations, constants, the guard). Bodies and private static variables go in the .cpp; setup() and loop() in main.cpp or sketch.ino.",
+     "fr": "Les en-têtes disent ce qui existe (déclarations, constantes, la garde). Les corps et les variables static privées vont dans le .cpp ; setup() et loop() dans main.cpp ou sketch.ino."
+    }
+   },
+   {
+    "id": "q3",
+    "type": "order",
+    "prompt": {
+     "en": "Put the steps of adding the button module in order.",
+     "fr": "Mettez dans l’ordre les étapes de l’ajout du module bouton."
+    },
+    "items": [
+     {
+      "id": "h",
+      "text": {
+       "en": "Create button.h with the declarations",
+       "fr": "Créer button.h avec les déclarations"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "Create button.cpp with the definitions",
+       "fr": "Créer button.cpp avec les définitions"
+      }
+     },
+     {
+      "id": "i",
+      "text": {
+       "en": "Write #include \"button.h\" in the main file",
+       "fr": "Écrire #include \"button.h\" dans le fichier principal"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "Call buttonBegin() in setup()",
+       "fr": "Appeler buttonBegin() dans setup()"
+      }
+     },
+     {
+      "id": "l",
+      "text": {
+       "en": "Call buttonIsPressed() in loop()",
+       "fr": "Appeler buttonIsPressed() dans loop()"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Declare, define, include, start once, then use again and again.",
+     "fr": "Déclarer, définir, inclure, démarrer une fois, puis utiliser encore et encore."
+    }
+   },
+   {
+    "id": "q4",
+    "type": "truefalse",
+    "answer": false,
+    "prompt": {
+     "en": "A variable declared static at the top of button.cpp can be used directly from main.cpp.",
+     "fr": "Une variable déclarée static en haut de button.cpp peut être utilisée directement depuis main.cpp."
+    },
+    "explain": {
+     "en": "False. static at file scope means internal linkage: only button.cpp can see it. That protects the module’s state.",
+     "fr": "Faux. static au niveau du fichier signifie une liaison interne : seul button.cpp la voit. Cela protège l’état du module."
+    }
+   },
+   {
+    "id": "q5",
+    "type": "fill_blank",
+    "prompt": {
+     "en": "Complete the Velxio wiring of the LED by tapping a word for each blank.",
+     "fr": "Complétez le câblage Velxio de la LED en touchant un mot pour chaque trou."
+    },
+    "template": {
+     "en": "D4 goes to the {1}, which goes to LED pin {2}; LED pin {3} goes to {4}.",
+     "fr": "D4 va vers la {1}, qui va vers la broche {2} de la LED ; la broche {3} de la LED va vers {4}."
+    },
+    "choices": [
+     {
+      "id": "r",
+      "text": {
+       "en": "220 Ω resistor",
+       "fr": "résistance de 220 Ω"
+      }
+     },
+     {
+      "id": "a",
+      "text": {
+       "en": "A",
+       "fr": "A"
+      }
+     },
+     {
+      "id": "k",
+      "text": {
+       "en": "C",
+       "fr": "C"
+      }
+     },
+     {
+      "id": "g",
+      "text": {
+       "en": "GND",
+       "fr": "GND"
+      }
+     },
+     {
+      "id": "v",
+      "text": {
+       "en": "3V3",
+       "fr": "3V3"
+      }
+     }
+    ],
+    "blanks": {
+     "1": "r",
+     "2": "a",
+     "3": "k",
+     "4": "g"
+    },
+    "explain": {
+     "en": "GPIO4 → 220 Ω → anode A; cathode C → GND. The resistor limits the current to about 6 mA.",
+     "fr": "GPIO4 → 220 Ω → anode A ; cathode C → GND. La résistance limite le courant à environ 6 mA."
+    }
+   },
+   {
+    "id": "q6",
+    "type": "code_output",
+    "prompt": {
+     "en": "The potentiometer reads raw = 2097. What does potToStepsPerSecond() return?",
+     "fr": "Le potentiomètre lit raw = 2097. Que renvoie potToStepsPerSecond() ?"
+    },
+    "code": {
+     "lang": "cpp",
+     "text": "// DEAD_ZONE = 100, MIN_SPS = 50, MAX_SPS = 800\nint raw = 2097;\nif (raw < DEAD_ZONE) return 0;\nreturn map(raw, DEAD_ZONE, 4095, MIN_SPS, MAX_SPS);"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": "424"
+     },
+     {
+      "id": "b",
+      "text": "400"
+     },
+     {
+      "id": "c",
+      "text": "512"
+     },
+     {
+      "id": "d",
+      "text": "0"
+     }
+    ],
+    "explain": {
+     "en": "map computes (2097 − 100) × (800 − 50) / (4095 − 100) + 50 = 1997 × 750 / 3995 + 50 = 374 + 50 = 424, in integer arithmetic.",
+     "fr": "map calcule (2097 − 100) × (800 − 50) / (4095 − 100) + 50 = 1997 × 750 / 3995 + 50 = 374 + 50 = 424, en calcul entier."
+    }
+   },
+   {
+    "id": "q7",
+    "type": "single",
+    "diagram": {
+     "name": "bp-stepper",
+     "caption": {
+      "en": "Output 2 in Velxio.",
+      "fr": "La sortie 2 dans Velxio."
+     }
+    },
+    "prompt": {
+     "en": "Which A4988 pin receives the pulses that make the motor turn, and from which ESP32 pin?",
+     "fr": "Quelle broche de l’A4988 reçoit les impulsions qui font tourner le moteur, et depuis quelle broche de l’ESP32 ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "STEP, from GPIO26",
+       "fr": "STEP, depuis GPIO26"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "DIR, from GPIO27",
+       "fr": "DIR, depuis GPIO27"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "ENABLE, from GND",
+       "fr": "ENABLE, depuis GND"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "VMOT, from 3V3",
+       "fr": "VMOT, depuis 3V3"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Each pulse on STEP is one step; DIR only chooses the direction, and ENABLE tied to GND keeps the outputs on.",
+     "fr": "Chaque impulsion sur STEP est un pas ; DIR choisit seulement le sens, et ENABLE reliée à GND garde les sorties actives."
+    }
+   },
+   {
+    "id": "q8",
+    "type": "single",
+    "prompt": {
+     "en": "Why is the stepper written as a C++ class instead of a few Arduino-like functions?",
+     "fr": "Pourquoi le moteur pas à pas est-il écrit comme une classe C++ plutôt qu’avec quelques fonctions façon Arduino ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "It keeps the pins, speed and timing of one motor together; a second motor is just a second object",
+       "fr": "Elle garde ensemble les broches, la vitesse et le timing d’un moteur ; un second moteur est simplement un second objet"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "Arduino functions cannot drive a GPIO",
+       "fr": "Les fonctions Arduino ne peuvent pas piloter une GPIO"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "Velxio only accepts C++ classes",
+       "fr": "Velxio n’accepte que des classes C++"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "A class makes the program use no memory",
+       "fr": "Une classe fait que le programme n’utilise pas de mémoire"
+      }
+     }
+    ],
+    "explain": {
+     "en": "The motor has its own state and timing; a class hides them behind begin/setSpeed/update. Simple parts stay plain Arduino-like functions.",
+     "fr": "Le moteur a son propre état et son timing ; une classe les cache derrière begin/setSpeed/update. Les parties simples restent de simples fonctions façon Arduino."
+    }
+   }
+  ]
+ }
+}
