@@ -17,6 +17,7 @@ All outputs are plain HTML/CSS/JS with classic scripts, so they work from file:/
 """
 import argparse
 import base64
+import hashlib
 import json
 import re
 import shutil
@@ -102,6 +103,9 @@ def cited_docs(contents):
 LIGHT_OVER = 1_000_000                                     # phones get a light copy of documents larger than this
 LIGHT_DPI, LIGHT_JPEG = 100, 60                            # its kept pages become pictures: readable, and much smaller
 _LIGHT = {}
+LIGHT_CACHE = ROOT / ".light_cache"                         # light copies already made (not in git): the renderer
+                                                            # anti-aliases a little differently on each run, so an unchanged
+                                                            # copy is reused byte for byte and phones do not download it again
 
 
 def doc_pages(contents, name):
@@ -120,21 +124,27 @@ def doc_pages(contents, name):
 
 def phone_doc(contents, name):
     """The file a phone gets for docs/<name>. A large document becomes a light copy: the same number of pages, so every
-    link still opens the right page, but only the cited pages (and the page after each) keep their content, as pictures
-    at LIGHT_DPI (heavy vector drawings and fonts would otherwise keep most of the size)."""
+    link still opens the right page, but only the cited pages (and the page after each) keep their content: as pictures
+    at LIGHT_DPI, or as they are (vector text) when that is smaller. Finished copies are kept in .light_cache, so a copy
+    that phones already have is not made again with different bytes."""
     src = ROOT / "docs" / name
     if src.stat().st_size <= LIGHT_OVER:
         return src
     if name not in _LIGHT:
         keep = {n for p in doc_pages(contents, name) for n in (p, p + 1)}
+        key = hashlib.sha256(src.read_bytes() + repr((sorted(keep), LIGHT_DPI, LIGHT_JPEG)).encode()).hexdigest()[:20]
+        cached = LIGHT_CACHE / f"{key}.pdf"
+        if cached.is_file():
+            _LIGHT[name] = cached
+            return cached
         out = Path(tempfile.mkdtemp(prefix="esp32tour-light-")) / name
         try:
             import pymupdf                                     # pip install pymupdf (see requirements-dev.txt)
         except ImportError:                                    # blocked or missing: PDF.js in headless Edge draws the pages
             sys.path.insert(0, str(SRC / "tools"))
             import light_pdf
-            _LIGHT[name] = light_pdf.light_copy(src, keep, out, LIGHT_DPI, LIGHT_JPEG)
-            return _LIGHT[name]
+            light_pdf.light_copy(src, keep, out, LIGHT_DPI, LIGHT_JPEG)
+            return _keep_light(name, out, cached)
         with pymupdf.open(src) as doc, pymupdf.open() as light:
             for i in range(len(doc)):
                 if i + 1 in keep:
@@ -149,8 +159,22 @@ def phone_doc(contents, name):
                         f"Page {i + 1} : absente de la copie pour téléphone. Ouvrez le document complet sur un ordinateur."), fontsize=11)
             light.set_metadata({})                       # no date: the same input always gives the same file
             light.save(out, garbage=4, deflate=True, no_new_id=True)
-        _LIGHT[name] = out
+        sys.path.insert(0, str(SRC / "tools"))
+        import light_pdf
+        from pypdf import PdfReader
+        vec = Path(str(out) + ".vector")
+        light_pdf.vector_copy(PdfReader(str(src)), src, sorted(keep), vec)       # the cited pages kept as text
+        if vec.stat().st_size < out.stat().st_size:
+            out = vec
+        return _keep_light(name, out, cached)
     return _LIGHT[name]
+
+
+def _keep_light(name, out, cached):
+    LIGHT_CACHE.mkdir(exist_ok=True)
+    shutil.copyfile(out, cached)
+    _LIGHT[name] = cached
+    return cached
 
 
 def pdfjs_files():

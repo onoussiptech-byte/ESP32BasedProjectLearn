@@ -3,7 +3,9 @@
 The cited pages are drawn by PDF.js (the same vendored copy the phones use, src/assets/vendor/pdfjs) inside headless
 Microsoft Edge, sent back as JPEG pictures, and put into a new PDF with Pillow and pypdf. The copy keeps the same
 number of pages and the same page sizes, so every "#page=N" link still opens the right page; the pages that are not
-cited stay blank with a short note. The output is deterministic: the same input always gives the same bytes.
+cited stay blank with a short note. A second copy keeps the cited pages as they are (vector text, links removed so they
+cannot pull the other pages in); the smaller of the two is kept. The vector copy is deterministic; the pictures can
+differ by a few bytes between runs (anti-aliasing), which is why build.py keeps finished copies in .light_cache.
 
 Used by build.py when PyMuPDF cannot be loaded (for example when a Windows Application Control policy blocks it).
 Needs: Microsoft Edge (or Chrome), pypdf, Pillow.
@@ -23,13 +25,15 @@ from pathlib import Path
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 from pypdf.annotations import FreeText
-from pypdf.generic import ArrayObject, ByteStringObject
+from pypdf.generic import ArrayObject, ByteStringObject, DecodedStreamObject, DictionaryObject, NameObject
 
 PDFJS = Path(__file__).resolve().parents[1] / "assets" / "vendor" / "pdfjs"
 BROWSERS = (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
             r"C:\Program Files\Google\Chrome\Application\chrome.exe", "/usr/bin/microsoft-edge", "/usr/bin/google-chrome", "/usr/bin/chromium")
 NOTE = ("Page {n}: not in the phone copy of this document. Open the full document on a computer.\n"
         "Page {n} : absente de la copie pour telephone. Ouvrez le document complet sur un ordinateur.")
+SHARED_NOTE = ("This page is not in the phone copy of this document. Open the full document on a computer.",
+               "Cette page est absente de la copie pour téléphone. Ouvrez le document complet sur un ordinateur.")
 
 PAGE = """<!doctype html><meta charset="utf-8"><script type="module">
 import * as pdfjs from '/pdfjs/pdf.min.mjs';
@@ -141,13 +145,55 @@ def light_copy(src, keep, out, dpi=110, quality=62):
             im.save(buf, "PDF", resolution=im.width / (pw / 72.0), quality=quality)    # page size = original size in points
             w.add_page(PdfReader(buf).pages[0])
         else:
-            w.add_blank_page(width=pw, height=ph)
-            w.add_annotation(page_number=i, annotation=FreeText(text=NOTE.format(n=i + 1), rect=(50, ph - 140, pw - 50, ph - 60),
-                                                                font="Helvetica", font_size="11pt", border_color=None, background_color=None))
+            _blank(w, reader, i)
+    _save(w, src, [keep, dpi, quality], out)
+    vec = Path(str(out) + ".vector")
+    vector_copy(reader, src, keep, vec)
+    if vec.stat().st_size < Path(out).stat().st_size:         # text pages are usually smaller as they are
+        os.replace(vec, out)
+    else:
+        vec.unlink()
+    return out
+
+
+def vector_copy(reader, src, keep, out):
+    """The cited pages unchanged (vector), the others blank with one shared note."""
+    w, shared = PdfWriter(), {}
+    for i in range(len(reader.pages)):
+        if i + 1 in keep:
+            pg = w.add_page(reader.pages[i])
+            if "/Annots" in pg:                                 # links point at other pages: they would bring them back
+                del pg[NameObject("/Annots")]
+        else:
+            _blank(w, reader, i, shared)
+    _save(w, src, [keep, "vector"], out)
+
+
+def _blank(w, reader, i, shared=None):
+    box = reader.pages[i].mediabox
+    pw, ph = float(box.width), float(box.height)
+    if (reader.pages[i].get("/Rotate") or 0) % 180:
+        pw, ph = ph, pw
+    page = w.add_blank_page(width=pw, height=ph)
+    if shared is None:                                          # the picture copy: one note annotation per page
+        w.add_annotation(page_number=len(w.pages) - 1, annotation=FreeText(text=NOTE.format(n=i + 1), rect=(50, ph - 140, pw - 50, ph - 60),
+                                                                          font="Helvetica", font_size="11pt", border_color=None, background_color=None))
+        return
+    if (pw, ph) not in shared:                                  # the vector copy: one note stream shared by all pages of a size
+        lines = b"".join(b"(" + t.encode("cp1252") + b") Tj T* " for t in SHARED_NOTE)
+        st = DecodedStreamObject()
+        st.set_data(b"BT /N 11 Tf 15 TL 50 %d Td " % int(ph - 80) + lines + b"ET")
+        font = DictionaryObject({NameObject("/Type"): NameObject("/Font"), NameObject("/Subtype"): NameObject("/Type1"),
+                                 NameObject("/BaseFont"): NameObject("/Helvetica"), NameObject("/Encoding"): NameObject("/WinAnsiEncoding")})
+        res = DictionaryObject({NameObject("/Font"): DictionaryObject({NameObject("/N"): w._add_object(font)})})
+        shared[(pw, ph)] = (w._add_object(st), w._add_object(res))
+    page[NameObject("/Contents")], page[NameObject("/Resources")] = shared[(pw, ph)]
+
+
+def _save(w, src, salt, out):
     w.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
-    digest = hashlib.sha256(Path(src).read_bytes() + json.dumps([keep, dpi, quality]).encode()).digest()[:16]
+    digest = hashlib.sha256(Path(src).read_bytes() + json.dumps(salt).encode()).digest()[:16]
     w._ID = ArrayObject([ByteStringObject(digest), ByteStringObject(digest)])    # fixed file ID: same input, same bytes
     w.metadata = None
     with open(out, "wb") as f:
         w.write(f)
-    return out

@@ -1,0 +1,1394 @@
+{
+ "id": "t3.l01.s10",
+ "summary": {
+  "en": "Join the four modules of the basic project with FreeRTOS: five tasks, a hardware timer interrupt, a task notification, a one-place queue and two atomics, with no delay(). Then build and flash the real ESP32 with PlatformIO, and compile and simulate the same files in Velxio.",
+  "fr": "Réunir les quatre modules du projet de base avec FreeRTOS : cinq tâches, une interruption de timer matériel, une notification de tâche, une file d’une place et deux atomiques, sans delay(). Puis compiler et programmer le vrai ESP32 avec PlatformIO, et compiler et simuler les mêmes fichiers dans Velxio."
+ },
+ "goals": [
+  {
+   "en": "Explain tasks, states, priorities, the tick and pre-emption, and why vTaskDelayUntil() replaces delay().",
+   "fr": "Expliquer les tâches, les états, les priorités, le tick et la préemption, et pourquoi vTaskDelayUntil() remplace delay()."
+  },
+  {
+   "en": "Choose between a task notification, a queue, a mutex and std::atomic to pass data between tasks.",
+   "fr": "Choisir entre une notification de tâche, une file, un mutex et std::atomic pour passer des données entre tâches."
+  },
+  {
+   "en": "Drive the stepper from a hardware timer interrupt that only wakes a high-priority task.",
+   "fr": "Piloter le moteur depuis une interruption de timer matériel qui ne fait que réveiller une tâche de haute priorité."
+  },
+  {
+   "en": "Build, flash and monitor the real ESP32 with PlatformIO, and compile, run and probe the same project in Velxio.",
+   "fr": "Compiler, programmer et surveiller le vrai ESP32 avec PlatformIO, et compiler, lancer et observer le même projet dans Velxio."
+  }
+ ],
+ "pages": [
+  {
+   "id": "p1",
+   "title": {
+    "en": "From one loop() to FreeRTOS tasks",
+    "fr": "D’une seule loop() aux tâches FreeRTOS"
+   },
+   "sources": [
+    {
+     "doc": "freertos_book",
+     "section": "4.2 Task Functions"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "4.3 Top Level Task States"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "4.5 Task Priorities"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "4.6 Time Measurement and the Tick Interrupt"
+    },
+    {
+     "doc": "idf",
+     "section": "FreeRTOS (IDF)"
+    },
+    {
+     "doc": "idf",
+     "section": "Symmetric Multiprocessing"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "why",
+     "text": {
+      "en": "1. Why tasks",
+      "fr": "1. Pourquoi des tâches"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "In 3.1.9 one `loop()` did everything: read the button, read the knob, and call `motor.update()` thousands of times a second. It works, but every new job makes the loop longer, and one slow line delays the motor. **FreeRTOS**, already inside the ESP32 Arduino core, lets us give each job its own **task**: a small program with its own endless loop, its own stack and a **priority**. The scheduler decides which task runs, many times a second, so the urgent work (the motor) always comes first. This lesson joins the four modules of [[3.1.9|t3.l01.s09/p1#modules]] in `main.cpp` with five tasks, with **no `delay()`**, then runs the result on a real ESP32 with PlatformIO and in Velxio.",
+      "fr": "En 3.1.9, une seule `loop()` faisait tout : lire le bouton, lire le potentiomètre et appeler `motor.update()` des milliers de fois par seconde. Cela marche, mais chaque nouveau travail allonge la boucle, et une ligne lente retarde le moteur. **FreeRTOS**, déjà présent dans le cœur Arduino de l’ESP32, permet de donner à chaque travail sa **tâche** : un petit programme avec sa propre boucle sans fin, sa propre pile et une **priorité**. L’ordonnanceur choisit quelle tâche tourne, de nombreuses fois par seconde, pour que le travail urgent (le moteur) passe toujours en premier. Cette leçon réunit les quatre modules de [[3.1.9|t3.l01.s09/p1#modules]] dans `main.cpp` avec cinq tâches, **sans `delay()`**, puis fait tourner le résultat sur un vrai ESP32 avec PlatformIO et dans Velxio."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "bp-tasks",
+     "caption": {
+      "en": "The five tasks, the timer interrupt and the messages between them. Tap a box or an arrow.",
+      "fr": "Les cinq tâches, l’interruption du timer et les messages entre elles. Touchez une boîte ou une flèche."
+     }
+    },
+    {
+     "type": "h",
+     "id": "concepts",
+     "text": {
+      "en": "2. Useful concepts",
+      "fr": "2. Notions utiles"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Idea",
+       "fr": "Notion"
+      },
+      {
+       "en": "What it means here",
+       "fr": "Ce que cela veut dire ici"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Task",
+        "fr": "Tâche"
+       },
+       {
+        "en": "A C function `void name(void *)` that never returns: `for (;;) { … }`. `xTaskCreate()` gives it a stack and starts it.",
+        "fr": "Une fonction C `void nom(void *)` qui ne se termine jamais : `for (;;) { … }`. `xTaskCreate()` lui donne une pile et la démarre."
+       }
+      ],
+      [
+       {
+        "en": "States",
+        "fr": "États"
+       },
+       {
+        "en": "**Running** (on a core), **Ready** (could run), **Blocked** (waiting for time or for a message: it uses no CPU). A good task is Blocked most of the time.",
+        "fr": "**Running** (sur un cœur), **Ready** (pourrait tourner), **Blocked** (attend un temps ou un message : n’utilise pas le CPU). Une bonne tâche est Bloquée la plupart du temps."
+       }
+      ],
+      [
+       {
+        "en": "Priority",
+        "fr": "Priorité"
+       },
+       {
+        "en": "A number: the highest Ready task runs and **pre-empts** a lower one at once. Here: stepper 3, button and LED 2, potentiometer and report 1, Idle 0.",
+        "fr": "Un nombre : la tâche Ready la plus haute tourne et **préempte** tout de suite une plus basse. Ici : moteur 3, bouton et LED 2, potentiomètre et rapport 1, Idle 0."
+       }
+      ],
+      [
+       {
+        "en": "Tick",
+        "fr": "Tick"
+       },
+       {
+        "en": "The scheduler’s clock: 1 ms on the ESP32 Arduino core. `pdMS_TO_TICKS(10)` turns 10 ms into ticks.",
+        "fr": "L’horloge de l’ordonnanceur : 1 ms sur le cœur Arduino de l’ESP32. `pdMS_TO_TICKS(10)` convertit 10 ms en ticks."
+       }
+      ],
+      [
+       {
+        "en": "Two cores",
+        "fr": "Deux cœurs"
+       },
+       {
+        "en": "The ESP32 runs ESP-IDF FreeRTOS in SMP: each core picks the highest Ready task it may run. Our tasks are not pinned, so either core can take them.",
+        "fr": "L’ESP32 exécute FreeRTOS d’ESP-IDF en SMP : chaque cœur prend la tâche Ready la plus haute qu’il peut exécuter. Nos tâches ne sont pas épinglées : l’un ou l’autre cœur peut les prendre."
+       }
+      ],
+      [
+       {
+        "en": "Stack in bytes",
+        "fr": "Pile en octets"
+       },
+       {
+        "en": "In ESP-IDF the stack size given to `xTaskCreate()` is in **bytes** (vanilla FreeRTOS counts words). 2048 bytes is enough for our small tasks; the report task, which uses `printf`, gets 4096.",
+        "fr": "Dans ESP-IDF, la taille de pile donnée à `xTaskCreate()` est en **octets** (FreeRTOS standard compte des mots). 2048 octets suffisent pour nos petites tâches ; la tâche rapport, qui utilise `printf`, en reçoit 4096."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "Waiting without delay()",
+      "fr": "Attendre sans delay()"
+     },
+     "text": {
+      "en": "`delay(10)` says “do nothing for 10 ms”, and the time spent working before it adds up: the period drifts. `vTaskDelayUntil(&wake, period)` says “wake me at the next 10 ms mark”: the task is Blocked until then, every other task keeps running, and the period stays exact. Event tasks do even better: they block on a **notification** or a **queue** and wake only when there is news.",
+      "fr": "`delay(10)` dit « ne rien faire pendant 10 ms », et le temps de travail avant s’ajoute : la période dérive. `vTaskDelayUntil(&wake, periode)` dit « réveille-moi au prochain repère de 10 ms » : la tâche est Bloquée jusque-là, toutes les autres continuent, et la période reste exacte. Les tâches sur événement font encore mieux : elles attendent une **notification** ou une **file** et ne se réveillent que s’il y a du nouveau."
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": {
+      "en": "C and C++ in main.cpp",
+      "fr": "C et C++ dans main.cpp"
+     },
+     "text": {
+      "en": "The FreeRTOS API is **C**: plain functions and handles (`xTaskCreate`, `QueueHandle_t`), called directly from our C++ file, exactly like `gpio_set_level()` in 3.1.9. The modules stay **Arduino-like C**. We use **C++** only where it helps: the `basic::Stepper` object, and `std::atomic` for the two values shared by two tasks. The interrupt function stays tiny and fast.",
+      "fr": "L’API FreeRTOS est en **C** : des fonctions simples et des handles (`xTaskCreate`, `QueueHandle_t`), appelés directement depuis notre fichier C++, exactement comme `gpio_set_level()` en 3.1.9. Les modules restent en **C façon Arduino**. On utilise le **C++** seulement là où il aide : l’objet `basic::Stepper`, et `std::atomic` pour les deux valeurs partagées par deux tâches. La fonction d’interruption reste minuscule et rapide."
+     }
+    },
+    {
+     "type": "h",
+     "id": "start",
+     "text": {
+      "en": "3. The code: the top of main.cpp",
+      "fr": "3. Le code : le haut de main.cpp"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO:** open `src/main.cpp` (it holds the test of step 4) and replace it, part by part, with the code of this lesson. **Velxio:** open the project of 3.1.9, where all the parts are already wired, and do the same in `sketch.ino`. First the includes, then every time and priority in one place, like `pins.h` for the pins:",
+      "fr": "**PlatformIO :** ouvrez `src/main.cpp` (il contient le test de l’étape 4) et remplacez-le, partie par partie, par le code de cette leçon. **Velxio :** ouvrez le projet de 3.1.9, où tous les composants sont déjà câblés, et faites de même dans `sketch.ino`. D’abord les includes, puis chaque durée et chaque priorité au même endroit, comme `pins.h` pour les broches :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/main.cpp",
+     "start": "// main.cpp - the basic project",
+     "end": "PRIO_REPORT  = 1"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Then the objects shared between tasks. `static` keeps them private to this file. A **handle** (`TaskHandle_t`, `QueueHandle_t`) is how FreeRTOS names a task or a queue; it is filled when the object is created in `setup()`.",
+      "fr": "Puis les objets partagés entre les tâches. `static` les garde privés à ce fichier. Un **handle** (`TaskHandle_t`, `QueueHandle_t`) est la façon dont FreeRTOS désigne une tâche ou une file ; il est rempli quand l’objet est créé dans `setup()`."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/main.cpp",
+     "start": "// ---- Objects shared between tasks",
+     "end": "sharedPosition{0}"
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "freertos_book",
+       "section": "4.4 Task Creation"
+      },
+      {
+       "doc": "freertos_book",
+       "section": "4.7 Expanding the Not Running State"
+      },
+      {
+       "doc": "freertos_book",
+       "section": "4.12 Scheduling Algorithms"
+      },
+      {
+       "doc": "idf",
+       "section": "SMP Scheduler"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Storage class specifiers"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": {
+    "en": "Task by task: button and LED, then the potentiometer",
+    "fr": "Tâche par tâche : bouton et LED, puis le potentiomètre"
+   },
+   "sources": [
+    {
+     "doc": "freertos_book",
+     "section": "10 Task Notifications"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "10.3 Using Task Notifications"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "5 Queue Management"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "5.3 Using a Queue"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Compile and run"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "button-led",
+     "text": {
+      "en": "Button and LED: a periodic task and an event task",
+      "fr": "Bouton et LED : une tâche périodique et une tâche sur événement"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** The button task wakes every 10 ms (`vTaskDelayUntil`) and calls `buttonIsPressed()` from 3.1.9, which still does the 30 ms debounce. When the state **changes**, it sends a **task notification** to the LED task: `xTaskNotify(handle, value, eSetValueWithOverwrite)` writes 1 or 0 into the LED task’s notification value, the newest value winning. A notification is the lightest FreeRTOS message: no queue to create, one value per task. The LED task waits in `xTaskNotifyWait(…, portMAX_DELAY)`: Blocked for ever, using no CPU, until news arrives.",
+      "fr": "**D’abord les notions.** La tâche bouton se réveille toutes les 10 ms (`vTaskDelayUntil`) et appelle `buttonIsPressed()` de 3.1.9, qui fait toujours l’anti-rebond de 30 ms. Quand l’état **change**, elle envoie une **notification de tâche** à la tâche LED : `xTaskNotify(handle, valeur, eSetValueWithOverwrite)` écrit 1 ou 0 dans la valeur de notification de la tâche LED, la plus récente l’emportant. Une notification est le message FreeRTOS le plus léger : pas de file à créer, une valeur par tâche. La tâche LED attend dans `xTaskNotifyWait(…, portMAX_DELAY)` : Bloquée pour toujours, sans CPU, jusqu’à l’arrivée d’une nouvelle."
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "One module, one task",
+      "fr": "Un module, une tâche"
+     },
+     "text": {
+      "en": "`buttonIsPressed()` keeps its state in `static` variables. That is safe because **only the button task** calls it; likewise only the LED task calls `ledSet()`. When each module belongs to one task, no mutex is needed. If two tasks had to share one module, a FreeRTOS **mutex** would protect it.",
+      "fr": "`buttonIsPressed()` garde son état dans des variables `static`. C’est sûr parce que **seule la tâche bouton** l’appelle ; de même, seule la tâche LED appelle `ledSet()`. Quand chaque module appartient à une seule tâche, aucun mutex n’est nécessaire. Si deux tâches devaient partager un module, un **mutex** FreeRTOS le protégerait."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO:** type the two tasks below the shared objects in `src/main.cpp`. **Velxio:** the same lines in `sketch.ino`.",
+      "fr": "**PlatformIO :** tapez les deux tâches sous les objets partagés dans `src/main.cpp`. **Velxio :** les mêmes lignes dans `sketch.ino`."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/main.cpp",
+     "start": "// ---- Task 1: the button",
+     "end": "ledSet(value != 0);"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "A task exists only once it is created. In `setup()`, after the `…Begin()` calls, these two lines start them. The LED task gives its handle (`&ledTaskHandle`) so the button task can notify it:",
+      "fr": "Une tâche n’existe qu’une fois créée. Dans `setup()`, après les appels `…Begin()`, ces deux lignes les démarrent. La tâche LED donne son handle (`&ledTaskHandle`) pour que la tâche bouton puisse la prévenir :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/main.cpp",
+     "start": "xTaskCreate(ledTask,",
+     "end": "xTaskCreate(buttonTask,"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Try it now.** PlatformIO: **Build** (✓); the test on the board comes on page 4. Velxio: **Compile**, **Run**, click the Pushbutton: the LED follows, although `loop()` does nothing.",
+      "fr": "**Essayez maintenant.** PlatformIO : **Build** (✓) ; le test sur la carte vient en page 4. Velxio : **Compile**, **Run**, cliquez sur le Pushbutton : la LED suit, alors que `loop()` ne fait rien."
+     }
+    },
+    {
+     "type": "h",
+     "id": "pot",
+     "text": {
+      "en": "Potentiometer: a queue used as a mailbox",
+      "fr": "Potentiomètre : une file utilisée comme boîte aux lettres"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** A FreeRTOS **queue** carries copies of data from one task to another. Created with length 1 (`xQueueCreate(1, sizeof(int))`) and written with `xQueueOverwrite()`, it becomes a **mailbox**: it always holds the newest speed and never fills up, so the stepper task can never fall behind old values. The potentiometer task reads the knob every 50 ms; turning a knob faster than that is not possible for a hand.",
+      "fr": "**D’abord les notions.** Une **file** FreeRTOS transporte des copies de données d’une tâche à une autre. Créée avec une longueur de 1 (`xQueueCreate(1, sizeof(int))`) et écrite avec `xQueueOverwrite()`, elle devient une **boîte aux lettres** : elle contient toujours la vitesse la plus récente et ne se remplit jamais, si bien que la tâche moteur ne peut jamais prendre du retard sur de vieilles valeurs. La tâche potentiomètre lit le bouton tourné toutes les 50 ms ; une main ne tourne pas plus vite que cela."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/main.cpp",
+     "start": "// ---- Task 3: the potentiometer",
+     "end": "vTaskDelayUntil(&wake, pdMS_TO_TICKS(POT_PERIOD_MS));"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "In `setup()`, the queue must exist **before** any task uses it, so it is created before every `xTaskCreate()`:",
+      "fr": "Dans `setup()`, la file doit exister **avant** qu’une tâche ne l’utilise ; elle est donc créée avant tous les `xTaskCreate()` :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/main.cpp",
+     "start": "speedQueue = xQueueCreate(",
+     "end": "speedQueue = xQueueCreate("
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/main.cpp",
+     "start": "xTaskCreate(potTask,",
+     "end": "xTaskCreate(potTask,"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Message",
+       "fr": "Message"
+      },
+      {
+       "en": "When to use it",
+       "fr": "Quand l’utiliser"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Task notification",
+        "fr": "Notification de tâche"
+       },
+       {
+        "en": "One receiver, one small value or a “wake up”: button → LED, timer → stepper.",
+        "fr": "Un seul destinataire, une petite valeur ou un « réveille-toi » : bouton → LED, timer → moteur."
+       }
+      ],
+      [
+       {
+        "en": "Queue (length 1, overwrite)",
+        "fr": "File (longueur 1, écrasement)"
+       },
+       {
+        "en": "The latest value matters, not the history: the speed.",
+        "fr": "La dernière valeur compte, pas l’historique : la vitesse."
+       }
+      ],
+      [
+       {
+        "en": "Queue (length N)",
+        "fr": "File (longueur N)"
+       },
+       {
+        "en": "Every item matters and must be kept in order: commands from the phone in AquaNode.",
+        "fr": "Chaque élément compte et doit rester dans l’ordre : les commandes du téléphone dans AquaNode."
+       }
+      ],
+      [
+       {
+        "en": "Mutex",
+        "fr": "Mutex"
+       },
+       {
+        "en": "Two tasks must use the same thing (a bus, a module) one at a time.",
+        "fr": "Deux tâches doivent utiliser la même chose (un bus, un module) l’une après l’autre."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "freertos_book",
+       "section": "10.3 Using Task Notifications"
+      },
+      {
+       "doc": "freertos_book",
+       "section": "5.2 Characteristics of a Queue"
+      },
+      {
+       "doc": "freertos_book",
+       "section": "5.3 Using a Queue"
+      },
+      {
+       "doc": "freertos_book",
+       "section": "8.3 Mutexes (and Binary Semaphores)"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Compile and run"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": {
+    "en": "The stepper task, the timer interrupt and setup()",
+    "fr": "La tâche moteur, l’interruption du timer et setup()"
+   },
+   "sources": [
+    {
+     "doc": "freertos_book",
+     "section": "7 Interrupt Management"
+    },
+    {
+     "doc": "arduino_esp32",
+     "section": "Timer"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "std::atomic"
+    },
+    {
+     "doc": "idf",
+     "section": "General Purpose Timer (GPTimer)"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "4.8 The Idle Task and the Idle Task Hook"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "timer",
+     "text": {
+      "en": "The metronome: a hardware timer interrupt",
+      "fr": "Le métronome : une interruption de timer matériel"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** The stepper needs microsecond timing, but the FreeRTOS tick is 1 ms. So a **hardware timer** gives the beat: `timerBegin(1000000)` counts at 1 MHz (1 count = 1 µs), and `timerAlarm(timer, 100, true, 0)` raises an **interrupt** every 100 µs, for ever. An interrupt function (**ISR**) stops whatever is running, so it must be **tiny**: ours only calls `vTaskNotifyGiveFromISR()` to wake the stepper task, then `portYIELD_FROM_ISR()` so that task runs right after the interrupt. Inside an ISR only the `…FromISR` FreeRTOS functions are allowed. `ARDUINO_ISR_ATTR` places the function in fast internal RAM, as the Arduino-ESP32 Timer page recommends.",
+      "fr": "**D’abord les notions.** Le moteur a besoin d’un timing à la microseconde, mais le tick FreeRTOS vaut 1 ms. Un **timer matériel** donne donc la cadence : `timerBegin(1000000)` compte à 1 MHz (1 compte = 1 µs), et `timerAlarm(timer, 100, true, 0)` déclenche une **interruption** toutes les 100 µs, pour toujours. Une fonction d’interruption (**ISR**) arrête ce qui tourne ; elle doit donc être **minuscule** : la nôtre appelle seulement `vTaskNotifyGiveFromISR()` pour réveiller la tâche moteur, puis `portYIELD_FROM_ISR()` pour que cette tâche tourne juste après l’interruption. Dans une ISR, seules les fonctions FreeRTOS `…FromISR` sont permises. `ARDUINO_ISR_ATTR` place la fonction en RAM interne rapide, comme le recommande la page Timer d’Arduino-ESP32."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/main.cpp",
+     "start": "// ---- Interrupt: the hardware timer",
+     "end": "portYIELD_FROM_ISR(woken);"
+    },
+    {
+     "type": "h",
+     "id": "stepper-task",
+     "text": {
+      "en": "The stepper task",
+      "fr": "La tâche moteur"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The stepper task has the **highest priority (3)**. It blocks in `ulTaskNotifyTake()` until the timer wakes it, takes a new speed if the mailbox has one (timeout 0: never wait), then calls `motor.update()` from 3.1.9, which steps only when the step interval is over. Every step therefore lands within 100 µs of its time, whatever the other tasks are doing. It also copies the speed and the position into two `std::atomic` variables: a value written by one task and read by another must never be read half-written, and `std::atomic` guarantees it.",
+      "fr": "La tâche moteur a la **priorité la plus haute (3)**. Elle se bloque dans `ulTaskNotifyTake()` jusqu’à ce que le timer la réveille, prend une nouvelle vitesse si la boîte aux lettres en a une (délai 0 : ne jamais attendre), puis appelle `motor.update()` de 3.1.9, qui ne fait un pas que lorsque l’intervalle est écoulé. Chaque pas arrive donc à moins de 100 µs de son heure, quoi que fassent les autres tâches. Elle copie aussi la vitesse et la position dans deux variables `std::atomic` : une valeur écrite par une tâche et lue par une autre ne doit jamais être lue à moitié écrite, et `std::atomic` le garantit."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/main.cpp",
+     "start": "// ---- Task 4: the stepper motor",
+     "end": "sharedPosition = motor.position();"
+    },
+    {
+     "type": "diagram",
+     "name": "bp-timeline",
+     "caption": {
+      "en": "One millisecond: the timer wakes the stepper task every 100 µs, and it pre-empts the button task. Tap a block.",
+      "fr": "Une milliseconde : le timer réveille la tâche moteur toutes les 100 µs, et elle préempte la tâche bouton. Touchez un bloc."
+     }
+    },
+    {
+     "type": "h",
+     "id": "report",
+     "text": {
+      "en": "The report task",
+      "fr": "La tâche rapport"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Once a second, the report task prints the speed, the position and the free heap. It is the **only** task that prints, so lines never mix. Watching the free heap over a long run is how AquaNode’s 24 h test will detect a memory leak.",
+      "fr": "Une fois par seconde, la tâche rapport affiche la vitesse, la position et le tas libre. C’est la **seule** tâche qui affiche : les lignes ne se mélangent jamais. Surveiller le tas libre sur une longue durée, c’est ainsi que le test de 24 h d’AquaNode détectera une fuite de mémoire."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/main.cpp",
+     "start": "// ---- Task 5: the report",
+     "end": "vTaskDelayUntil(&wake, pdMS_TO_TICKS(REPORT_PERIOD_MS));"
+    },
+    {
+     "type": "h",
+     "id": "setup",
+     "text": {
+      "en": "setup() and loop(): start everything, then step aside",
+      "fr": "setup() et loop() : tout démarrer, puis s’effacer"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`setup()` starts the modules, creates the mailbox, creates the five tasks, and starts the timer **last**, when the stepper task already exists. `loop()` is itself a FreeRTOS task created by the Arduino core; with nothing left to do, it deletes itself with `vTaskDelete(nullptr)`.",
+      "fr": "`setup()` démarre les modules, crée la boîte aux lettres, crée les cinq tâches, et démarre le timer **en dernier**, quand la tâche moteur existe déjà. `loop()` est elle-même une tâche FreeRTOS créée par le cœur Arduino ; n’ayant plus rien à faire, elle se supprime avec `vTaskDelete(nullptr)`."
+     }
+    },
+    {
+     "type": "code",
+     "project": "basic",
+     "firmware": "src/main.cpp",
+     "start": "void setup() {",
+     "end": "vTaskDelete(nullptr);"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO:** `src/main.cpp` is now complete: **Build** (✓) must end with SUCCESS. **Velxio:** paste the same file into `sketch.ino`, **Compile**, **Run**. The whole project is tested on the next page.",
+      "fr": "**PlatformIO :** `src/main.cpp` est maintenant complet : **Build** (✓) doit finir par SUCCESS. **Velxio :** collez le même fichier dans `sketch.ino`, **Compile**, **Run**. Tout le projet est testé à la page suivante."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "freertos_book",
+       "section": "7 Interrupt Management"
+      },
+      {
+       "doc": "arduino_esp32",
+       "section": "Timer"
+      },
+      {
+       "doc": "idf",
+       "section": "General Purpose Timer (GPTimer)"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "std::atomic"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "const and volatile"
+      },
+      {
+       "doc": "beej_c",
+       "section": "volatile"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "title": {
+    "en": "Flash the real ESP32, simulate in Velxio, pitfalls and conclusion",
+    "fr": "Programmer le vrai ESP32, simuler dans Velxio, pièges et conclusion"
+   },
+   "sources": [
+    {
+     "doc": "pio_docs",
+     "section": "PlatformIO IDE for VSCode"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "pio device monitor"
+    },
+    {
+     "doc": "arduino_esp32",
+     "section": "Troubleshooting"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Serial monitor"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Oscilloscope"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "13 Troubleshooting"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "run",
+     "text": {
+      "en": "The same code, two ways",
+      "fr": "Le même code, de deux façons"
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "bp-run",
+     "caption": {
+      "en": "PlatformIO builds and flashes the real board; Velxio compiles and simulates the same files. Tap a step.",
+      "fr": "PlatformIO compile et programme la vraie carte ; Velxio compile et simule les mêmes fichiers. Touchez une étape."
+     }
+    },
+    {
+     "type": "h",
+     "id": "flash",
+     "text": {
+      "en": "PlatformIO: compile and flash the real ESP32",
+      "fr": "PlatformIO : compiler et programmer le vrai ESP32"
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Build",
+        "fr": "Compiler"
+       },
+       "text": {
+        "en": "Press ✓ in the blue status bar (or Ctrl+Alt+B). The terminal ends with the RAM and Flash use and `[SUCCESS]`.",
+        "fr": "Cliquez sur ✓ dans la barre d’état bleue (ou Ctrl+Alt+B). Le terminal se termine par l’usage RAM et Flash et `[SUCCESS]`."
+       }
+      },
+      {
+       "title": {
+        "en": "Connect the board",
+        "fr": "Brancher la carte"
+       },
+       "text": {
+        "en": "Wire the bench as in 3.1.9 with the board **unpowered**, then plug the ESP32 into the PC with a **data** USB cable. A COM port appears (CP2102 or CH340 driver, [[3.1.7|t3.l01.s07/p4]]).",
+        "fr": "Câblez le banc comme en 3.1.9, carte **hors tension**, puis branchez l’ESP32 au PC avec un câble USB **de données**. Un port COM apparaît (pilote CP2102 ou CH340, [[3.1.7|t3.l01.s07/p4]])."
+       }
+      },
+      {
+       "title": {
+        "en": "Upload",
+        "fr": "Téléverser"
+       },
+       "text": {
+        "en": "Press → (or Ctrl+Alt+U). PlatformIO builds if needed, then esptool writes the firmware. If it stays on “Connecting…”, hold the **BOOT** button until writing starts.",
+        "fr": "Cliquez sur → (ou Ctrl+Alt+U). PlatformIO compile si besoin, puis esptool écrit le firmware. S’il reste sur « Connecting… », maintenez le bouton **BOOT** jusqu’au début de l’écriture."
+       }
+      },
+      {
+       "title": {
+        "en": "Monitor",
+        "fr": "Moniteur"
+       },
+       "text": {
+        "en": "Press the plug icon (or Ctrl+Alt+S): it opens at 115200 baud, as set by `monitor_speed`. Press **EN** to restart and see the first line.",
+        "fr": "Cliquez sur l’icône prise (ou Ctrl+Alt+S) : il s’ouvre à 115200 bauds, comme réglé par `monitor_speed`. Appuyez sur **EN** pour redémarrer et voir la première ligne."
+       }
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "lang": "plain",
+     "caption": {
+      "en": "What the monitor shows (knob turned half way)",
+      "fr": "Ce qu’affiche le moniteur (potentiomètre à mi-course)"
+     },
+     "code": "Basic project: 5 tasks running\nspeed   0 steps/s  position      0  free heap 2xxxxx B\nspeed 424 steps/s  position    351  free heap 2xxxxx B\nspeed 424 steps/s  position    775  free heap 2xxxxx B"
+    },
+    {
+     "type": "h",
+     "id": "velxio",
+     "text": {
+      "en": "Velxio: compile and simulate",
+      "fr": "Velxio : compiler et simuler"
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Open the 3.1.9 project",
+        "fr": "Ouvrir le projet de 3.1.9"
+       },
+       "text": {
+        "en": "Open the 3.1.9 project with all parts wired: Pushbutton on D18, LED and 220 Ω on D4, Potentiometer on D34, A4988 on D26/D27 with the Stepper Motor ([[3.1.9|t3.l01.s09/p4#stepper]]).",
+        "fr": "Ouvrez le projet de 3.1.9 avec tous les composants câblés : Pushbutton sur D18, LED et 220 Ω sur D4, Potentiometer sur D34, A4988 sur D26/D27 avec le Stepper Motor ([[3.1.9|t3.l01.s09/p4#stepper]])."
+       }
+      },
+      {
+       "title": {
+        "en": "Check the files",
+        "fr": "Vérifier les fichiers"
+       },
+       "text": {
+        "en": "Check that the module tabs (`pins.h`, `button`, `led`, `potentiometer`, `stepper`) are there, and that `sketch.ino` holds the whole `main.cpp`.",
+        "fr": "Vérifiez que les onglets des modules (`pins.h`, `button`, `led`, `potentiometer`, `stepper`) sont là, et que `sketch.ino` contient tout `main.cpp`."
+       }
+      },
+      {
+       "title": {
+        "en": "Compile and run",
+        "fr": "Compiler et lancer"
+       },
+       "text": {
+        "en": "Press **Compile** (Ctrl+B): the Output panel must end without error. Then **Run** (▶) and open **Serial**: the same lines as on the real board.",
+        "fr": "**Compile** (Ctrl+B) : le panneau Output doit finir sans erreur. Puis **Run** (▶) et ouvrez **Serial** : les mêmes lignes que sur la vraie carte."
+       }
+      },
+      {
+       "title": {
+        "en": "Watch the pulses",
+        "fr": "Observer les impulsions"
+       },
+       "text": {
+        "en": "Optional: **Scope** → **+ Add Channel** → pin **D26**. The STEP pulses get closer together as you turn the potentiometer up.",
+        "fr": "Facultatif : **Scope** → **+ Add Channel** → broche **D26**. Les impulsions STEP se rapprochent quand vous tournez le potentiomètre vers le haut."
+       }
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Test",
+       "fr": "Test"
+      },
+      {
+       "en": "Expected, on the bench and in Velxio",
+       "fr": "Attendu, sur le banc et dans Velxio"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Press and hold the button",
+        "fr": "Appuyer et maintenir le bouton"
+       },
+       {
+        "en": "The LED lights within about 40 ms (10 ms period + 30 ms debounce) and stays on.",
+        "fr": "La LED s’allume en environ 40 ms (période de 10 ms + anti-rebond de 30 ms) et reste allumée."
+       }
+      ],
+      [
+       {
+        "en": "Knob at zero",
+        "fr": "Potentiomètre à zéro"
+       },
+       {
+        "en": "`speed 0`: the motor stops and the position no longer changes.",
+        "fr": "`speed 0` : le moteur s’arrête et la position ne change plus."
+       }
+      ],
+      [
+       {
+        "en": "Knob half way, then full",
+        "fr": "Potentiomètre à mi-course, puis au maximum"
+       },
+       {
+        "en": "About 424, then 800 steps/s; the position grows by about that much each second.",
+        "fr": "Environ 424, puis 800 pas/s ; la position augmente d’à peu près autant chaque seconde."
+       }
+      ],
+      [
+       {
+        "en": "Press the button while the motor turns",
+        "fr": "Appuyer sur le bouton pendant que le moteur tourne"
+       },
+       {
+        "en": "The speed does not change: the tasks do not disturb each other.",
+        "fr": "La vitesse ne change pas : les tâches ne se gênent pas."
+       }
+      ],
+      [
+       {
+        "en": "Run 10 minutes",
+        "fr": "Tourner 10 minutes"
+       },
+       {
+        "en": "The free heap stays the same: no leak.",
+        "fr": "Le tas libre reste le même : pas de fuite."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": {
+      "en": "On the real bench",
+      "fr": "Sur le vrai banc"
+     },
+     "text": {
+      "en": "Upload with the motor supply (VMOT) **off** or the motor stopped: during upload and reset the pins float. Never connect or disconnect the stepper while VMOT is on.",
+      "fr": "Téléversez avec l’alimentation moteur (VMOT) **coupée** ou le moteur arrêté : pendant le téléversement et le reset, les broches flottent. Ne branchez ni ne débranchez jamais le moteur quand VMOT est sous tension."
+     }
+    },
+    {
+     "type": "h",
+     "id": "pitfalls",
+     "text": {
+      "en": "Pitfalls",
+      "fr": "Pièges"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Error or sign",
+       "fr": "Erreur ou signe"
+      },
+      {
+       "en": "Cause and fix",
+       "fr": "Cause et correction"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "“A stack overflow in task … has been detected”, then a reboot",
+        "fr": "« A stack overflow in task … has been detected », puis un redémarrage"
+       },
+       {
+        "en": "The task’s stack is too small (often because of `printf`). Give it more bytes in `xTaskCreate()`.",
+        "fr": "La pile de la tâche est trop petite (souvent à cause de `printf`). Donnez-lui plus d’octets dans `xTaskCreate()`."
+       }
+      ],
+      [
+       {
+        "en": "“Task watchdog got triggered … IDLE0”",
+        "fr": "« Task watchdog got triggered … IDLE0 »"
+       },
+       {
+        "en": "A task never blocks (a `for (;;)` with no wait), so the Idle task never runs. Every task loop must block: `vTaskDelayUntil`, a notification or a queue.",
+        "fr": "Une tâche ne se bloque jamais (un `for (;;)` sans attente), donc la tâche Idle ne tourne jamais. Chaque boucle de tâche doit se bloquer : `vTaskDelayUntil`, une notification ou une file."
+       }
+      ],
+      [
+       {
+        "en": "“assert failed: xQueue…” at start",
+        "fr": "« assert failed: xQueue… » au démarrage"
+       },
+       {
+        "en": "A task used `speedQueue` before `xQueueCreate()`. Create queues before the tasks.",
+        "fr": "Une tâche a utilisé `speedQueue` avant `xQueueCreate()`. Créez les files avant les tâches."
+       }
+      ],
+      [
+       {
+        "en": "A crash inside the interrupt",
+        "fr": "Un plantage dans l’interruption"
+       },
+       {
+        "en": "A normal FreeRTOS call, `Serial.print` or a long job in the ISR. Use only `…FromISR` calls and keep it tiny.",
+        "fr": "Un appel FreeRTOS normal, `Serial.print` ou un long travail dans l’ISR. N’utilisez que les appels `…FromISR` et gardez-la minuscule."
+       }
+      ],
+      [
+       {
+        "en": "“Failed to connect to ESP32: Timed out waiting for packet header”",
+        "fr": "« Failed to connect to ESP32: Timed out waiting for packet header »"
+       },
+       {
+        "en": "Charge-only cable, wrong port, or the board not in download mode: change the cable, hold BOOT during upload.",
+        "fr": "Câble de charge seule, mauvais port, ou carte pas en mode téléchargement : changez de câble, maintenez BOOT pendant le téléversement."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "pio_docs",
+       "section": "PlatformIO IDE for VSCode"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "monitor_speed"
+      },
+      {
+       "doc": "arduino_esp32",
+       "section": "Troubleshooting"
+      },
+      {
+       "doc": "idf",
+       "section": "Task Watchdog Timer (TWDT)"
+      },
+      {
+       "doc": "freertos_book",
+       "section": "13 Troubleshooting"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Oscilloscope"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "conclusion",
+     "text": {
+      "en": "Conclusion",
+      "fr": "Conclusion"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "en": "Five tasks share the work: two periodic (button, potentiometer), one event task (LED), one timer-driven task (stepper) and one report; no `delay()` anywhere.",
+       "fr": "Cinq tâches se partagent le travail : deux périodiques (bouton, potentiomètre), une sur événement (LED), une cadencée par le timer (moteur) et un rapport ; aucun `delay()` nulle part."
+      },
+      {
+       "en": "They talk with a task notification, a one-place queue and two `std::atomic` values; each module is used by a single task.",
+       "fr": "Elles se parlent par une notification de tâche, une file d’une place et deux valeurs `std::atomic` ; chaque module est utilisé par une seule tâche."
+      },
+      {
+       "en": "Priorities put the urgent job first: the stepper (3) pre-empts everything else.",
+       "fr": "Les priorités mettent le travail urgent en premier : le moteur (3) préempte tout le reste."
+      },
+      {
+       "en": "The same files were built and flashed by PlatformIO and compiled and simulated by Velxio.",
+       "fr": "Les mêmes fichiers ont été compilés et programmés par PlatformIO, et compilés et simulés par Velxio."
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "AquaNode uses exactly this pattern: sensing, control, communication and safety tasks, with safe defaults ([[3.1.5|t3.l01.s05/p1]]). The next lesson starts its shared files.",
+      "fr": "AquaNode utilise exactement ce schéma : des tâches de mesure, de commande, de communication et de sécurité, avec des valeurs sûres ([[3.1.5|t3.l01.s05/p1]]). La leçon suivante commence ses fichiers communs."
+     }
+    }
+   ]
+  }
+ ],
+ "quiz": {
+  "questions": [
+   {
+    "id": "q1",
+    "type": "single",
+    "diagram": {
+     "name": "bp-tasks",
+     "caption": {
+      "en": "The tasks of the basic project.",
+      "fr": "Les tâches du projet de base."
+     }
+    },
+    "prompt": {
+     "en": "Which task has the highest priority, and why?",
+     "fr": "Quelle tâche a la priorité la plus haute, et pourquoi ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "stepperTask: each STEP pulse must come on time",
+       "fr": "stepperTask : chaque impulsion STEP doit arriver à l’heure"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "reportTask: the Serial monitor is the most important",
+       "fr": "reportTask : le moniteur série est le plus important"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "potTask: it reads an analog value",
+       "fr": "potTask : elle lit une valeur analogique"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "All tasks have the same priority in FreeRTOS",
+       "fr": "Toutes les tâches ont la même priorité dans FreeRTOS"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Priority 3 lets the stepper task pre-empt the others, so its steps stay on time. The report is the least urgent (1).",
+     "fr": "La priorité 3 permet à la tâche moteur de préempter les autres : ses pas restent à l’heure. Le rapport est le moins urgent (1)."
+    }
+   },
+   {
+    "id": "q2",
+    "type": "truefalse",
+    "answer": false,
+    "prompt": {
+     "en": "A task waiting in vTaskDelayUntil() keeps the CPU busy until its period ends.",
+     "fr": "Une tâche qui attend dans vTaskDelayUntil() occupe le CPU jusqu’à la fin de sa période."
+    },
+    "explain": {
+     "en": "False. It is Blocked: it uses no CPU, and the other tasks (or Idle) run meanwhile.",
+     "fr": "Faux. Elle est Bloquée : elle n’utilise pas le CPU, et les autres tâches (ou Idle) tournent pendant ce temps."
+    }
+   },
+   {
+    "id": "q3",
+    "type": "multi",
+    "prompt": {
+     "en": "What may the timer interrupt function onStepTimer() do? Choose all that apply.",
+     "fr": "Que peut faire la fonction d’interruption onStepTimer() ? Choisissez toutes les bonnes réponses."
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "Call vTaskNotifyGiveFromISR()",
+       "fr": "Appeler vTaskNotifyGiveFromISR()"
+      }
+     },
+     {
+      "id": "b",
+      "correct": true,
+      "text": {
+       "en": "Call portYIELD_FROM_ISR()",
+       "fr": "Appeler portYIELD_FROM_ISR()"
+      }
+     },
+     {
+      "id": "c",
+      "correct": true,
+      "text": {
+       "en": "Finish in a few microseconds",
+       "fr": "Se terminer en quelques microsecondes"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Call Serial.printf()",
+       "fr": "Appeler Serial.printf()"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "Call vTaskDelay()",
+       "fr": "Appeler vTaskDelay()"
+      }
+     },
+     {
+      "id": "f",
+      "text": {
+       "en": "Wait for the mailbox with xQueueReceive(…, portMAX_DELAY)",
+       "fr": "Attendre la boîte aux lettres avec xQueueReceive(…, portMAX_DELAY)"
+      }
+     }
+    ],
+    "explain": {
+     "en": "An ISR must be tiny and may use only the …FromISR functions. Printing, delaying or waiting are forbidden there.",
+     "fr": "Une ISR doit être minuscule et ne peut utiliser que les fonctions …FromISR. Afficher, attendre ou bloquer y est interdit."
+    }
+   },
+   {
+    "id": "q4",
+    "type": "fill_blank",
+    "prompt": {
+     "en": "Complete how the speed travels, by tapping a word for each blank.",
+     "fr": "Complétez le trajet de la vitesse en touchant un mot pour chaque trou."
+    },
+    "template": {
+     "en": "potTask writes it with {1} into a queue of length {2}; stepperTask reads it with {3} and a timeout of {4}.",
+     "fr": "potTask l’écrit avec {1} dans une file de longueur {2} ; stepperTask la lit avec {3} et un délai de {4}."
+    },
+    "choices": [
+     {
+      "id": "o",
+      "text": {
+       "en": "xQueueOverwrite",
+       "fr": "xQueueOverwrite"
+      }
+     },
+     {
+      "id": "one",
+      "text": {
+       "en": "1",
+       "fr": "1"
+      }
+     },
+     {
+      "id": "r",
+      "text": {
+       "en": "xQueueReceive",
+       "fr": "xQueueReceive"
+      }
+     },
+     {
+      "id": "z",
+      "text": {
+       "en": "0",
+       "fr": "0"
+      }
+     },
+     {
+      "id": "n",
+      "text": {
+       "en": "xTaskNotify",
+       "fr": "xTaskNotify"
+      }
+     },
+     {
+      "id": "m",
+      "text": {
+       "en": "portMAX_DELAY",
+       "fr": "portMAX_DELAY"
+      }
+     }
+    ],
+    "blanks": {
+     "1": "o",
+     "2": "one",
+     "3": "r",
+     "4": "z"
+    },
+    "explain": {
+     "en": "A length-1 queue written with xQueueOverwrite is a mailbox holding the newest speed; the stepper task never waits for it (timeout 0).",
+     "fr": "Une file de longueur 1 écrite avec xQueueOverwrite est une boîte aux lettres qui garde la vitesse la plus récente ; la tâche moteur ne l’attend jamais (délai 0)."
+    }
+   },
+   {
+    "id": "q5",
+    "type": "order",
+    "prompt": {
+     "en": "Put the lines of setup() in the right order.",
+     "fr": "Mettez les lignes de setup() dans le bon ordre."
+    },
+    "items": [
+     {
+      "id": "b",
+      "text": {
+       "en": "Start the modules (buttonBegin, ledBegin, potBegin, motor.begin)",
+       "fr": "Démarrer les modules (buttonBegin, ledBegin, potBegin, motor.begin)"
+      }
+     },
+     {
+      "id": "q",
+      "text": {
+       "en": "Create speedQueue",
+       "fr": "Créer speedQueue"
+      }
+     },
+     {
+      "id": "t",
+      "text": {
+       "en": "Create the five tasks",
+       "fr": "Créer les cinq tâches"
+      }
+     },
+     {
+      "id": "i",
+      "text": {
+       "en": "Start the timer and attach onStepTimer",
+       "fr": "Démarrer le timer et attacher onStepTimer"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "loop() deletes its own task",
+       "fr": "loop() supprime sa propre tâche"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Each thing must exist before it is used: modules, then the queue, then the tasks that use it, then the timer that notifies the stepper task.",
+     "fr": "Chaque chose doit exister avant d’être utilisée : les modules, puis la file, puis les tâches qui s’en servent, puis le timer qui prévient la tâche moteur."
+    }
+   },
+   {
+    "id": "q6",
+    "type": "code_output",
+    "prompt": {
+     "en": "With this timer setup, how often does onStepTimer() run?",
+     "fr": "Avec ce réglage du timer, à quelle fréquence onStepTimer() s’exécute-t-elle ?"
+    },
+    "code": {
+     "lang": "cpp",
+     "text": "stepTimer = timerBegin(1000000);\ntimerAttachInterrupt(stepTimer, &onStepTimer);\ntimerAlarm(stepTimer, 100, true, 0);"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "Every 100 µs, for ever",
+       "fr": "Toutes les 100 µs, pour toujours"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "Every 100 ms, for ever",
+       "fr": "Toutes les 100 ms, pour toujours"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "Once, after 100 µs",
+       "fr": "Une fois, après 100 µs"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Every 1 s",
+       "fr": "Toutes les 1 s"
+      }
+     }
+    ],
+    "explain": {
+     "en": "1 MHz means one count per microsecond; an alarm at 100 counts with autoreload on and reload count 0 (unlimited) fires every 100 µs.",
+     "fr": "1 MHz signifie un compte par microseconde ; une alarme à 100 comptes avec rechargement actif et nombre de rechargements 0 (illimité) se déclenche toutes les 100 µs."
+    }
+   },
+   {
+    "id": "q7",
+    "type": "single",
+    "diagram": {
+     "name": "bp-timeline",
+     "caption": {
+      "en": "One millisecond of the project.",
+      "fr": "Une milliseconde du projet."
+     }
+    },
+    "prompt": {
+     "en": "At 400 µs the timer fires while the button task is running. What happens?",
+     "fr": "À 400 µs le timer se déclenche pendant que la tâche bouton tourne. Que se passe-t-il ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "The stepper task pre-empts the button task, which continues afterwards",
+       "fr": "La tâche moteur préempte la tâche bouton, qui continue ensuite"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "The tick is lost until the button task ends",
+       "fr": "Le tick est perdu jusqu’à la fin de la tâche bouton"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "The button task is deleted",
+       "fr": "La tâche bouton est supprimée"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "The ESP32 resets",
+       "fr": "L’ESP32 redémarre"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Priority 3 beats 2: the scheduler switches at once, and the button task resumes where it stopped once the stepper task blocks again.",
+     "fr": "La priorité 3 l’emporte sur 2 : l’ordonnanceur bascule tout de suite, et la tâche bouton reprend là où elle s’était arrêtée quand la tâche moteur se bloque de nouveau."
+    }
+   },
+   {
+    "id": "q8",
+    "type": "single",
+    "prompt": {
+     "en": "Why are sharedSpeed and sharedPosition declared as std::atomic?",
+     "fr": "Pourquoi sharedSpeed et sharedPosition sont-elles déclarées std::atomic ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "One task writes them and another reads them: atomic access is never seen half-written",
+       "fr": "Une tâche les écrit et une autre les lit : un accès atomique n’est jamais vu à moitié écrit"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "std::atomic makes the stepper turn faster",
+       "fr": "std::atomic fait tourner le moteur plus vite"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "FreeRTOS cannot create tasks without it",
+       "fr": "FreeRTOS ne peut pas créer de tâches sans cela"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "It stores them in flash so they survive a reset",
+       "fr": "Cela les range en flash pour qu’elles survivent à un reset"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Shared data between tasks needs protection; for single values std::atomic is the simplest C++ tool. Larger shared things use a mutex.",
+     "fr": "Les données partagées entre tâches ont besoin de protection ; pour des valeurs simples, std::atomic est l’outil C++ le plus simple. Les choses plus grandes utilisent un mutex."
+    }
+   }
+  ]
+ }
+}
