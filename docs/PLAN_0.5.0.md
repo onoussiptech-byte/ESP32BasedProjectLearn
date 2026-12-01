@@ -208,6 +208,13 @@ Four pages, from docs/VELXIO_STUDY.md. p1: what Velxio is (real compile, QEMU ES
 
 A basic project before AquaNode: push button (GPIO18) lights an LED (GPIO4); a potentiometer (GPIO34) sets the speed of a stepper motor driven by an A4988 (STEP GPIO26, DIR GPIO27). The compiled PlatformIO project is in src/basic_project/ (modules button, led, potentiometer in Arduino-like C, stepper as a C++ class with gpio_set_level; steps/ holds the four test sketches of 3.1.9). 3.1.9 (4 pages): modules and linking, create the project in PlatformIO and Velxio, then each input/output: concept, .h/.cpp, test sketch, Velxio part and wiring (diagrams basic-project, bp-button, bp-led, bp-pot, bp-stepper). 3.1.10 (4 pages): src/main.cpp joins the modules in five FreeRTOS tasks (button 10 ms and pot 50 ms with vTaskDelayUntil, LED on a task notification, stepper priority 3 woken every 100 us by a hardware timer ISR, report 1 s), a length-1 queue (xQueueOverwrite) for the speed and two std::atomic values; then build/upload/monitor with PlatformIO and compile/run/Scope in Velxio, tests, pitfalls (diagrams bp-tasks, bp-timeline, bp-run). References: docs/REFERENCES_BASIC_PROJECT.md.
 
+
+## 8h. Final quiz of main lesson 3.1 (written after 1.5.0)
+
+src/content/t3/l01/final.json (id t3.l01.final): one review page ("what to remember", one row and one chip per sub-lesson) and 20 questions,
+two per sub-lesson 3.1.1 to 3.1.10, all six types (6 single, 3 multi, 3 truefalse, 3 code_output, 3 fill_blank, 2 order), drawings esp32-pins and bp-tasks.
+lessons.js opens #/tN/lNN/final and #/tN/lNN/final/quiz like a sub-lesson (n = 0) once the file exists; without it the "coming soon" page stays.
+
 ## 9. Order of work
 
 1. Overview, Account, Settings, workspace switch, separate scores, recovery code removed, Tabs 3 and 4 with all titles (EN/FR).

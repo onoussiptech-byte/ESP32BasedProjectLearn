@@ -26,7 +26,7 @@
     if (!l) return r;
     r.lesson = m[2];
     if (!m[3]) { r.view = 'lesson'; return r; }
-    if (m[3] === 'final') { r.sub = 'final'; r.view = 'sub'; return r; }
+    if (m[3] === 'final') { r.sub = 'final'; r.view = m[5] ? 'quiz' : 'sub'; r.page = m[4] ? Number(m[4]) : 1; r.section = m[6] || null; return r; }
     const n = Number(m[3].slice(1));
     if (n < 1 || n > l.subs) { r.view = 'lesson'; return r; }
     r.sub = m[3]; r.n = n; r.view = m[5] ? 'quiz' : 'sub'; r.page = m[4] ? Number(m[4]) : 1; r.section = m[6] || null;
@@ -40,6 +40,7 @@
   const subHref = (l, n, page) => href(l.key.split('.')[1], 's' + pad(n), page);
   const lessonHref = (l) => href(l.key.split('.')[1]);
   const labelOf = (l, n) => TAB.slice(1) + '.' + l.num + (n ? '.' + n : '');
+  const routeHref = (r, page) => href(r.lesson, r.sub, page);                 // a page or the quiz of the sub-lesson (or final quiz) on screen
 
   // ------------------------------------------------------------------ results
   const resultOf = (qid) => { const a = Store.current(); return (a && a.results[qid]) || null; };
@@ -166,7 +167,7 @@
             h('span', { class: 'ln-sn' }, labelOf(l, n)), h('span', { class: 'ln-st' }, L(Course.subTitle(l.key, n))), statusIcon(st, 'nav:' + qid, 16))));
         }
         const fq = l.key + '.final';
-        subs.appendChild(h('li', null, navLink({ class: 'ln-sub final soon', href: href(l.key.split('.')[1], 'final'), 'data-q': fq },
+        subs.appendChild(h('li', null, navLink({ class: 'ln-sub final' + (Course.hasContent(fq) ? '' : ' soon'), href: href(l.key.split('.')[1], 'final'), 'data-q': fq },
           h('span', { class: 'ln-sn' }, icon('flag')), h('span', { class: 'ln-st' }, t('learn.final')), statusIcon(statusOf(fq), 'nav:' + fq, 16))));
         const block = h('div', { class: 'ln-block' + (open ? ' open' : ''), 'data-lesson': l.key }, lrow, h('div', { class: 'ln-subs-wrap' }, subs));
         lrow.querySelector('.ln-toggle').addEventListener('click', () => {
@@ -206,7 +207,7 @@
     function currentLabel() {
       const l = route.lesson ? lessonOf(route) : null;
       if (!l) return I18n.pick(Course.tab(TAB).title);
-      if (route.sub === 'final') return labelOf(l) + ' · ' + t('learn.final');
+      if (route.sub === 'final') return labelOf(l) + ' · ' + t('learn.final') + (route.view === 'quiz' && Course.hasContent(qidOf(route)) ? ' · ' + t('quiz.title') : '');
       if (route.n) {
         const where = labelOf(l, route.n) + ' · ' + L(Course.subTitle(l.key, route.n));
         if (!Course.hasContent(qidOf(route))) return where;               // coming soon: no pages to number
@@ -299,11 +300,11 @@
             h('div', { class: 'lhead-meta' }, h('span', null, t('learn.passed', { d: ls.subsDone, n: ls.subs })),
               h('div', { class: 'bar thin grow' }, h('div', { class: 'bar-fill', style: { width: pct + '%' } }))))),
         h('div', { class: 'subgrid' }, cards,
-          navLink({ class: 'subcard final st-' + ls.final + ' soon', href: href(l.key.split('.')[1], 'final') },
+          navLink({ class: 'subcard final st-' + ls.final + (Course.hasContent(fq) ? '' : ' soon'), href: href(l.key.split('.')[1], 'final') },
             h('span', { class: 'sc-top' }, h('span', { class: 'lesson-num' }, icon('flag')), statusIcon(ls.final, 'sc:' + fq, 20)),
             h('b', { class: 'sc-title' }, t('learn.final')),
             h('span', { class: 'sc-foot' }, h('span', { class: 'sc-mark' }, frec ? t('learn.best', { a: frec.best, b: maxOf(fq) }) : t('learn.final.q', { n: maxOf(fq) })),
-              h('span', { class: 'soon-tag' }, icon('hourglass'), t('learn.soon'))))));
+              Course.hasContent(fq) ? null : h('span', { class: 'soon-tag' }, icon('hourglass'), t('learn.soon'))))));
     }
 
     // ---------------------------------------------------------------- coming soon (no content written yet)
@@ -333,15 +334,16 @@
 
     // ---------------------------------------------------------------- a sub-lesson: lesson pages
     function subView(content) {
-      const l = lessonOf(route), n = route.n, qid = qidOf(route), pages = content.pages, total = pages.length;
+      const l = lessonOf(route), n = route.n, qid = qidOf(route), pages = content.pages, total = pages.length;   // n = 0: the final quiz
+      const label = n ? labelOf(l, n) : labelOf(l) + ' · ' + t('learn.final'), title = n ? L(Course.subTitle(l.key, n)) : t('learn.final');
       let cur = -1;                                           // index of the page on screen (-1 before the first show)
       const st = statusOf(qid), rec = resultOf(qid);
       const stepper = h('nav', { class: 'stepper', 'aria-label': t('learn.pages') }, pages.map((p, i) =>
-        h('a', { class: 'step-seg', href: subHref(l, n, i + 1), 'data-i': String(i), 'aria-label': t('learn.page', { n: i + 1, m: total }) + ': ' + L(p.title) },
+        h('a', { class: 'step-seg', href: routeHref(route, i + 1), 'data-i': String(i), 'aria-label': t('learn.page', { n: i + 1, m: total }) + ': ' + L(p.title) },
           h('span', { class: 'step-n' }, String(i + 1)), h('span', { class: 'step-t' }, L(p.title)))));
       const stage = h('div', { class: 'page-stage' });
       const pager = h('div', { class: 'pager' });
-      const goals = h('section', { class: 'goals' }, h('h3', null, icon('flag'), h('span', null, t('learn.goals'))),
+      const goals = h('section', { class: 'goals' }, h('h3', null, icon('flag'), h('span', null, t(n ? 'learn.goals' : 'learn.goals.final'))),
         h('ul', null, (content.goals || []).map((g) => h('li', null, icon('check'), h('span', null, L(g))))));
 
       function pageEl(i) {
@@ -351,11 +353,11 @@
           p.blocks.map((b) => renderBlock(b, chipOpts)), sourcesBox(p.sources));
       }
       function drawPager() {
-        const prev = cur > 0 ? h('a', { class: 'btn ghost', href: subHref(l, n, cur) }, icon('arrow-left'), h('span', null, t('learn.prev'))) : h('span');
+        const prev = cur > 0 ? h('a', { class: 'btn ghost', href: routeHref(route, cur) }, icon('arrow-left'), h('span', null, t('learn.prev'))) : h('span');
         const last = cur === total - 1;
         const next = last
-          ? h('a', { class: 'btn primary', href: href(l.key.split('.')[1], 's' + pad(n), 'quiz') }, icon('play'), h('span', null, rec ? t('learn.quiz.retake') : t('learn.quiz.start')))
-          : h('a', { class: 'btn primary', href: subHref(l, n, cur + 2) }, h('span', null, t('learn.next')), icon('arrow-right'));
+          ? h('a', { class: 'btn primary', href: routeHref(route, 'quiz') }, icon('play'), h('span', null, rec ? t('learn.quiz.retake') : t('learn.quiz.start')))
+          : h('a', { class: 'btn primary', href: routeHref(route, cur + 2) }, h('span', null, t('learn.next')), icon('arrow-right'));
         // a one-page lesson has nothing to page through: only the button that leads to the quiz
         pager.replaceChildren(...(total > 1 ? [prev, h('span', { class: 'pager-mid' }, t('learn.page', { n: cur + 1, m: total })), next] : [h('span'), next]));
       }
@@ -377,32 +379,32 @@
         if (section) scrollToSection(section);
         else if (pendingScroll == null) scrollToTop(head);
       }
-      const head = h('header', { class: 'lhead' }, h('span', { class: 'lesson-num big' }, labelOf(l, n)),
-        h('div', { class: 'lhead-text' }, h('h1', null, L(Course.subTitle(l.key, n))), h('p', { class: 'lsum' }, L(content.summary)),
+      const head = h('header', { class: 'lhead' }, h('span', { class: 'lesson-num big' }, label),
+        h('div', { class: 'lhead-text' }, h('h1', null, title), h('p', { class: 'lsum' }, L(content.summary)),
           h('div', { class: 'lhead-meta' },
             h('span', { class: 'meta-chip' }, icon('file-text'), total === 1 ? t('learn.pages.one') : t('learn.pages.n', { n: total })),
             h('span', { class: 'meta-chip' }, icon('list-checks'), t('learn.questions.n', { n: maxOf(qid) })),
             h('span', { class: 'meta-chip st-' + st }, statusIcon(st, null, 16), rec ? t('learn.best', { a: rec.best, b: maxOf(qid) }) : t('status.new')),
-            navLink({ class: 'link-btn', href: href(l.key.split('.')[1], 's' + pad(n), 'quiz') }, icon('play'), t('learn.skip.quiz')))));
+            navLink({ class: 'link-btn', href: routeHref(route, 'quiz') }, icon('play'), t('learn.skip.quiz')))));
       pageApi = { show };
-      const view = h('div', { class: 'lview' }, crumbs(l, n), head, goals, total > 1 ? stepper : null, stage, pager);
+      const view = h('div', { class: 'lview' }, crumbs(l, n, n ? null : t('learn.final')), head, goals, total > 1 ? stepper : null, stage, pager);
       show(route.page - 1, route.section);
       return view;
     }
 
     // ---------------------------------------------------------------- the quiz page
     function quizView(content) {
-      const l = lessonOf(route), n = route.n, qid = qidOf(route);
+      const l = lessonOf(route), n = route.n, qid = qidOf(route), back = routeHref(route, 1);   // n = 0: the final quiz
       quiz = Quiz.create({
-        qid, label: labelOf(l, n), title: L(Course.subTitle(l.key, n)), questions: content.quiz.questions,
-        hasNext: n < l.subs,
+        qid, label: n ? labelOf(l, n) : labelOf(l), title: n ? L(Course.subTitle(l.key, n)) : t('learn.final'), questions: content.quiz.questions,
+        hasNext: n > 0 && n < l.subs,
         onNext: () => { location.hash = subHref(l, n + 1); },
         onRetake: () => { render(); },
-        onReview: () => { location.hash = subHref(l, n); },
+        onReview: () => { location.hash = back; },
         onList: () => { location.hash = lessonHref(l); },
-        onExit: () => { location.hash = subHref(l, n); }
+        onExit: () => { location.hash = back; }
       });
-      return h('div', { class: 'lview' }, crumbs(l, n, t('quiz.title')), quiz.el);
+      return h('div', { class: 'lview' }, crumbs(l, n, n ? t('quiz.title') : t('learn.final') + ' · ' + t('quiz.title')), quiz.el);
     }
 
     // ---------------------------------------------------------------- scrolling helpers
@@ -436,7 +438,7 @@
       else if (route.view === 'lesson') viewSlot.replaceChildren(lessonView());
       else {
         const qid = qidOf(route);
-        if (route.sub === 'final' || !Course.hasContent(qid)) viewSlot.replaceChildren(soonView());
+        if (!Course.hasContent(qid)) viewSlot.replaceChildren(soonView());
         else {
           viewSlot.replaceChildren(loadingView());
           loadContent(qid).then((c) => {
