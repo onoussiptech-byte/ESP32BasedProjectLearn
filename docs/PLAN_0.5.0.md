@@ -215,6 +215,13 @@ src/content/t3/l01/final.json (id t3.l01.final): one review page ("what to remem
 two per sub-lesson 3.1.1 to 3.1.10, all six types (6 single, 3 multi, 3 truefalse, 3 code_output, 3 fill_blank, 2 order), drawings esp32-pins and bp-tasks.
 lessons.js opens #/tN/lNN/final and #/tN/lNN/final/quiz like a sub-lesson (n = 0) once the file exists; without it the "coming soon" page stays.
 
+## 8i. Sub-lesson 3.2.1 "config.h: pins and namespaces" (written in 1.7.0)
+
+src/content/t3/l02/s01.json, 4 pages: p1 why one config.h and the C++ tools (header, translation unit, #pragma once, namespace,
+constexpr, uint8_t/uint32_t; drawings cfg-map, cfg-include); p2 the cfg namespace, identity and cfg::pins (drawing esp32-pins);
+p3 cfg::ads, cfg::tasks and cfg::wdt (drawing cfg-tasks); p4 a temporary check main.cpp with two static_assert, built in PlatformIO
+and run in Velxio, the real compiler errors as pitfalls, conclusion. Build switches and thresholds are left to 3.2.2.
+
 ## 9. Order of work
 
 1. Overview, Account, Settings, workspace switch, separate scores, recovery code removed, Tabs 3 and 4 with all titles (EN/FR).

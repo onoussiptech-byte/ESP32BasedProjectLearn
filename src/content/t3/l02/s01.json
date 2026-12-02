@@ -1,0 +1,1337 @@
+{
+ "id": "t3.l02.s01",
+ "summary": {
+  "en": "Write the first shared file of AquaNode, include/config.h: one header that every module includes, with #pragma once, the cfg namespace, the firmware identity, the pin map, the ADS1115 settings, the task table and the watchdog, as typed constexpr constants. Then check it with a temporary sketch in PlatformIO and Velxio.",
+  "fr": "Écrire le premier fichier commun d’AquaNode, include/config.h : un en-tête que chaque module inclut, avec #pragma once, l’espace de noms cfg, l’identité du firmware, le plan de broches, les réglages de l’ADS1115, la table des tâches et le chien de garde, sous forme de constantes constexpr typées. Puis le vérifier avec un croquis provisoire dans PlatformIO et Velxio."
+ },
+ "goals": [
+  {
+   "en": "Explain why every setting lives once in config.h and how #include, translation units and #pragma once work.",
+   "fr": "Expliquer pourquoi chaque réglage vit une seule fois dans config.h et comment fonctionnent #include, les unités de traduction et #pragma once."
+  },
+  {
+   "en": "Use nested namespaces, the :: operator, constexpr and fixed-width types instead of #define.",
+   "fr": "Utiliser des espaces de noms imbriqués, l’opérateur ::, constexpr et les types de taille fixe au lieu de #define."
+  },
+  {
+   "en": "Read cfg::pins, cfg::ads, cfg::tasks and cfg::wdt against the ICD and see how the modules use them.",
+   "fr": "Lire cfg::pins, cfg::ads, cfg::tasks et cfg::wdt face à l’ICD et voir comment les modules les utilisent."
+  },
+  {
+   "en": "Build, flash and simulate a check sketch whose static_assert refuses a wrong pin.",
+   "fr": "Compiler, programmer et simuler un croquis de vérification dont le static_assert refuse une mauvaise broche."
+  }
+ ],
+ "pages": [
+  {
+   "id": "p1",
+   "title": {
+    "en": "Why one config.h, and the C++ tools it uses",
+    "fr": "Pourquoi un seul config.h, et les outils C++ qu’il utilise"
+   },
+   "sources": [
+    {
+     "doc": "cpp_ref",
+     "section": "Header Files"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Once-Only Headers"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Phases of translation"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Namespaces"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "constexpr"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Fixed Width Integer Types"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "why",
+     "text": {
+      "en": "1. Why one file for every setting",
+      "fr": "1. Pourquoi un seul fichier pour tous les réglages"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Lesson 3.2 starts the **shared files** of AquaNode: the few headers that every module includes. The first and most important is `include/config.h`. It holds every pin, address, period, priority and threshold of the firmware, written **once**. The sensor, output and core modules never write a number like `34` or `0x48`; they write a **name** such as `cfg::pins::FLOW`. When the team moves a wire, changes a period or tunes an alarm, it edits one line of one file, the tech lead reviews that one line against the ICD ([[3.1.5|t3.l01.s05/p2#defaults]]), and every module follows at the next build.",
+      "fr": "La leçon 3.2 commence les **fichiers communs** d’AquaNode : les quelques en-têtes que chaque module inclut. Le premier et le plus important est `include/config.h`. Il contient chaque broche, adresse, période, priorité et seuil du firmware, écrits **une seule fois**. Les modules capteurs, sorties et cœur n’écrivent jamais un nombre comme `34` ou `0x48` ; ils écrivent un **nom** comme `cfg::pins::FLOW`. Quand l’équipe déplace un fil, change une période ou règle une alarme, elle modifie une ligne d’un seul fichier, le responsable technique relit cette ligne face à l’ICD ([[3.1.5|t3.l01.s05/p2#defaults]]), et tous les modules suivent à la compilation suivante."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "cfg-map",
+     "caption": {
+      "en": "Inside config.h: the namespaces of this lesson, those of 3.2.2, and the modules that include it. Tap a box or an arrow.",
+      "fr": "Dans config.h : les espaces de noms de cette leçon, ceux de 3.2.2, et les modules qui l’incluent. Touchez une boîte ou une flèche."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "This sub-lesson covers the top of the file, the firmware identity and four namespaces: `pins`, `ads`, `tasks` and `wdt`. The **build switches** at the top (`SIM_MODE`, `BENCH_MODE`…) and the **thresholds** (`ph`, `temp`, `flow`, `pump`…) come in 3.2.2.",
+      "fr": "Cette sous-leçon couvre le haut du fichier, l’identité du firmware et quatre espaces de noms : `pins`, `ads`, `tasks` et `wdt`. Les **options de compilation** du haut (`SIM_MODE`, `BENCH_MODE`…) et les **seuils** (`ph`, `temp`, `flow`, `pump`…) viennent en 3.2.2."
+     }
+    },
+    {
+     "type": "h",
+     "id": "concepts",
+     "text": {
+      "en": "2. Useful concepts",
+      "fr": "2. Notions utiles"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Idea",
+       "fr": "Notion"
+      },
+      {
+       "en": "What it means in config.h",
+       "fr": "Ce que cela veut dire dans config.h"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Header file and `#include`",
+        "fr": "Fichier d’en-tête et `#include`"
+       },
+       {
+        "en": "A `.h` file is never compiled alone. `#include \"config.h\"` makes the **preprocessor** paste its whole text into the `.cpp` file, where the line was. Quotes look in the project (`include/` in PlatformIO); `< >` look in the system and libraries.",
+        "fr": "Un fichier `.h` n’est jamais compilé seul. `#include \"config.h\"` fait **coller** par le préprocesseur tout son texte dans le fichier `.cpp`, à la place de la ligne. Les guillemets cherchent dans le projet (`include/` dans PlatformIO) ; `< >` cherchent dans le système et les bibliothèques."
+       }
+      ],
+      [
+       {
+        "en": "Translation unit",
+        "fr": "Unité de traduction"
+       },
+       {
+        "en": "One `.cpp` file plus everything it includes. Each unit is compiled **alone** into a `.o` file; the linker joins them. So each of the 22 files that include config.h gets its own copy.",
+        "fr": "Un fichier `.cpp` plus tout ce qu’il inclut. Chaque unité est compilée **seule** en un fichier `.o` ; l’éditeur de liens les réunit. Chacun des 22 fichiers qui incluent config.h en reçoit donc sa propre copie."
+       }
+      ],
+      [
+       {
+        "en": "`#pragma once`",
+        "fr": "`#pragma once`"
+       },
+       {
+        "en": "Read this header only once **per translation unit**, even if two other headers include it. Without it the same names are defined twice and the build stops.",
+        "fr": "Ne lire cet en-tête qu’une fois **par unité de traduction**, même si deux autres en-têtes l’incluent. Sans cela les mêmes noms sont définis deux fois et la compilation s’arrête."
+       }
+      ],
+      [
+       {
+        "en": "Namespace",
+        "fr": "Espace de noms"
+       },
+       {
+        "en": "A named box for names: `namespace cfg { namespace pins { … } }`. Outside, a name is reached with the **scope operator** `::`, as in `cfg::pins::FLOW`. Two boxes may hold the same short name (`ph::EMA_ALPHA`, `temp::EMA_ALPHA`) without a clash.",
+        "fr": "Une boîte nommée pour des noms : `namespace cfg { namespace pins { … } }`. De l’extérieur, on atteint un nom avec l’**opérateur de portée** `::`, comme `cfg::pins::FLOW`. Deux boîtes peuvent contenir le même nom court (`ph::EMA_ALPHA`, `temp::EMA_ALPHA`) sans conflit."
+       }
+      ],
+      [
+       {
+        "en": "`constexpr`",
+        "fr": "`constexpr`"
+       },
+       {
+        "en": "A constant known **while compiling**. The compiler writes the value straight into the instructions, so it costs no RAM, it can size arrays and it can be checked by `static_assert`. At namespace scope it is also private to each translation unit, so the 22 copies never clash.",
+        "fr": "Une constante connue **à la compilation**. Le compilateur écrit la valeur directement dans les instructions : elle ne coûte pas de RAM, peut dimensionner des tableaux et peut être vérifiée par `static_assert`. En portée d’espace de noms, elle est aussi privée à chaque unité de traduction : les 22 copies ne se gênent jamais."
+       }
+      ],
+      [
+       {
+        "en": "Fixed-width types",
+        "fr": "Types de taille fixe"
+       },
+       {
+        "en": "`uint8_t` is exactly 8 bits (0 to 255): enough for a GPIO number (0 to 39) or an I2C address. `uint32_t` is 32 bits (0 to about 4.29 billion): for milliseconds, hertz and stack sizes. They come from `<stdint.h>`.",
+        "fr": "`uint8_t` fait exactement 8 bits (0 à 255) : assez pour un numéro de GPIO (0 à 39) ou une adresse I2C. `uint32_t` fait 32 bits (0 à environ 4,29 milliards) : pour les millisecondes, les hertz et les tailles de pile. Ils viennent de `<stdint.h>`."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "diagram",
+     "name": "cfg-include",
+     "caption": {
+      "en": "What #include \"config.h\" does: one copy per .cpp file, the numbers written into the code, one firmware at the end. Tap a box.",
+      "fr": "Ce que fait #include \"config.h\" : une copie par fichier .cpp, les nombres écrits dans le code, un seul firmware à la fin. Touchez une boîte."
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "Why not #define?",
+      "fr": "Pourquoi pas #define ?"
+     },
+     "text": {
+      "en": "`#define FLOW 34` would work in a sketch, but a macro is a blind text replacement: it has **no type** (the compiler cannot check that 34 fits a pin), **no namespace** (it replaces the word `FLOW` everywhere after it, even inside a library or inside `cfg::pins`), and it never appears in error messages by name. `constexpr` keeps the speed of a macro with the safety of a typed, scoped C++ constant. AquaNode keeps `#define` only for the build switches that `platformio.ini` sets (3.2.2).",
+      "fr": "`#define FLOW 34` marcherait dans un croquis, mais une macro est un remplacement de texte aveugle : elle n’a **pas de type** (le compilateur ne peut pas vérifier que 34 convient à une broche), **pas d’espace de noms** (elle remplace le mot `FLOW` partout après elle, même dans une bibliothèque ou dans `cfg::pins`), et n’apparaît jamais par son nom dans les messages d’erreur. `constexpr` garde la vitesse d’une macro avec la sûreté d’une constante C++ typée et rangée. AquaNode garde `#define` seulement pour les options de compilation que `platformio.ini` fixe (3.2.2)."
+     }
+    },
+    {
+     "type": "h",
+     "id": "top",
+     "text": {
+      "en": "3. The code: the top of the file",
+      "fr": "3. Le code : le haut du fichier"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO:** in the AquaNode project of [[3.1.7|t3.l01.s07/p3#create]], right-click `include` → **New File** → `config.h`. **Velxio:** the **new file** icon above the file tree → `config.h`. Type the comment block, the guard and the one include:",
+      "fr": "**PlatformIO :** dans le projet AquaNode de [[3.1.7|t3.l01.s07/p3#create]], clic droit sur `include` → **New File** → `config.h`. **Velxio :** l’icône **nouveau fichier** au-dessus de l’arborescence → `config.h`. Tapez le bloc de commentaires, la garde et l’unique inclusion :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/config.h",
+     "start": "// config.h - single source of truth",
+     "end": "#include <stdint.h>"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The comment is not decoration: it states the rule of the file (the ICD is the contract, ask before changing). `config.h` includes only `<stdint.h>`: a shared header must be light, because 22 files pay for every line it pulls in.",
+      "fr": "Le commentaire n’est pas une décoration : il énonce la règle du fichier (l’ICD est le contrat, demander avant de changer). `config.h` n’inclut que `<stdint.h>` : un en-tête commun doit être léger, car 22 fichiers paient chaque ligne qu’il entraîne."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "cpp_ref",
+       "section": "Source file inclusion (#include)"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Once-Only Headers"
+      },
+      {
+       "doc": "beej_c",
+       "section": "The #pragma Directive"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Definitions and ODR (One Definition Rule)"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Fixed Width Integer Types"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": {
+    "en": "The cfg namespace, the identity and the pin map",
+    "fr": "L’espace de noms cfg, l’identité et le plan de broches"
+   },
+   "sources": [
+    {
+     "doc": "cpp_ref",
+     "section": "Namespaces"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "const and volatile"
+    },
+    {
+     "doc": "datasheet",
+     "section": "2.3.1 Restrictions for GPIOs and RTC_GPIOs"
+    },
+    {
+     "doc": "datasheet",
+     "section": "2.4 Analog Pins"
+    },
+    {
+     "doc": "hwdesign",
+     "section": "Strapping Pins"
+    },
+    {
+     "doc": "arduino_esp32",
+     "section": "GPIO"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "cfg",
+     "text": {
+      "en": "The cfg namespace and the firmware identity",
+      "fr": "L’espace de noms cfg et l’identité du firmware"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** Everything after the build switches sits inside one namespace, `cfg`, so no setting can collide with a name of Arduino, ESP-IDF or a library (Arduino already uses names like `LED_BUILTIN`, `INPUT` or `HIGH`). The file ends with `}  // namespace cfg`: the comment says which brace closes what, because 200 lines separate them. The first two names are the identity printed at boot. `constexpr const char*` is a pointer to text that never changes; the compiler reads it as `const char* const`: neither the letters nor the pointer can change, and the text stays in flash.",
+      "fr": "**D’abord les notions.** Tout ce qui suit les options de compilation est dans un seul espace de noms, `cfg`, pour qu’aucun réglage ne puisse entrer en conflit avec un nom d’Arduino, d’ESP-IDF ou d’une bibliothèque (Arduino utilise déjà des noms comme `LED_BUILTIN`, `INPUT` ou `HIGH`). Le fichier se termine par `}  // namespace cfg` : le commentaire dit quelle accolade ferme quoi, car 200 lignes les séparent. Les deux premiers noms sont l’identité affichée au démarrage. `constexpr const char*` est un pointeur vers un texte qui ne change jamais ; le compilateur le lit comme `const char* const` : ni les lettres ni le pointeur ne peuvent changer, et le texte reste en flash."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO** and **Velxio:** below the include, type:",
+      "fr": "**PlatformIO** et **Velxio :** sous l’inclusion, tapez :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/config.h",
+     "start": "namespace cfg {",
+     "end": "constexpr const char* FW_VERSION"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`main.cpp` uses them in its first log line. Note the full names: `main.cpp` is outside the namespace, so it writes `cfg::`.",
+      "fr": "`main.cpp` les utilise dans sa première ligne de journal. Remarquez les noms complets : `main.cpp` est hors de l’espace de noms, il écrit donc `cfg::`."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/main.cpp",
+     "start": "LOGI(\"MAIN\", \"%s firmware",
+     "end": "SIM_SENSORS ? \"simulated\""
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": {
+      "en": "A version number that means something",
+      "fr": "Un numéro de version qui a un sens"
+     },
+     "text": {
+      "en": "`FW_VERSION` follows *major.minor.patch*: raise the last number for a fix, the middle one for a new feature, the first one when the ICD (pins, JSON fields) changes. The boot banner then tells on the serial monitor which firmware a board really runs.",
+      "fr": "`FW_VERSION` suit *majeur.mineur.correctif* : augmentez le dernier nombre pour une correction, celui du milieu pour une nouvelle fonction, le premier quand l’ICD (broches, champs JSON) change. La bannière de démarrage dit alors sur le moniteur série quel firmware une carte exécute vraiment."
+     }
+    },
+    {
+     "type": "h",
+     "id": "pins",
+     "text": {
+      "en": "The pin map: cfg::pins",
+      "fr": "Le plan de broches : cfg::pins"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** In [[3.1.4|t3.l01.s04/p2#map]] you chose these pins with the datasheet. Here we see how they are **written**: a nested namespace `pins` inside `cfg`, one `constexpr uint8_t` per wire, named by its **job**, never by its number, with the electrical note at the end of the line. The table is a copy of ICD section 4.2: if the two ever differ, the ICD wins and the file is corrected.",
+      "fr": "**D’abord les notions.** En [[3.1.4|t3.l01.s04/p2#map]] vous avez choisi ces broches avec la fiche technique. Ici on voit comment elles sont **écrites** : un espace de noms imbriqué `pins` dans `cfg`, un `constexpr uint8_t` par fil, nommé par son **rôle**, jamais par son numéro, avec la note électrique en fin de ligne. La table est une copie de la section 4.2 de l’ICD : si les deux diffèrent un jour, l’ICD l’emporte et le fichier est corrigé."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/config.h",
+     "start": "// ---- ESP32 pin map (ICD 4.2",
+     "end": "}  // namespace pins"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Choice",
+       "fr": "Choix"
+      },
+      {
+       "en": "The ESP32 rule behind it",
+       "fr": "La règle de l’ESP32 derrière"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "`FLOW = 34`, `PH_FALLBACK_ADC = 35`",
+        "fr": "`FLOW = 34`, `PH_FALLBACK_ADC = 35`"
+       },
+       {
+        "en": "GPIO 34 to 39 are **input only** and have no internal pull-up: perfect for signals that are only read. 35 is on **ADC1**, which keeps working while Wi-Fi runs (ADC2 does not).",
+        "fr": "Les GPIO 34 à 39 sont **en entrée seulement** et n’ont pas de pull-up interne : parfait pour des signaux qu’on ne fait que lire. 35 est sur l’**ADC1**, qui continue de marcher quand le Wi-Fi tourne (l’ADC2 non)."
+       }
+      ],
+      [
+       {
+        "en": "`PUMP_PWM 25`, `AERATOR 26`, `DOSING 33`, `HEATER 32`",
+        "fr": "`PUMP_PWM 25`, `AERATOR 26`, `DOSING 33`, `HEATER 32`"
+       },
+       {
+        "en": "Real input/output pins, not strapping pins: they stay quiet while the chip boots, so no MOSFET pulses at reset (the 10 kΩ gate pull-downs hold them OFF).",
+        "fr": "De vraies broches d’entrée/sortie, pas des broches de démarrage : elles restent calmes pendant le démarrage de la puce, donc aucun MOSFET ne pulse au reset (les pull-down de grille de 10 kΩ les tiennent à OFF)."
+       }
+      ],
+      [
+       {
+        "en": "`I2C_SDA 21`, `I2C_SCL 22`",
+        "fr": "`I2C_SDA 21`, `I2C_SCL 22`"
+       },
+       {
+        "en": "The usual I2C pins of the Arduino-ESP32 core and of the DevKit pin labels; any free pin could do it through the GPIO matrix, but the usual ones avoid surprises.",
+        "fr": "Les broches I2C habituelles du cœur Arduino-ESP32 et des repères de la DevKit ; toute broche libre pourrait le faire grâce à la matrice GPIO, mais les habituelles évitent les surprises."
+       }
+      ],
+      [
+       {
+        "en": "`STATUS_LED = 2`",
+        "fr": "`STATUS_LED = 2`"
+       },
+       {
+        "en": "The on-board LED. GPIO 2 is a **strapping pin**, read once at reset; an LED driven after boot is harmless. GPIO 0, 12 and 15 are never used as outputs ([[strapping|t3.l01.s04/p1#strapping]]).",
+        "fr": "La LED de la carte. Le GPIO 2 est une **broche de démarrage**, lue une fois au reset ; une LED pilotée après le démarrage est sans danger. Les GPIO 0, 12 et 15 ne servent jamais de sorties ([[démarrage|t3.l01.s04/p1#strapping]])."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "diagram",
+     "name": "esp32-pins",
+     "caption": {
+      "en": "The DevKit pins: green = used by AquaNode, red = avoid. Tap a pin.",
+      "fr": "Les broches de la DevKit : vert = utilisée par AquaNode, rouge = à éviter. Touchez une broche."
+     }
+    },
+    {
+     "type": "h",
+     "id": "use",
+     "text": {
+      "en": "How the modules use cfg::pins",
+      "fr": "Comment les modules utilisent cfg::pins"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "A module includes `config.h` and asks for the pin **by name**. The flow sensor (an input-only pin, so no pull-up) and the float switch (internal pull-up, switch to ground):",
+      "fr": "Un module inclut `config.h` et demande la broche **par son nom**. Le capteur de débit (une broche en entrée seulement, donc sans pull-up) et l’interrupteur à flotteur (pull-up interne, interrupteur vers la masse) :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e1_sensors/FlowSensor.cpp",
+     "start": "pinMode(cfg::pins::FLOW, INPUT);",
+     "end": "attachInterrupt(digitalPinToInterrupt(cfg::pins::FLOW)"
+    },
+    {
+     "type": "code",
+     "firmware": "src/e1_sensors/LevelSwitch.cpp",
+     "start": "pinMode(cfg::pins::FLOAT_SWITCH, INPUT_PULLUP);",
+     "end": "pinMode(cfg::pins::FLOAT_SWITCH, INPUT_PULLUP);"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "An output driver even receives its pin when the object is built: the heater owns one low-side MOSFET switch on `cfg::pins::HEATER`.",
+      "fr": "Un pilote de sortie reçoit même sa broche à la construction de l’objet : le chauffage possède un interrupteur MOSFET côté bas sur `cfg::pins::HEATER`."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/p3_outputs/HeaterDriver.h",
+     "start": "LowSideSwitch sw_{cfg::pins::HEATER};",
+     "end": "LowSideSwitch sw_{cfg::pins::HEATER};"
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "cpp_ref",
+       "section": "Namespaces"
+      },
+      {
+       "doc": "datasheet",
+       "section": "2.3.1 Restrictions for GPIOs and RTC_GPIOs"
+      },
+      {
+       "doc": "datasheet",
+       "section": "2.4 Analog Pins"
+      },
+      {
+       "doc": "hwdesign",
+       "section": "Strapping Pins"
+      },
+      {
+       "doc": "hwdesign",
+       "section": "GPIO"
+      },
+      {
+       "doc": "arduino_esp32",
+       "section": "GPIO"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": {
+    "en": "The ADS1115, the tasks and the watchdog",
+    "fr": "L’ADS1115, les tâches et le chien de garde"
+   },
+   "sources": [
+    {
+     "doc": "ads1115",
+     "section": "7.5.1.1 I2C Address Selection"
+    },
+    {
+     "doc": "ads1115",
+     "section": "7.5.1.3 I2C Speed Modes"
+    },
+    {
+     "doc": "ads1115",
+     "section": "7.3.6 Output Data Rate and Conversion Time"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "4.4 Task Creation"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "4.5 Task Priorities"
+    },
+    {
+     "doc": "idf",
+     "section": "SMP Scheduler"
+    },
+    {
+     "doc": "idf",
+     "section": "Task Watchdog Timer (TWDT)"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "ads",
+     "text": {
+      "en": "The external ADC: cfg::ads",
+      "fr": "Le CAN externe : cfg::ads"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** The ADS1115 is the 16-bit converter that reads the pH board. On the I2C bus it answers at **address 0x48** (its ADDR pin tied to ground; `0x` means hexadecimal, 72 in decimal). The bus runs in fast mode, **400 kHz**. Its four inputs are named by their job, A0 for pH and the others reserved. A conversion at the default 128 samples per second takes about 8 ms, so the driver gives up after 20 ms instead of waiting for ever; and because the sensing task and the rail monitor share the bus, a **mutex** guards it, with a 100 ms limit.",
+      "fr": "**D’abord les notions.** L’ADS1115 est le convertisseur 16 bits qui lit la carte pH. Sur le bus I2C, il répond à l’**adresse 0x48** (sa broche ADDR reliée à la masse ; `0x` signifie hexadécimal, 72 en décimal). Le bus tourne en mode rapide, **400 kHz**. Ses quatre entrées sont nommées par leur rôle : A0 pour le pH, les autres réservées. Une conversion à 128 échantillons par seconde (la valeur par défaut) dure environ 8 ms : le pilote abandonne donc après 20 ms au lieu d’attendre pour toujours ; et comme la tâche de mesure et le moniteur des rails partagent le bus, un **mutex** le protège, avec une limite de 100 ms."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/config.h",
+     "start": "// ---- ADS1115 external ADC (ICD 4.2)",
+     "end": "}  // namespace ads"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`Ads1115Bus.cpp` starts the bus with the two pins and the clock, then looks for the converter at its address. No number appears in the module:",
+      "fr": "`Ads1115Bus.cpp` démarre le bus avec les deux broches et l’horloge, puis cherche le convertisseur à son adresse. Aucun nombre n’apparaît dans le module :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e1_sensors/Ads1115Bus.cpp",
+     "start": "Wire.begin(cfg::pins::I2C_SDA, cfg::pins::I2C_SCL);",
+     "end": "// try to find the ADC"
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "Two kinds of names, one rule",
+      "fr": "Deux sortes de noms, une règle"
+     },
+     "text": {
+      "en": "`cfg::pins::I2C_SDA` is a **wire** (where), `cfg::ads::I2C_ADDRESS` is a **setting of a chip** (how to talk to it). Keeping them in two namespaces lets you move a wire without touching the chip settings, and the other way round.",
+      "fr": "`cfg::pins::I2C_SDA` est un **fil** (où), `cfg::ads::I2C_ADDRESS` est un **réglage d’une puce** (comment lui parler). Les garder dans deux espaces de noms permet de déplacer un fil sans toucher aux réglages de la puce, et inversement."
+     }
+    },
+    {
+     "type": "h",
+     "id": "tasks",
+     "text": {
+      "en": "The task table: cfg::tasks",
+      "fr": "La table des tâches : cfg::tasks"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** In [[3.1.10|t3.l01.s10/p1#concepts]] you met periods, priorities and stacks in bytes. AquaNode has four periodic tasks, and all their numbers sit together here so that the **timing plan** of the plan (sensing 1 s, control 1 s, safety 100 ms, comms on events) can be read in one look. Safety has the highest priority because it protects fish and hardware; comms the lowest of ours because losing the phone is not dangerous ([[3.1.5|t3.l01.s05/p2#defaults]]). Three tasks run on **core 1**, the application core; comms runs on **core 0**, next to the Wi-Fi and Bluetooth stacks.",
+      "fr": "**D’abord les notions.** En [[3.1.10|t3.l01.s10/p1#concepts]] vous avez vu les périodes, les priorités et les piles en octets. AquaNode a quatre tâches périodiques, et tous leurs nombres sont réunis ici pour que le **plan de temps** du projet (mesure 1 s, commande 1 s, sécurité 100 ms, comms sur événement) se lise d’un coup d’œil. La sécurité a la priorité la plus haute car elle protège poissons et matériel ; comms la plus basse des nôtres car perdre le téléphone n’est pas dangereux ([[3.1.5|t3.l01.s05/p2#defaults]]). Trois tâches tournent sur le **cœur 1**, le cœur application ; comms tourne sur le **cœur 0**, à côté des piles Wi-Fi et Bluetooth."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/config.h",
+     "start": "// ---- FreeRTOS tasks (plan E2",
+     "end": "}  // namespace tasks"
+    },
+    {
+     "type": "diagram",
+     "name": "cfg-tasks",
+     "caption": {
+      "en": "The values of cfg::tasks and cfg::wdt on the two cores. Tap a task, the queue or the watchdog.",
+      "fr": "Les valeurs de cfg::tasks et cfg::wdt sur les deux cœurs. Touchez une tâche, la file ou le chien de garde."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`TaskManager.cpp` turns these names into one table, one line per task, and creates every task from it with `xTaskCreatePinnedToCore()`. Reading a row is reading the plan:",
+      "fr": "`TaskManager.cpp` transforme ces noms en une table, une ligne par tâche, et crée chaque tâche à partir d’elle avec `xTaskCreatePinnedToCore()`. Lire une ligne, c’est lire le plan :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e2_core/TaskManager.cpp",
+     "start": "TaskSpec g_tasks[] = {",
+     "end": "};"
+    },
+    {
+     "type": "h",
+     "id": "wdt",
+     "text": {
+      "en": "The watchdog: cfg::wdt",
+      "fr": "Le chien de garde : cfg::wdt"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** The ESP-IDF **task watchdog** is a timer that each watched task must reset at every cycle. If one task hangs (an endless loop, a bus that never answers) for **5 s**, the watchdog panics and the chip restarts, and the boot code puts every output back to its safe default. One constant, one namespace:",
+      "fr": "**D’abord les notions.** Le **chien de garde des tâches** d’ESP-IDF est un minuteur que chaque tâche surveillée doit remettre à zéro à chaque cycle. Si une tâche se bloque (boucle sans fin, bus qui ne répond jamais) pendant **5 s**, le chien de garde déclenche une panique et la puce redémarre, et le code de démarrage remet chaque sortie à sa valeur sûre. Une constante, un espace de noms :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/config.h",
+     "start": "// ---- Hardware task watchdog",
+     "end": "}  // namespace wdt"
+    },
+    {
+     "type": "code",
+     "firmware": "src/e2_core/TaskManager.cpp",
+     "start": "bool configureWatchdog() {",
+     "end": "return err == ESP_OK;"
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "ads1115",
+       "section": "7.5.1.1 I2C Address Selection"
+      },
+      {
+       "doc": "ads1115",
+       "section": "7.3.6 Output Data Rate and Conversion Time"
+      },
+      {
+       "doc": "freertos_book",
+       "section": "4.5 Task Priorities"
+      },
+      {
+       "doc": "idf",
+       "section": "SMP Scheduler"
+      },
+      {
+       "doc": "idf",
+       "section": "Task Watchdog Timer (TWDT)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "title": {
+    "en": "Check it in PlatformIO and Velxio, pitfalls and conclusion",
+    "fr": "Le vérifier dans PlatformIO et Velxio, pièges et conclusion"
+   },
+   "sources": [
+    {
+     "doc": "pio_docs",
+     "section": "pio run"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "pio device monitor"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Compile and run"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Serial monitor"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "constexpr"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Namespaces"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "development",
+     "text": {
+      "en": "4. Development: a temporary main.cpp that checks config.h",
+      "fr": "4. Développement : un main.cpp provisoire qui vérifie config.h"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The real `main.cpp` needs every module, which come in the next lessons. To test `config.h` now, write a **temporary** `main.cpp` that only prints the values and lets the compiler check two pin rules with `static_assert`. A `static_assert` costs nothing on the board: it is checked while compiling, and a wrong pin stops the build with your own message.",
+      "fr": "Le vrai `main.cpp` a besoin de tous les modules, qui viennent dans les leçons suivantes. Pour tester `config.h` maintenant, écrivez un `main.cpp` **provisoire** qui affiche seulement les valeurs et laisse le compilateur vérifier deux règles de broches avec `static_assert`. Un `static_assert` ne coûte rien sur la carte : il est vérifié à la compilation, et une mauvaise broche arrête la compilation avec votre propre message."
+     }
+    },
+    {
+     "type": "code",
+     "lang": "cpp",
+     "caption": {
+      "en": "src/main.cpp (PlatformIO) or sketch.ino (Velxio), temporary",
+      "fr": "src/main.cpp (PlatformIO) ou sketch.ino (Velxio), provisoire"
+     },
+     "code": "// main.cpp - temporary check of config.h (lesson 3.2.1); the real main.cpp comes later\n#include <Arduino.h>\n#include \"config.h\"                    // found in include/: pins, ADS1115, tasks, watchdog\n\n// Checked by the compiler: the build stops if an edit of config.h breaks a pin rule\nstatic_assert(cfg::pins::PUMP_PWM < 34 && cfg::pins::AERATOR < 34 &&\n              cfg::pins::DOSING < 34 && cfg::pins::HEATER < 34,\n              \"GPIO 34 to 39 are input only: they cannot drive a MOSFET gate\");\nstatic_assert(cfg::pins::PH_FALLBACK_ADC >= 32 && cfg::pins::PH_FALLBACK_ADC <= 39,\n              \"the pH fallback must be an ADC1 pin (GPIO 32 to 39): ADC2 stops when Wi-Fi runs\");\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial.printf(\"%s firmware %s\\n\", cfg::FW_NAME, cfg::FW_VERSION);\n  Serial.printf(\"I2C SDA %u, SCL %u, ADS1115 at 0x%02X, pH on A%u\\n\",\n                cfg::pins::I2C_SDA, cfg::pins::I2C_SCL, cfg::ads::I2C_ADDRESS, cfg::ads::CH_PH);\n  Serial.printf(\"inputs: DS18B20 %u, flow %u, float %u\\n\",\n                cfg::pins::DS18B20, cfg::pins::FLOW, cfg::pins::FLOAT_SWITCH);\n  Serial.printf(\"outputs: pump %u, aerator %u, dosing %u, heater %u, LED %u\\n\",\n                cfg::pins::PUMP_PWM, cfg::pins::AERATOR, cfg::pins::DOSING,\n                cfg::pins::HEATER, cfg::pins::STATUS_LED);\n  Serial.printf(\"safety task: every %lu ms, priority %lu, core %d; watchdog %lu ms\\n\",\n                (unsigned long)cfg::tasks::SAFETY_PERIOD_MS, (unsigned long)cfg::tasks::SAFETY_PRIORITY,\n                cfg::tasks::SAFETY_CORE, (unsigned long)cfg::wdt::TIMEOUT_MS);\n}\n\nvoid loop() {}\n"
+    },
+    {
+     "type": "h",
+     "id": "platformio",
+     "text": {
+      "en": "5. In PlatformIO and in Velxio",
+      "fr": "5. Dans PlatformIO et dans Velxio"
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Build",
+        "fr": "Compiler"
+       },
+       "text": {
+        "en": "PlatformIO: put the code above in `src/main.cpp`, then ✓ in the blue status bar (Ctrl+Alt+B). It ends with `[SUCCESS]` and no warning.",
+        "fr": "PlatformIO : mettez le code ci-dessus dans `src/main.cpp`, puis ✓ dans la barre d’état bleue (Ctrl+Alt+B). Cela se termine par `[SUCCESS]` sans avertissement."
+       }
+      },
+      {
+       "title": {
+        "en": "Upload and monitor",
+        "fr": "Téléverser et surveiller"
+       },
+       "text": {
+        "en": "Plug the bare ESP32 (nothing wired is needed), press → (Ctrl+Alt+U), then the plug icon (Ctrl+Alt+S) and **EN** to restart: the five lines below appear.",
+        "fr": "Branchez l’ESP32 seul (aucun câblage n’est nécessaire), cliquez sur → (Ctrl+Alt+U), puis sur l’icône prise (Ctrl+Alt+S) et sur **EN** pour redémarrer : les cinq lignes ci-dessous apparaissent."
+       }
+      },
+      {
+       "title": {
+        "en": "Velxio",
+        "fr": "Velxio"
+       },
+       "text": {
+        "en": "New ESP32 project, new file icon → `config.h` (the whole file), the code above in `sketch.ino`, then **Compile** and **Run**: the **Serial** panel shows the same lines.",
+        "fr": "Nouveau projet ESP32, icône nouveau fichier → `config.h` (le fichier entier), le code ci-dessus dans `sketch.ino`, puis **Compile** et **Run** : le panneau **Serial** montre les mêmes lignes."
+       }
+      },
+      {
+       "title": {
+        "en": "Compare with the ICD",
+        "fr": "Comparer avec l’ICD"
+       },
+       "text": {
+        "en": "Read every number against ICD 4.2 and against your wiring. Then try the pitfalls below on purpose, one at a time, and put each line back.",
+        "fr": "Relisez chaque nombre face à l’ICD 4.2 et à votre câblage. Puis provoquez les pièges ci-dessous exprès, un à la fois, et remettez chaque ligne."
+       }
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "lang": "plain",
+     "caption": {
+      "en": "What the serial monitor shows",
+      "fr": "Ce qu’affiche le moniteur série"
+     },
+     "code": "AQUA-NODE firmware 0.1.0\nI2C SDA 21, SCL 22, ADS1115 at 0x48, pH on A0\ninputs: DS18B20 4, flow 34, float 27\noutputs: pump 25, aerator 26, dosing 33, heater 32, LED 2\nsafety task: every 100 ms, priority 5, core 1; watchdog 5000 ms"
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": {
+      "en": "One header, many tests",
+      "fr": "Un en-tête, beaucoup d’essais"
+     },
+     "text": {
+      "en": "This check sketch is worth keeping in the repository (for example in `test/`): after any edit of `config.h`, one build tells at once if a pin rule is broken, before the board is even plugged in.",
+      "fr": "Ce croquis de vérification mérite d’être gardé dans le dépôt (par exemple dans `test/`) : après toute modification de `config.h`, une compilation dit tout de suite si une règle de broche est cassée, avant même de brancher la carte."
+     }
+    },
+    {
+     "type": "h",
+     "id": "pitfalls",
+     "text": {
+      "en": "6. Pitfalls and safety",
+      "fr": "6. Pièges et sécurité"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Error or sign",
+       "fr": "Erreur ou signe"
+      },
+      {
+       "en": "Cause and fix",
+       "fr": "Cause et correction"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "`error: 'FLOW' was not declared in this scope; did you mean 'cfg::pins::FLOW'?`",
+        "fr": "`error: 'FLOW' was not declared in this scope; did you mean 'cfg::pins::FLOW'?`"
+       },
+       {
+        "en": "The name is inside the namespaces. Write the full name `cfg::pins::FLOW` (the compiler even suggests it). `'pins' has not been declared` means only `cfg::` is missing.",
+        "fr": "Le nom est dans les espaces de noms. Écrivez le nom complet `cfg::pins::FLOW` (le compilateur le propose même). `'pins' has not been declared` veut dire qu’il manque seulement `cfg::`."
+       }
+      ],
+      [
+       {
+        "en": "`error: redefinition of 'constexpr const uint8_t cfg::pins::I2C_SDA'`",
+        "fr": "`error: redefinition of 'constexpr const uint8_t cfg::pins::I2C_SDA'`"
+       },
+       {
+        "en": "`#pragma once` was deleted and the header was included twice in one `.cpp` (directly and through another header). Put the guard back.",
+        "fr": "`#pragma once` a été supprimé et l’en-tête a été inclus deux fois dans un `.cpp` (directement et par un autre en-tête). Remettez la garde."
+       }
+      ],
+      [
+       {
+        "en": "`error: expected unqualified-id before numeric constant`",
+        "fr": "`error: expected unqualified-id before numeric constant`"
+       },
+       {
+        "en": "A `#define FLOW 34` written before the include turned `constexpr uint8_t FLOW = 34;` into `constexpr uint8_t 34 = 34;`. Delete the macro; use the `cfg::` names.",
+        "fr": "Un `#define FLOW 34` écrit avant l’inclusion a transformé `constexpr uint8_t FLOW = 34;` en `constexpr uint8_t 34 = 34;`. Supprimez la macro ; utilisez les noms `cfg::`."
+       }
+      ],
+      [
+       {
+        "en": "`error: static assertion failed: GPIO 34 to 39 are input only…`",
+        "fr": "`error: static assertion failed: GPIO 34 to 39 are input only…`"
+       },
+       {
+        "en": "Someone moved an output (for example `HEATER`) to 34 to 39. The build stops before a wrong firmware reaches the board: choose a real output pin and update the ICD and the wiring together.",
+        "fr": "Quelqu’un a déplacé une sortie (par exemple `HEATER`) entre 34 et 39. La compilation s’arrête avant qu’un mauvais firmware n’atteigne la carte : choisissez une vraie broche de sortie et mettez à jour l’ICD et le câblage ensemble."
+       }
+      ],
+      [
+       {
+        "en": "`fatal error: config.h: No such file or directory`",
+        "fr": "`fatal error: config.h: No such file or directory`"
+       },
+       {
+        "en": "The file is not in `include/` (or is named `Config.h`). PlatformIO looks in `include/` for quoted includes; Velxio needs the file next to `sketch.ino`.",
+        "fr": "Le fichier n’est pas dans `include/` (ou s’appelle `Config.h`). PlatformIO cherche les inclusions entre guillemets dans `include/` ; Velxio a besoin du fichier à côté de `sketch.ino`."
+       }
+      ],
+      [
+       {
+        "en": "`using namespace cfg;` at the top of a header",
+        "fr": "`using namespace cfg;` en haut d’un en-tête"
+       },
+       {
+        "en": "It pours every `cfg` name into every file that includes that header, and the clashes come back. Write `cfg::` names, or a `using` inside one function of a `.cpp` file.",
+        "fr": "Cela déverse tous les noms de `cfg` dans chaque fichier qui inclut cet en-tête, et les conflits reviennent. Écrivez les noms `cfg::`, ou un `using` dans une seule fonction d’un fichier `.cpp`."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": {
+      "en": "A pin is also a wire",
+      "fr": "Une broche est aussi un fil"
+     },
+     "text": {
+      "en": "Changing a number in `config.h` does not move the copper. Unplug the adapter, move the wire, update the ICD table, then build and flash, in that order. A firmware that drives a pin where a sensor output is wired can damage both; that is why the ICD says to ask the tech lead before any pin change.",
+      "fr": "Changer un nombre dans `config.h` ne déplace pas le cuivre. Débranchez l’adaptateur, déplacez le fil, mettez à jour la table de l’ICD, puis compilez et programmez, dans cet ordre. Un firmware qui pilote une broche où est câblée la sortie d’un capteur peut endommager les deux ; c’est pourquoi l’ICD demande de consulter le responsable technique avant tout changement de broche."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "cpp_ref",
+       "section": "constexpr"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Header Files"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "pio run"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "pio device monitor"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Compile and run"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Serial monitor"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "conclusion",
+     "text": {
+      "en": "7. Conclusion",
+      "fr": "7. Conclusion"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "en": "`config.h` is the single source of truth: every module asks for a value by name, the ICD is checked in one place.",
+       "fr": "`config.h` est la source unique de vérité : chaque module demande une valeur par son nom, l’ICD se vérifie à un seul endroit."
+      },
+      {
+       "en": "`#include` pastes the header into each `.cpp`; `#pragma once` keeps it to one copy per translation unit.",
+       "fr": "`#include` colle l’en-tête dans chaque `.cpp` ; `#pragma once` le limite à une copie par unité de traduction."
+      },
+      {
+       "en": "Nested namespaces (`cfg::pins`, `cfg::ads`, `cfg::tasks`, `cfg::wdt`) group the names and avoid clashes; `constexpr` gives typed constants that cost no RAM and can be checked by `static_assert`.",
+       "fr": "Les espaces de noms imbriqués (`cfg::pins`, `cfg::ads`, `cfg::tasks`, `cfg::wdt`) rangent les noms et évitent les conflits ; `constexpr` donne des constantes typées qui ne coûtent pas de RAM et que `static_assert` peut vérifier."
+      },
+      {
+       "en": "A temporary check sketch, built in PlatformIO and run in Velxio, prints the whole map and refuses an output on an input-only pin.",
+       "fr": "Un croquis de vérification provisoire, compilé dans PlatformIO et lancé dans Velxio, affiche tout le plan et refuse une sortie sur une broche en entrée seulement."
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Next, in 3.2.2, the rest of the same file: the build switches that `platformio.ini` sets and the thresholds of pH, temperature, flow, pump and dosing, with the `static_assert` design checks at the end.",
+      "fr": "Ensuite, en 3.2.2, le reste du même fichier : les options de compilation que fixe `platformio.ini` et les seuils de pH, de température, de débit, de pompe et de dosage, avec les vérifications de conception `static_assert` à la fin."
+     }
+    }
+   ]
+  }
+ ],
+ "quiz": {
+  "questions": [
+   {
+    "id": "q1",
+    "type": "single",
+    "prompt": {
+     "en": "Why does FlowSensor.cpp write cfg::pins::FLOW instead of 34?",
+     "fr": "Pourquoi FlowSensor.cpp écrit-il cfg::pins::FLOW au lieu de 34 ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "The pin is written once in config.h: a change there reaches every module, and the name says what the pin does",
+       "fr": "La broche est écrite une seule fois dans config.h : un changement y atteint chaque module, et le nom dit à quoi sert la broche"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "The ESP32 cannot read a pin given as a number",
+       "fr": "L’ESP32 ne peut pas lire une broche donnée par un nombre"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "cfg::pins::FLOW is read from flash at run time, which is faster",
+       "fr": "cfg::pins::FLOW est lu en flash à l’exécution, ce qui est plus rapide"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Arduino forbids numbers in pinMode()",
+       "fr": "Arduino interdit les nombres dans pinMode()"
+      }
+     }
+    ],
+    "explain": {
+     "en": "A single source of truth: one line to change, one line to review against the ICD, and a name that explains itself. The compiler still puts 34 in the code.",
+     "fr": "Une source unique de vérité : une ligne à changer, une ligne à relire face à l’ICD, et un nom qui s’explique seul. Le compilateur met quand même 34 dans le code."
+    }
+   },
+   {
+    "id": "q2",
+    "type": "truefalse",
+    "answer": false,
+    "prompt": {
+     "en": "Each constexpr of config.h takes some RAM in every module that includes it.",
+     "fr": "Chaque constexpr de config.h prend un peu de RAM dans chaque module qui l’inclut."
+    },
+    "explain": {
+     "en": "False. A constexpr is known while compiling: the value is written into the instructions, so a pin number costs no RAM.",
+     "fr": "Faux. Un constexpr est connu à la compilation : la valeur est écrite dans les instructions, donc un numéro de broche ne coûte pas de RAM."
+    }
+   },
+   {
+    "id": "q3",
+    "type": "code_output",
+    "prompt": {
+     "en": "A student adds the first line before the include. What does the build say?",
+     "fr": "Un étudiant ajoute la première ligne avant l’inclusion. Que dit la compilation ?"
+    },
+    "code": {
+     "lang": "cpp",
+     "text": "#define FLOW 34\n#include \"config.h\"   // contains: constexpr uint8_t FLOW = 34;"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": "error: expected unqualified-id before numeric constant"
+     },
+     {
+      "id": "b",
+      "text": "warning: FLOW redefined, using 34"
+     },
+     {
+      "id": "c",
+      "text": "[SUCCESS] (both say 34, so nothing changes)"
+     },
+     {
+      "id": "d",
+      "text": "error: 'FLOW' was not declared in this scope"
+     }
+    ],
+    "explain": {
+     "en": "The macro replaces the word FLOW everywhere after it, so the header line becomes constexpr uint8_t 34 = 34; which is not C++. Macros know no namespaces.",
+     "fr": "La macro remplace le mot FLOW partout après elle : la ligne de l’en-tête devient constexpr uint8_t 34 = 34; ce qui n’est pas du C++. Les macros ne connaissent pas les espaces de noms."
+    }
+   },
+   {
+    "id": "q4",
+    "type": "multi",
+    "prompt": {
+     "en": "Which statements about #include and #pragma once are true? Choose all that apply.",
+     "fr": "Quelles affirmations sur #include et #pragma once sont vraies ? Choisissez toutes les bonnes réponses."
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "#include pastes the text of the header where the line was",
+       "fr": "#include colle le texte de l’en-tête à la place de la ligne"
+      }
+     },
+     {
+      "id": "b",
+      "correct": true,
+      "text": {
+       "en": "#pragma once stops a second copy inside the same .cpp file",
+       "fr": "#pragma once empêche une seconde copie dans le même fichier .cpp"
+      }
+     },
+     {
+      "id": "c",
+      "correct": true,
+      "text": {
+       "en": "Each .cpp that includes config.h gets its own copy of it",
+       "fr": "Chaque .cpp qui inclut config.h en reçoit sa propre copie"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "config.h is compiled alone into config.o",
+       "fr": "config.h est compilé seul en config.o"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "#pragma once makes all .cpp files share one single copy",
+       "fr": "#pragma once fait partager une seule copie à tous les fichiers .cpp"
+      }
+     }
+    ],
+    "explain": {
+     "en": "A header is text pasted into each translation unit; the guard works inside one unit only. That is why constants in it must not clash between units, which constexpr ensures.",
+     "fr": "Un en-tête est un texte collé dans chaque unité de traduction ; la garde n’agit que dans une unité. C’est pourquoi ses constantes ne doivent pas se gêner entre unités, ce que constexpr assure."
+    }
+   },
+   {
+    "id": "q5",
+    "type": "fill_blank",
+    "prompt": {
+     "en": "Complete the description of cfg::pins::FLOW by tapping a word for each blank.",
+     "fr": "Complétez la description de cfg::pins::FLOW en touchant un mot pour chaque trou."
+    },
+    "template": {
+     "en": "cfg and pins are {1}, :: is the {2} operator, and FLOW is a {3} constant of type {4}.",
+     "fr": "cfg et pins sont des {1}, :: est l’opérateur de {2}, et FLOW est une constante {3} de type {4}."
+    },
+    "choices": [
+     {
+      "id": "ns",
+      "text": {
+       "en": "namespaces",
+       "fr": "espaces de noms"
+      }
+     },
+     {
+      "id": "sc",
+      "text": {
+       "en": "scope",
+       "fr": "portée"
+      }
+     },
+     {
+      "id": "ce",
+      "text": {
+       "en": "constexpr",
+       "fr": "constexpr"
+      }
+     },
+     {
+      "id": "u8",
+      "text": {
+       "en": "uint8_t",
+       "fr": "uint8_t"
+      }
+     },
+     {
+      "id": "cl",
+      "text": {
+       "en": "classes",
+       "fr": "classes"
+      }
+     },
+     {
+      "id": "df",
+      "text": {
+       "en": "#define",
+       "fr": "#define"
+      }
+     },
+     {
+      "id": "u64",
+      "text": {
+       "en": "int64_t",
+       "fr": "int64_t"
+      }
+     }
+    ],
+    "blanks": {
+     "1": "ns",
+     "2": "sc",
+     "3": "ce",
+     "4": "u8"
+    },
+    "explain": {
+     "en": "Two nested namespaces, the scope resolution operator ::, and a compile-time constant of 8 bits, enough for GPIO 0 to 39.",
+     "fr": "Deux espaces de noms imbriqués, l’opérateur de résolution de portée ::, et une constante de compilation de 8 bits, assez pour les GPIO 0 à 39."
+    }
+   },
+   {
+    "id": "q6",
+    "type": "single",
+    "diagram": {
+     "name": "esp32-pins",
+     "caption": {
+      "en": "The DevKit pins.",
+      "fr": "Les broches de la DevKit."
+     }
+    },
+    "prompt": {
+     "en": "Someone changes HEATER = 32 into HEATER = 35 in config.h and builds the check sketch of this lesson. What happens?",
+     "fr": "Quelqu’un remplace HEATER = 32 par HEATER = 35 dans config.h et compile le croquis de vérification de cette leçon. Que se passe-t-il ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "The build stops on the static_assert: GPIO 35 is input only and cannot drive the MOSFET gate",
+       "fr": "La compilation s’arrête sur le static_assert : le GPIO 35 est en entrée seulement et ne peut pas piloter la grille du MOSFET"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "It builds and the heater works on GPIO 35",
+       "fr": "Cela compile et le chauffage marche sur le GPIO 35"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "The ESP32 resets at boot because 35 is a strapping pin",
+       "fr": "L’ESP32 redémarre au boot car 35 est une broche de démarrage"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "The heater turns on at full power",
+       "fr": "Le chauffage s’allume à pleine puissance"
+      }
+     }
+    ],
+    "explain": {
+     "en": "GPIO 34 to 39 have no output driver. The static_assert catches the mistake while compiling, before anything is flashed. (35 is also the pH fallback pin.)",
+     "fr": "Les GPIO 34 à 39 n’ont pas d’étage de sortie. Le static_assert attrape l’erreur à la compilation, avant de programmer quoi que ce soit. (35 est aussi la broche de secours du pH.)"
+    }
+   },
+   {
+    "id": "q7",
+    "type": "order",
+    "prompt": {
+     "en": "Put the steps of this lesson’s check in the right order.",
+     "fr": "Mettez les étapes de la vérification de cette leçon dans le bon ordre."
+    },
+    "items": [
+     {
+      "id": "c",
+      "text": {
+       "en": "Create include/config.h",
+       "fr": "Créer include/config.h"
+      }
+     },
+     {
+      "id": "t",
+      "text": {
+       "en": "Type the guard, cfg, pins, ads, tasks and wdt",
+       "fr": "Taper la garde, cfg, pins, ads, tasks et wdt"
+      }
+     },
+     {
+      "id": "m",
+      "text": {
+       "en": "Write the temporary main.cpp with the two static_assert",
+       "fr": "Écrire le main.cpp provisoire avec les deux static_assert"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "Build (✓) until [SUCCESS]",
+       "fr": "Compiler (✓) jusqu’à [SUCCESS]"
+      }
+     },
+     {
+      "id": "u",
+      "text": {
+       "en": "Upload, open the monitor and press EN",
+       "fr": "Téléverser, ouvrir le moniteur et appuyer sur EN"
+      }
+     },
+     {
+      "id": "i",
+      "text": {
+       "en": "Compare the printed values with ICD 4.2",
+       "fr": "Comparer les valeurs affichées avec l’ICD 4.2"
+      }
+     }
+    ],
+    "explain": {
+     "en": "The file first, then the code that uses it; the compiler checks before the board runs anything, and the printed map is checked against the contract last.",
+     "fr": "D’abord le fichier, puis le code qui l’utilise ; le compilateur vérifie avant que la carte n’exécute quoi que ce soit, et le plan affiché est comparé au contrat en dernier."
+    }
+   },
+   {
+    "id": "q8",
+    "type": "single",
+    "diagram": {
+     "name": "cfg-tasks",
+     "caption": {
+      "en": "cfg::tasks on the two cores.",
+      "fr": "cfg::tasks sur les deux cœurs."
+     }
+    },
+    "prompt": {
+     "en": "Why does the comms task run on core 0 with the lowest priority of the four?",
+     "fr": "Pourquoi la tâche comms tourne-t-elle sur le cœur 0 avec la priorité la plus basse des quatre ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "It sits next to the Wi-Fi/Bluetooth stacks, and losing the phone is not dangerous, so safety, control and sensing come first",
+       "fr": "Elle est à côté des piles Wi-Fi/Bluetooth, et perdre le téléphone n’est pas dangereux : sécurité, commande et mesure passent avant"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "Core 0 is faster than core 1",
+       "fr": "Le cœur 0 est plus rapide que le cœur 1"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "A low priority makes the web page load faster",
+       "fr": "Une priorité basse charge la page web plus vite"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "FreeRTOS allows only one task per core",
+       "fr": "FreeRTOS n’autorise qu’une tâche par cœur"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Core 0 is the protocol core; the urgent jobs (safety 5, control 4, sensing 3) stay on core 1 and pre-empt anything less important.",
+     "fr": "Le cœur 0 est le cœur protocole ; les travaux urgents (sécurité 5, commande 4, mesure 3) restent sur le cœur 1 et préemptent tout ce qui est moins important."
+    }
+   }
+  ]
+ }
+}
