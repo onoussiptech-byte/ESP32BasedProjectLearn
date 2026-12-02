@@ -1,0 +1,1249 @@
+{
+ "id": "t3.l02.s04",
+ "summary": {
+  "en": "Write logger.h: three macros, LOGI, LOGW and LOGE, that print one whole time-stamped line with a level and a tag on the USB serial port. Follow a line from a task through UART0 and the USB-UART bridge to the monitor, understand variadic macros and format codes, keep lines whole when several FreeRTOS tasks log, and test it in PlatformIO and Velxio.",
+  "fr": "Écrire logger.h : trois macros, LOGI, LOGW et LOGE, qui affichent une ligne entière horodatée avec un niveau et une étiquette sur le port série USB. Suivre une ligne d’une tâche par l’UART0 et le pont USB-UART jusqu’au moniteur, comprendre les macros variadiques et les codes de format, garder les lignes entières quand plusieurs tâches FreeRTOS journalisent, et le tester dans PlatformIO et Velxio."
+ },
+ "goals": [
+  {
+   "en": "Explain why AquaNode logs every event in one fixed line format, and how the line reaches the PC.",
+   "fr": "Expliquer pourquoi AquaNode journalise chaque événement dans un format de ligne fixe, et comment la ligne arrive au PC."
+  },
+  {
+   "en": "Read the macros: variadic arguments, ##__VA_ARGS__, literal concatenation and printf format codes.",
+   "fr": "Lire les macros : arguments variadiques, ##__VA_ARGS__, concaténation de littéraux et codes de format printf."
+  },
+  {
+   "en": "Choose the right level and tag, and keep logging safe with several tasks.",
+   "fr": "Choisir le bon niveau et la bonne étiquette, et journaliser en sécurité avec plusieurs tâches."
+  },
+  {
+   "en": "Run two logging tasks in PlatformIO and Velxio and fix the usual monitor problems.",
+   "fr": "Lancer deux tâches qui journalisent dans PlatformIO et Velxio et corriger les problèmes habituels du moniteur."
+  }
+ ],
+ "pages": [
+  {
+   "id": "p1",
+   "title": {
+    "en": "Why a logger, and how a line reaches your PC",
+    "fr": "Pourquoi un journal, et comment une ligne arrive sur votre PC"
+   },
+   "sources": [
+    {
+     "doc": "datasheet",
+     "section": "4.8.3 Universal Asynchronous Receiver Transmitter (UART)"
+    },
+    {
+     "doc": "idf",
+     "section": "Logging library"
+    },
+    {
+     "doc": "idf",
+     "section": "IDF Monitor"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "monitor_speed"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "pio device monitor"
+    },
+    {
+     "doc": "arduino_ref",
+     "section": "millis()"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "why",
+     "text": {
+      "en": "1. Why every module logs the same way",
+      "fr": "1. Pourquoi chaque module journalise de la même façon"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "AquaNode has no screen. When the float switch trips, the ADS1115 is missing or a task is late, the only witness is the **serial port**. The plan asks for a 24 h run that logs the free heap, and for failure tests (unplug a sensor, low water, phone off): you can only judge them from the log. If every module printed in its own style, a long log would be unreadable. `logger.h` gives all modules three macros, `LOGI`, `LOGW` and `LOGE`, which print **one complete line** with the time since boot, a level letter and the module’s tag.",
+      "fr": "AquaNode n’a pas d’écran. Quand le flotteur se déclenche, que l’ADS1115 manque ou qu’une tâche est en retard, le seul témoin est le **port série**. Le plan demande un essai de 24 h qui journalise le tas libre, et des essais de panne (capteur débranché, eau basse, téléphone éteint) : on ne peut les juger que par le journal. Si chaque module affichait à sa façon, un long journal serait illisible. `logger.h` donne à tous les modules trois macros, `LOGI`, `LOGW` et `LOGE`, qui affichent **une ligne complète** avec le temps depuis le démarrage, une lettre de niveau et l’étiquette du module."
+     }
+    },
+    {
+     "type": "code",
+     "lang": "plain",
+     "caption": {
+      "en": "A start of AquaNode with no ADS1115 wired (shortened; the times are examples)",
+      "fr": "Un démarrage d’AquaNode sans ADS1115 câblé (raccourci ; les temps sont des exemples)"
+     },
+     "code": "[     203] I MAIN    : AQUA-NODE firmware 0.1.0 (hardware, bench, sensors real drivers)\n[     230] W ADS1115 : not found at 0x48\n[     262] I LEVEL   : float switch on GPIO27: OK\n[     312] I TASKS   : task watchdog 5000 ms, panic on timeout"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Even this short extract answers questions at once: the firmware version, the float switch state, and a missing pH converter, each with the exact time.",
+      "fr": "Même ce court extrait répond tout de suite à des questions : la version du firmware, l’état du flotteur, et un convertisseur pH manquant, chacun avec l’heure exacte."
+     }
+    },
+    {
+     "type": "h",
+     "id": "concepts",
+     "text": {
+      "en": "2. Useful concepts",
+      "fr": "2. Notions utiles"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Idea",
+       "fr": "Notion"
+      },
+      {
+       "en": "What it means here",
+       "fr": "Ce que cela veut dire ici"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "UART and baud",
+        "fr": "UART et bauds"
+       },
+       {
+        "en": "The ESP32 sends the text bit by bit on **TX0 (GPIO 1)**. 115200 baud is about 11 520 characters per second; the PC must listen at the same speed (`monitor_speed = 115200`).",
+        "fr": "L’ESP32 envoie le texte bit par bit sur **TX0 (GPIO 1)**. 115200 bauds font environ 11 520 caractères par seconde ; le PC doit écouter à la même vitesse (`monitor_speed = 115200`)."
+       }
+      ],
+      [
+       {
+        "en": "`Serial.printf`",
+        "fr": "`Serial.printf`"
+       },
+       {
+        "en": "Formats text like C `printf`: `%u` unsigned, `%lu` unsigned long, `%d` int, `%.2f` a float with 2 decimals, `%s` text, `%02X` hexadecimal on 2 digits, `%-8s` text padded to 8 on the left.",
+        "fr": "Met en forme du texte comme le `printf` du C : `%u` non signé, `%lu` unsigned long, `%d` int, `%.2f` un float à 2 décimales, `%s` du texte, `%02X` hexadécimal sur 2 chiffres, `%-8s` texte complété à 8 à gauche."
+       }
+      ],
+      [
+       {
+        "en": "Function-like macro",
+        "fr": "Macro avec paramètres"
+       },
+       {
+        "en": "`#define LOGI(tag, fmt, ...)` takes arguments. `...` and `__VA_ARGS__` pass any number of values; `##__VA_ARGS__` also allows **zero** values by removing the comma before it.",
+        "fr": "`#define LOGI(tag, fmt, ...)` prend des arguments. `...` et `__VA_ARGS__` passent un nombre quelconque de valeurs ; `##__VA_ARGS__` permet aussi **zéro** valeur en supprimant la virgule devant."
+       }
+      ],
+      [
+       {
+        "en": "Literal concatenation",
+        "fr": "Concaténation de littéraux"
+       },
+       {
+        "en": "`\"[%8lu] I \" fmt \"\\r\\n\"`: two string literals side by side become one while compiling. That is why `fmt` must be a literal in quotes, not a variable.",
+        "fr": "`\"[%8lu] I \" fmt \"\\r\\n\"` : deux littéraux côte à côte deviennent un seul à la compilation. C’est pourquoi `fmt` doit être un littéral entre guillemets, pas une variable."
+       }
+      ],
+      [
+       {
+        "en": "`millis()`",
+        "fr": "`millis()`"
+       },
+       {
+        "en": "Milliseconds since boot, a `uint32_t` that wraps after about 49.7 days. It time-stamps every line.",
+        "fr": "Les millisecondes depuis le démarrage, un `uint32_t` qui revient à zéro après environ 49,7 jours. Il horodate chaque ligne."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "diagram",
+     "name": "log-path",
+     "caption": {
+      "en": "The small circuit of a log line: task, Serial.printf, UART0 TX on GPIO 1, the USB-UART bridge, the PC. Tap a part.",
+      "fr": "Le petit circuit d’une ligne de journal : tâche, Serial.printf, TX de l’UART0 sur le GPIO 1, le pont USB-UART, le PC. Touchez un composant."
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": {
+      "en": "GPIO 1 and GPIO 3 belong to the log",
+      "fr": "Les GPIO 1 et 3 appartiennent au journal"
+     },
+     "text": {
+      "en": "TX0 and RX0 carry the log and the uploads. Wiring a sensor or a MOSFET there breaks both, which is why the ICD pin map never uses them.",
+      "fr": "TX0 et RX0 transportent le journal et les téléversements. Y câbler un capteur ou un MOSFET casse les deux, c’est pourquoi le plan de broches de l’ICD ne les utilise jamais."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "datasheet",
+       "section": "4.8.3 Universal Asynchronous Receiver Transmitter (UART)"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Format Specifiers"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Macros with Variable Arguments"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "monitor_speed"
+      },
+      {
+       "doc": "arduino_ref",
+       "section": "millis()"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": {
+    "en": "The code: logger.h line by line",
+    "fr": "Le code : logger.h ligne par ligne"
+   },
+   "sources": [
+    {
+     "doc": "beej_c",
+     "section": "Macros with Variable Arguments"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Macros with More than One Argument"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Format Specifiers"
+    },
+    {
+     "doc": "arduino_ref",
+     "section": "millis()"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Phases of translation"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "top",
+     "text": {
+      "en": "3. The code: the header",
+      "fr": "3. Le code : l’en-tête"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO:** right-click `include` → **New File** → `logger.h`. **Velxio:** new file icon → `logger.h`. Unlike `types.h`, this header **does** include `Arduino.h`: it needs `Serial` and `millis()`.",
+      "fr": "**PlatformIO :** clic droit sur `include` → **New File** → `logger.h`. **Velxio :** icône nouveau fichier → `logger.h`. Contrairement à `types.h`, cet en-tête **inclut** `Arduino.h` : il a besoin de `Serial` et de `millis()`."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/logger.h",
+     "start": "// logger.h - tiny, thread-safe-enough",
+     "end": "#include <Arduino.h>"
+    },
+    {
+     "type": "h",
+     "id": "logi",
+     "text": {
+      "en": "LOGI: the information line",
+      "fr": "LOGI : la ligne d’information"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/logger.h",
+     "start": "// Information message:",
+     "end": "#define LOGI"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Piece of the macro",
+       "fr": "Morceau de la macro"
+      },
+      {
+       "en": "What it does",
+       "fr": "Ce qu’il fait"
+      }
+     ],
+     "rows": [
+      [
+       "`LOGI(tag, fmt, ...)`",
+       {
+        "en": "Three parameters: a tag (text), a format (a string literal) and any number of values.",
+        "fr": "Trois paramètres : une étiquette (texte), un format (un littéral) et un nombre quelconque de valeurs."
+       }
+      ],
+      [
+       "`\"[%8lu] I %-8s: \" fmt \"\\r\\n\"`",
+       {
+        "en": "One format string built by the compiler: prefix + your format + end of line.",
+        "fr": "Une seule chaîne de format construite par le compilateur : préfixe + votre format + fin de ligne."
+       }
+      ],
+      [
+       "`(unsigned long)millis()`",
+       {
+        "en": "`millis()` is a `uint32_t`; the cast matches `%lu` exactly, with no warning.",
+        "fr": "`millis()` est un `uint32_t` ; la conversion correspond exactement à `%lu`, sans avertissement."
+       }
+      ],
+      [
+       "`tag`",
+       {
+        "en": "Fills `%-8s`: the tag padded to 8 characters, so all texts start in the same column.",
+        "fr": "Remplit `%-8s` : l’étiquette complétée à 8 caractères, pour que tous les textes commencent dans la même colonne."
+       }
+      ],
+      [
+       "`##__VA_ARGS__`",
+       {
+        "en": "Your values, in order. With none (`LOGI(TAG, \"ready\")`) the `##` removes the comma before it, so the call still compiles.",
+        "fr": "Vos valeurs, dans l’ordre. Sans valeur (`LOGI(TAG, \"ready\")`), `##` supprime la virgule devant, l’appel compile donc toujours."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "diagram",
+     "name": "log-line",
+     "caption": {
+      "en": "One LOGI line, piece by piece, and the format that makes each piece. Tap a piece.",
+      "fr": "Une ligne LOGI, morceau par morceau, et le format qui fait chaque morceau. Touchez un morceau."
+     }
+    },
+    {
+     "type": "h",
+     "id": "levels",
+     "text": {
+      "en": "LOGW and LOGE: three levels",
+      "fr": "LOGW et LOGE : trois niveaux"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The two other macros are the same line with another letter. The **level** tells how worried the reader should be:",
+      "fr": "Les deux autres macros sont la même ligne avec une autre lettre. Le **niveau** dit à quel point le lecteur doit s’inquiéter :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/logger.h",
+     "start": "// Warning message:",
+     "end": "#define LOGW"
+    },
+    {
+     "type": "code",
+     "firmware": "include/logger.h",
+     "start": "// Error message:",
+     "end": "#define LOGE"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Level",
+       "fr": "Niveau"
+      },
+      {
+       "en": "When",
+       "fr": "Quand"
+      },
+      {
+       "en": "AquaNode example",
+       "fr": "Exemple AquaNode"
+      }
+     ],
+     "rows": [
+      [
+       "I",
+       {
+        "en": "Normal events worth keeping",
+        "fr": "Des événements normaux à garder"
+       },
+       {
+        "en": "“float switch on GPIO27: OK”, “water level OK: pump released”",
+        "fr": "« float switch on GPIO27: OK », « water level OK: pump released »"
+       }
+      ],
+      [
+       "W",
+       {
+        "en": "Unexpected, but the system keeps working (maybe in a reduced way)",
+        "fr": "Inattendu, mais le système continue (peut-être en mode réduit)"
+       },
+       {
+        "en": "“ADS1115 not found”, “LOW_WATER: pump, dosing and heater forced OFF”",
+        "fr": "« ADS1115 not found », « LOW_WATER: pump, dosing and heater forced OFF »"
+       }
+      ],
+      [
+       "E",
+       {
+        "en": "A function failed or a safety reaction was needed",
+        "fr": "Une fonction a échoué ou une réaction de sécurité a été nécessaire"
+       },
+       {
+        "en": "“cannot create task”, “task watchdog configuration failed”",
+        "fr": "« cannot create task », « task watchdog configuration failed »"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": {
+      "en": "Search the log by letter",
+      "fr": "Chercher dans le journal par lettre"
+     },
+     "text": {
+      "en": "In a 24 h log, search for ` W ` and ` E ` first: they are the lines that need a look. The fixed columns make this work with any text editor.",
+      "fr": "Dans un journal de 24 h, cherchez d’abord ` W ` et ` E ` : ce sont les lignes qui demandent un regard. Les colonnes fixes rendent cela possible avec n’importe quel éditeur de texte."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "beej_c",
+       "section": "Macros with Variable Arguments"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Format Specifiers"
+      },
+      {
+       "doc": "arduino_ref",
+       "section": "millis()"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": {
+    "en": "Tags, tasks and the modules that log",
+    "fr": "Étiquettes, tâches et modules qui journalisent"
+   },
+   "sources": [
+    {
+     "doc": "freertos_book",
+     "section": "4.12 Scheduling Algorithms"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "8 Resource Management"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "7 Interrupt Management"
+    },
+    {
+     "doc": "idf",
+     "section": "IDF Monitor"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "monitor_speed"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "tags",
+     "text": {
+      "en": "One tag per file",
+      "fr": "Une étiquette par fichier"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** Each `.cpp` file declares its tag once, private to the file in an anonymous namespace, and passes it to every LOG call. The tag says **who** speaks: `LEVEL`, `ADS1115`, `TASKS`, `SAFETY`. It is at most 8 characters, so the columns stay straight.",
+      "fr": "**D’abord les notions.** Chaque fichier `.cpp` déclare son étiquette une fois, privée au fichier dans un espace de noms anonyme, et la passe à chaque appel LOG. L’étiquette dit **qui** parle : `LEVEL`, `ADS1115`, `TASKS`, `SAFETY`. Elle fait au plus 8 caractères, pour que les colonnes restent droites."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e1_sensors/LevelSwitch.cpp",
+     "start": "namespace {                                    // private to this file",
+     "end": "}  // namespace"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "A module chooses the level by what happened. The ADS1115 driver reports success as information and absence as a warning, because the firmware keeps running and the pH reports a fault:",
+      "fr": "Un module choisit le niveau selon ce qui s’est passé. Le pilote ADS1115 signale la réussite comme information et l’absence comme avertissement, car le firmware continue et le pH signale un défaut :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e1_sensors/Ads1115Bus.cpp",
+     "start": "if (g_present) {                             // found...",
+     "end": "LOGW(TAG, \"not found at 0x%02X\""
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "For the 24 h test, the task manager prints the health of the system once a minute (`cfg::diag::HEALTH_LOG_PERIOD_MS`): uptime, free heap and its lowest value. A heap that keeps shrinking is a leak.",
+      "fr": "Pour l’essai de 24 h, le gestionnaire de tâches affiche la santé du système une fois par minute (`cfg::diag::HEALTH_LOG_PERIOD_MS`) : temps de fonctionnement, tas libre et sa valeur la plus basse. Un tas qui ne cesse de diminuer est une fuite."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e2_core/TaskManager.cpp",
+     "start": "void logHealth() {",
+     "end": "// leak detection"
+    },
+    {
+     "type": "h",
+     "id": "tasks",
+     "text": {
+      "en": "Several tasks, one serial port",
+      "fr": "Plusieurs tâches, un port série"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** Four FreeRTOS tasks may log at the same moment, and a higher-priority task can pre-empt a lower one at any instruction. If a line were printed in pieces, two lines could mix. Each macro is **one** `Serial.printf()` call: the core formats the whole line first, then writes it to the UART in one call that holds the port’s lock, so another task’s line comes before or after it, never inside. The file calls this “thread-safe-enough”: lines may change order by a few milliseconds, but they are never cut.",
+      "fr": "**D’abord les notions.** Quatre tâches FreeRTOS peuvent journaliser au même moment, et une tâche plus prioritaire peut en préempter une plus basse à n’importe quelle instruction. Si une ligne était affichée en morceaux, deux lignes pourraient se mélanger. Chaque macro est **un seul** appel `Serial.printf()` : le cœur met d’abord toute la ligne en forme, puis l’écrit sur l’UART en un appel qui tient le verrou du port, si bien que la ligne d’une autre tâche passe avant ou après, jamais dedans. Le fichier appelle cela « assez sûr entre tâches » : les lignes peuvent changer d’ordre de quelques millisecondes, mais elles ne sont jamais coupées."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "log-tasks",
+     "caption": {
+      "en": "Two tasks printing: piece by piece the words mix; with one LOGI per line they stay whole. Tap a box.",
+      "fr": "Deux tâches qui affichent : morceau par morceau les mots se mélangent ; avec un LOGI par ligne elles restent entières. Touchez une boîte."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Rule",
+       "fr": "Règle"
+      },
+      {
+       "en": "Why",
+       "fr": "Pourquoi"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Never log inside an interrupt (ISR)",
+        "fr": "Ne jamais journaliser dans une interruption (ISR)"
+       },
+       {
+        "en": "`Serial.printf` may wait for the port and allocate memory; an ISR must be tiny ([[3.1.10|t3.l01.s10/p3#timer]]). Set a flag and log from a task.",
+        "fr": "`Serial.printf` peut attendre le port et allouer de la mémoire ; une ISR doit être minuscule ([[3.1.10|t3.l01.s10/p3#timer]]). Positionnez un indicateur et journalisez depuis une tâche."
+       }
+      ],
+      [
+       {
+        "en": "Log changes, not every cycle",
+        "fr": "Journaliser les changements, pas chaque cycle"
+       },
+       {
+        "en": "At 115200 baud a 60-character line takes about 5 ms. The safety task runs every 100 ms: logging each cycle would fill the port. `SafetyManager` logs only when the level **changes**.",
+        "fr": "À 115200 bauds, une ligne de 60 caractères prend environ 5 ms. La tâche de sécurité tourne toutes les 100 ms : journaliser chaque cycle remplirait le port. `SafetyManager` ne journalise que quand le niveau **change**."
+       }
+      ],
+      [
+       {
+        "en": "Keep lines short",
+        "fr": "Garder des lignes courtes"
+       },
+       {
+        "en": "A line longer than the core’s small internal buffer makes `printf` allocate memory for it. One clear sentence is enough.",
+        "fr": "Une ligne plus longue que le petit tampon interne du cœur fait allouer de la mémoire à `printf`. Une phrase claire suffit."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The PlatformIO monitor settings come from `platformio.ini`: the speed, and a filter that turns a crash back-trace into file names and line numbers.",
+      "fr": "Les réglages du moniteur PlatformIO viennent de `platformio.ini` : la vitesse, et un filtre qui transforme la trace d’un plantage en noms de fichiers et numéros de lignes."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "platformio.ini",
+     "start": "monitor_speed = 115200",
+     "end": "monitor_filters = esp32_exception_decoder"
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "freertos_book",
+       "section": "8 Resource Management"
+      },
+      {
+       "doc": "freertos_book",
+       "section": "7 Interrupt Management"
+      },
+      {
+       "doc": "idf",
+       "section": "IDF Monitor"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "monitor_speed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "title": {
+    "en": "Two tasks logging in PlatformIO and Velxio, pitfalls and conclusion",
+    "fr": "Deux tâches qui journalisent dans PlatformIO et Velxio, pièges et conclusion"
+   },
+   "sources": [
+    {
+     "doc": "pio_docs",
+     "section": "pio device monitor"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Serial monitor"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Compile and run"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Format Specifiers"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "4.4 Task Creation"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "development",
+     "text": {
+      "en": "4. Development: three levels and two tasks at once",
+      "fr": "4. Développement : trois niveaux et deux tâches à la fois"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "This temporary `main.cpp` prints one line of each level, then starts **two copies of the same task** that log every 500 ms with `vTaskDelayUntil` (no `delay()`). The task name is passed as the parameter and used as the tag.",
+      "fr": "Ce `main.cpp` provisoire affiche une ligne de chaque niveau, puis démarre **deux copies de la même tâche** qui journalisent toutes les 500 ms avec `vTaskDelayUntil` (sans `delay()`). Le nom de la tâche est passé en paramètre et sert d’étiquette."
+     }
+    },
+    {
+     "type": "code",
+     "lang": "cpp",
+     "caption": {
+      "en": "src/main.cpp (PlatformIO) or sketch.ino (Velxio), temporary",
+      "fr": "src/main.cpp (PlatformIO) ou sketch.ino (Velxio), provisoire"
+     },
+     "code": "﻿// main.cpp - temporary check of logger.h (lesson 3.2.4)\n#include <Arduino.h>\n#include \"logger.h\"                    // LOGI, LOGW, LOGE\n\nnamespace {\nconstexpr const char* TAG = \"TEST\";    // the tag of this file\n\nvoid chatterTask(void* arg) {          // two copies of this task log at the same time\n  const char* name = static_cast<const char*>(arg);\n  TickType_t wake = xTaskGetTickCount();\n  for (uint32_t n = 1;; ++n) {\n    LOGI(name, \"line %lu\", (unsigned long)n);  // one whole line per call\n    vTaskDelayUntil(&wake, pdMS_TO_TICKS(500));\n  }\n}\n}  // namespace\n\nvoid setup() {\n  Serial.begin(115200);\n  LOGI(TAG, \"logger test, free heap %lu B\", (unsigned long)ESP.getFreeHeap());\n  LOGW(TAG, \"a warning: something unexpected, still running\");\n  LOGE(TAG, \"an error: a function failed, code %d\", -1);\n  xTaskCreate(chatterTask, \"taskA\", 3072, (void*)\"TASK_A\", 1, nullptr);\n  xTaskCreate(chatterTask, \"taskB\", 3072, (void*)\"TASK_B\", 1, nullptr);\n}\n\nvoid loop() { vTaskDelete(nullptr); }  // loop() is not needed: end its task\n"
+    },
+    {
+     "type": "h",
+     "id": "platformio",
+     "text": {
+      "en": "5. In PlatformIO and in Velxio",
+      "fr": "5. Dans PlatformIO et dans Velxio"
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "PlatformIO",
+        "fr": "PlatformIO"
+       },
+       "text": {
+        "en": "`logger.h` in `include/`, the sketch in `src/main.cpp`. ✓ build, → upload, then the plug icon: the monitor opens at 115200 baud (`monitor_speed`). Press **EN** to see the first lines.",
+        "fr": "`logger.h` dans `include/`, le croquis dans `src/main.cpp`. ✓ compiler, → téléverser, puis l’icône prise : le moniteur s’ouvre à 115200 bauds (`monitor_speed`). Appuyez sur **EN** pour voir les premières lignes."
+       }
+      },
+      {
+       "title": {
+        "en": "Terminal",
+        "fr": "Terminal"
+       },
+       "text": {
+        "en": "The same from a terminal: `pio device monitor -b 115200`. **Ctrl+C** closes it (close it before the next upload: one program at a time can own the COM port).",
+        "fr": "La même chose depuis un terminal : `pio device monitor -b 115200`. **Ctrl+C** le ferme (fermez-le avant le téléversement suivant : un seul programme à la fois peut tenir le port COM)."
+       }
+      },
+      {
+       "title": {
+        "en": "Velxio",
+        "fr": "Velxio"
+       },
+       "text": {
+        "en": "New file `logger.h`, the sketch in `sketch.ino`, **Compile**, **Run**, open the **Serial** panel. No part to wire.",
+        "fr": "Nouveau fichier `logger.h`, le croquis dans `sketch.ino`, **Compile**, **Run**, ouvrez le panneau **Serial**. Aucun composant à câbler."
+       }
+      },
+      {
+       "title": {
+        "en": "Read it",
+        "fr": "Le lire"
+       },
+       "text": {
+        "en": "Check that every line is whole, the tags line up, and TASK_A and TASK_B each print every 500 ms.",
+        "fr": "Vérifiez que chaque ligne est entière, que les étiquettes s’alignent, et que TASK_A et TASK_B affichent chacune toutes les 500 ms."
+       }
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "lang": "plain",
+     "caption": {
+      "en": "What the monitor shows (your times and heap will differ a little)",
+      "fr": "Ce qu’affiche le moniteur (vos temps et votre tas différeront un peu)"
+     },
+     "code": "[      46] I TEST    : logger test, free heap 337204 B\n[      46] W TEST    : a warning: something unexpected, still running\n[      47] E TEST    : an error: a function failed, code -1\n[      47] I TASK_A  : line 1\n[      47] I TASK_B  : line 1\n[     547] I TASK_A  : line 2\n[     547] I TASK_B  : line 2\n[    1047] I TASK_A  : line 3\n[    1047] I TASK_B  : line 3"
+    },
+    {
+     "type": "h",
+     "id": "pitfalls",
+     "text": {
+      "en": "6. Pitfalls",
+      "fr": "6. Pièges"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Sign",
+       "fr": "Signe"
+      },
+      {
+       "en": "Cause and fix",
+       "fr": "Cause et correction"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Strange characters (`�x�`) in the monitor",
+        "fr": "Des caractères étranges (`�x�`) dans le moniteur"
+       },
+       {
+        "en": "The monitor speed differs from `Serial.begin(115200)`. Keep `monitor_speed = 115200`. (A few such characters right after a reset are the ROM boot message at another speed: normal.)",
+        "fr": "La vitesse du moniteur diffère de `Serial.begin(115200)`. Gardez `monitor_speed = 115200`. (Quelques caractères de ce genre juste après un reset sont le message de démarrage de la ROM à une autre vitesse : normal.)"
+       }
+      ],
+      [
+       {
+        "en": "Nothing at all appears",
+        "fr": "Rien du tout n’apparaît"
+       },
+       {
+        "en": "`Serial.begin()` is missing, the wrong COM port is open, or the monitor was opened after the lines were sent: press **EN**.",
+        "fr": "`Serial.begin()` manque, le mauvais port COM est ouvert, ou le moniteur a été ouvert après l’envoi des lignes : appuyez sur **EN**."
+       }
+      ],
+      [
+       {
+        "en": "`warning: format '%lu' expects argument of type 'long unsigned int'…`",
+        "fr": "`warning: format '%lu' expects argument of type 'long unsigned int'…`"
+       },
+       {
+        "en": "The value does not match its `%` code. Cast it to the type of the code, as the macros do: `(unsigned long)x` with `%lu`, `(unsigned)x` with `%u`.",
+        "fr": "La valeur ne correspond pas à son code `%`. Convertissez-la au type du code, comme le font les macros : `(unsigned long)x` avec `%lu`, `(unsigned)x` avec `%u`."
+       }
+      ],
+      [
+       {
+        "en": "`LOGI(TAG, msg)` with a `char*` variable as format",
+        "fr": "`LOGI(TAG, msg)` avec une variable `char*` comme format"
+       },
+       {
+        "en": "Does not compile: the format is glued to the prefix, so it must be a literal. Write `LOGI(TAG, \"%s\", msg)`.",
+        "fr": "Ne compile pas : le format est collé au préfixe, il doit donc être un littéral. Écrivez `LOGI(TAG, \"%s\", msg)`."
+       }
+      ],
+      [
+       {
+        "en": "“Failed to open COM5” on upload",
+        "fr": "« Failed to open COM5 » au téléversement"
+       },
+       {
+        "en": "The monitor still holds the port. Close it, upload, reopen it.",
+        "fr": "Le moniteur tient encore le port. Fermez-le, téléversez, rouvrez-le."
+       }
+      ],
+      [
+       {
+        "en": "The firmware slows down",
+        "fr": "Le firmware ralentit"
+       },
+       {
+        "en": "Logging in a fast loop: each line costs milliseconds on the wire. Log changes and summaries only.",
+        "fr": "Journaliser dans une boucle rapide : chaque ligne coûte des millisecondes sur le fil. Journalisez seulement les changements et des résumés."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "pio_docs",
+       "section": "pio device monitor"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Serial monitor"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Format Specifiers"
+      },
+      {
+       "doc": "freertos_book",
+       "section": "4.4 Task Creation"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "conclusion",
+     "text": {
+      "en": "7. Conclusion",
+      "fr": "7. Conclusion"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "en": "`logger.h` is three macros that print one whole line: time since boot, level I/W/E, tag, text, CR LF.",
+       "fr": "`logger.h`, ce sont trois macros qui affichent une ligne entière : temps depuis le démarrage, niveau I/W/E, étiquette, texte, CR LF."
+      },
+      {
+       "en": "Variadic macros and literal concatenation build the format while compiling; casts make every value match its `%` code.",
+       "fr": "Les macros variadiques et la concaténation de littéraux construisent le format à la compilation ; les conversions accordent chaque valeur à son code `%`."
+      },
+      {
+       "en": "One `printf` per line keeps lines whole when several tasks log; never log in an ISR, log changes rather than every cycle.",
+       "fr": "Un seul `printf` par ligne garde les lignes entières quand plusieurs tâches journalisent ; ne jamais journaliser dans une ISR, journaliser les changements plutôt que chaque cycle."
+      },
+      {
+       "en": "The line travels on TX0 (GPIO 1) through the USB-UART bridge to the PlatformIO monitor or the Velxio Serial panel.",
+       "fr": "La ligne voyage sur TX0 (GPIO 1) par le pont USB-UART jusqu’au moniteur PlatformIO ou au panneau Serial de Velxio."
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The three shared files are done. Next, in 3.2.5, the first module that uses all of them: the float switch, `LevelSwitch.h`, with its circuit.",
+      "fr": "Les trois fichiers communs sont faits. Ensuite, en 3.2.5, le premier module qui les utilise tous : le flotteur, `LevelSwitch.h`, avec son circuit."
+     }
+    }
+   ]
+  }
+ ],
+ "quiz": {
+  "questions": [
+   {
+    "id": "q1",
+    "type": "single",
+    "diagram": {
+     "name": "log-line",
+     "caption": {
+      "en": "One LOGI line.",
+      "fr": "Une ligne LOGI."
+     }
+    },
+    "prompt": {
+     "en": "In the line [    1234] W ADS1115 : not found at 0x48, what is 1234?",
+     "fr": "Dans la ligne [    1234] W ADS1115 : not found at 0x48, que vaut 1234 ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "Milliseconds since boot, from millis()",
+       "fr": "Les millisecondes depuis le démarrage, venant de millis()"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "The line number in the source file",
+       "fr": "Le numéro de ligne dans le fichier source"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "The free heap in bytes",
+       "fr": "Le tas libre en octets"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "The I2C address in decimal",
+       "fr": "L’adresse I2C en décimal"
+      }
+     }
+    ],
+    "explain": {
+     "en": "%8lu prints (unsigned long)millis() right-aligned on 8 characters.",
+     "fr": "%8lu affiche (unsigned long)millis() aligné à droite sur 8 caractères."
+    }
+   },
+   {
+    "id": "q2",
+    "type": "truefalse",
+    "answer": false,
+    "prompt": {
+     "en": "It is fine to call LOGI inside a timer interrupt (ISR) to see when it fires.",
+     "fr": "On peut appeler LOGI dans une interruption de timer (ISR) pour voir quand elle se déclenche."
+    },
+    "explain": {
+     "en": "False. Serial.printf can wait for the port and allocate memory: an ISR must stay tiny. Set a flag and log from a task.",
+     "fr": "Faux. Serial.printf peut attendre le port et allouer de la mémoire : une ISR doit rester minuscule. Positionnez un indicateur et journalisez depuis une tâche."
+    }
+   },
+   {
+    "id": "q3",
+    "type": "code_output",
+    "prompt": {
+     "en": "millis() is 5000. Which line does this call print?",
+     "fr": "millis() vaut 5000. Quelle ligne affiche cet appel ?"
+    },
+    "code": {
+     "lang": "cpp",
+     "text": "LOGE(\"PUMP\", \"duty %u%% refused\", 120u);"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": "[    5000] E PUMP    : duty 120% refused"
+     },
+     {
+      "id": "b",
+      "text": "[5000] E PUMP: duty 120% refused"
+     },
+     {
+      "id": "c",
+      "text": "[    5000] I PUMP    : duty 120% refused"
+     },
+     {
+      "id": "d",
+      "text": "E PUMP duty 120%% refused"
+     }
+    ],
+    "explain": {
+     "en": "%8lu pads the time to 8 characters, LOGE gives the letter E, %-8s pads PUMP to 8, and %% prints one % sign.",
+     "fr": "%8lu complète le temps à 8 caractères, LOGE donne la lettre E, %-8s complète PUMP à 8, et %% affiche un signe %."
+    }
+   },
+   {
+    "id": "q4",
+    "type": "multi",
+    "diagram": {
+     "name": "log-path",
+     "caption": {
+      "en": "The path of a log line.",
+      "fr": "Le trajet d’une ligne de journal."
+     }
+    },
+    "prompt": {
+     "en": "Which statements about the path of a log line are true? Choose all that apply.",
+     "fr": "Quelles affirmations sur le trajet d’une ligne de journal sont vraies ? Choisissez toutes les bonnes réponses."
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "The bits leave the ESP32 on TX0, GPIO 1",
+       "fr": "Les bits quittent l’ESP32 par TX0, le GPIO 1"
+      }
+     },
+     {
+      "id": "b",
+      "correct": true,
+      "text": {
+       "en": "A USB-UART bridge on the DevKit turns them into USB",
+       "fr": "Un pont USB-UART sur la DevKit les transforme en USB"
+      }
+     },
+     {
+      "id": "c",
+      "correct": true,
+      "text": {
+       "en": "The monitor must use the same speed as Serial.begin()",
+       "fr": "Le moniteur doit utiliser la même vitesse que Serial.begin()"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "GPIO 1 is a good spare pin for a sensor",
+       "fr": "Le GPIO 1 est une bonne broche libre pour un capteur"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "At 115200 baud a line is sent in zero time",
+       "fr": "À 115200 bauds une ligne est envoyée en un temps nul"
+      }
+     }
+    ],
+    "explain": {
+     "en": "UART0 on GPIO 1/3, the bridge, USB, the monitor at 115200; a 60-character line still takes about 5 ms.",
+     "fr": "UART0 sur les GPIO 1/3, le pont, l’USB, le moniteur à 115200 ; une ligne de 60 caractères prend encore environ 5 ms."
+    }
+   },
+   {
+    "id": "q5",
+    "type": "fill_blank",
+    "prompt": {
+     "en": "Complete the explanation of the macro by tapping a word for each blank.",
+     "fr": "Complétez l’explication de la macro en touchant un mot pour chaque trou."
+    },
+    "template": {
+     "en": "The values arrive through {1}; the {2} removes the comma when there is none; fmt must be a string {3} because it is glued to the prefix; the time is cast to {4}.",
+     "fr": "Les valeurs arrivent par {1} ; le {2} supprime la virgule quand il n’y en a pas ; fmt doit être un {3} de chaîne car il est collé au préfixe ; le temps est converti en {4}."
+    },
+    "choices": [
+     {
+      "id": "va",
+      "text": {
+       "en": "__VA_ARGS__",
+       "fr": "__VA_ARGS__"
+      }
+     },
+     {
+      "id": "hh",
+      "text": {
+       "en": "##",
+       "fr": "##"
+      }
+     },
+     {
+      "id": "lit",
+      "text": {
+       "en": "literal",
+       "fr": "littéral"
+      }
+     },
+     {
+      "id": "ul",
+      "text": {
+       "en": "unsigned long",
+       "fr": "unsigned long"
+      }
+     },
+     {
+      "id": "var",
+      "text": {
+       "en": "variable",
+       "fr": "variable"
+      }
+     },
+     {
+      "id": "fl",
+      "text": {
+       "en": "float",
+       "fr": "float"
+      }
+     }
+    ],
+    "blanks": {
+     "1": "va",
+     "2": "hh",
+     "3": "lit",
+     "4": "ul"
+    },
+    "explain": {
+     "en": "A variadic macro, ## for the empty case, literal concatenation, and a cast that matches %lu.",
+     "fr": "Une macro variadique, ## pour le cas vide, la concaténation de littéraux, et une conversion qui correspond à %lu."
+    }
+   },
+   {
+    "id": "q6",
+    "type": "single",
+    "diagram": {
+     "name": "log-tasks",
+     "caption": {
+      "en": "Two tasks logging.",
+      "fr": "Deux tâches qui journalisent."
+     }
+    },
+    "prompt": {
+     "en": "Why do the lines of two tasks never mix in the middle with LOGI?",
+     "fr": "Pourquoi les lignes de deux tâches ne se mélangent-elles jamais au milieu avec LOGI ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "Each line is one Serial.printf call: formatted first, then written in one go",
+       "fr": "Chaque ligne est un seul appel Serial.printf : mise en forme d’abord, puis écrite d’un coup"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "FreeRTOS never switches task while a task prints",
+       "fr": "FreeRTOS ne change jamais de tâche pendant qu’une tâche affiche"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "The two tasks must have the same priority",
+       "fr": "Les deux tâches doivent avoir la même priorité"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "LOGI disables the interrupts",
+       "fr": "LOGI désactive les interruptions"
+      }
+     }
+    ],
+    "explain": {
+     "en": "The scheduler may still switch, but a whole line goes to the UART in one write; the other task’s line comes before or after it.",
+     "fr": "L’ordonnanceur peut toujours changer de tâche, mais une ligne entière part vers l’UART en une écriture ; la ligne de l’autre tâche passe avant ou après."
+    }
+   },
+   {
+    "id": "q7",
+    "type": "order",
+    "prompt": {
+     "en": "Put the steps to watch the log of the test sketch in PlatformIO in order.",
+     "fr": "Mettez dans l’ordre les étapes pour voir le journal du croquis de test dans PlatformIO."
+    },
+    "items": [
+     {
+      "id": "b",
+      "text": {
+       "en": "Build (✓)",
+       "fr": "Compiler (✓)"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "Close any open monitor",
+       "fr": "Fermer tout moniteur ouvert"
+      }
+     },
+     {
+      "id": "u",
+      "text": {
+       "en": "Upload (→)",
+       "fr": "Téléverser (→)"
+      }
+     },
+     {
+      "id": "m",
+      "text": {
+       "en": "Open the monitor at 115200",
+       "fr": "Ouvrir le moniteur à 115200"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "Press EN to see the first lines",
+       "fr": "Appuyer sur EN pour voir les premières lignes"
+      }
+     }
+    ],
+    "explain": {
+     "en": "The monitor must not hold the COM port during the upload, and the first lines are sent right after a reset.",
+     "fr": "Le moniteur ne doit pas tenir le port COM pendant le téléversement, et les premières lignes partent juste après un reset."
+    }
+   },
+   {
+    "id": "q8",
+    "type": "single",
+    "prompt": {
+     "en": "The safety task runs every 100 ms. Why does it log the low-water state only when it changes?",
+     "fr": "La tâche de sécurité tourne toutes les 100 ms. Pourquoi ne journalise-t-elle l’eau basse que lorsqu’elle change ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "Ten lines a second would fill the serial port and hide the other messages",
+       "fr": "Dix lignes par seconde rempliraient le port série et cacheraient les autres messages"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "LOGW can only be called once",
+       "fr": "LOGW ne peut être appelée qu’une fois"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "The float switch cannot be read twice",
+       "fr": "Le flotteur ne peut pas être lu deux fois"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "The watchdog forbids logging",
+       "fr": "Le chien de garde interdit de journaliser"
+      }
+     }
+    ],
+    "explain": {
+     "en": "A change is the useful information; repeating the same state every cycle costs time and makes the log unreadable.",
+     "fr": "Un changement est l’information utile ; répéter le même état à chaque cycle coûte du temps et rend le journal illisible."
+    }
+   }
+  ]
+ }
+}

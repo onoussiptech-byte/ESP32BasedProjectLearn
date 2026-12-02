@@ -523,7 +523,8 @@ def publish(version, message, push, contents):
 def build_single(course_js, icons, prism, contents, version):
     tpl = (SRC / "templates" / "index.html").read_text(encoding="utf-8")
     css = fonts_css(True) + (SRC / "templates" / "styles.css").read_text(encoding="utf-8")
-    parts = ['<script>window.ESP32TOUR_SINGLE=true;</script>']
+    # the single file carries no documents: its references open them in the PC folder build that sits next to it
+    parts = ['<script>window.ESP32TOUR_SINGLE=true;window.ESP32TOUR_DOCS_BASE=' + json.dumps(APP.name + "/") + ';</script>']
     for s in SCRIPTS:
         if s in ("pwa.js", "pdfview.js"):
             continue                                       # no service worker and no documents in the single file

@@ -222,6 +222,14 @@ constexpr, uint8_t/uint32_t; drawings cfg-map, cfg-include); p2 the cfg namespac
 p3 cfg::ads, cfg::tasks and cfg::wdt (drawing cfg-tasks); p4 a temporary check main.cpp with two static_assert, built in PlatformIO
 and run in Velxio, the real compiler errors as pitfalls, conclusion. Build switches and thresholds are left to 3.2.2.
 
+## 8j. Sub-lessons 3.2.2 to 3.2.5 (written in 1.8.0)
+
+Four pages each, 8 questions each, every check sketch compiled with PlatformIO (espressif32@8.0.0, -Wall, no warning).
+3.2.2 config.h thresholds and build flags (drawings cfg-flags, ph-divider, cfg-bands, cfg-dosing); 3.2.3 types.h
+(types-flow, ds18b20-valid, types-bits, types-layout; struct sizes checked by static_assert); 3.2.4 logger.h (log-path,
+log-line, log-tasks); 3.2.5 the float switch and LevelSwitch.h (float-tank, float-circuit, level-calls), with a wiring test
+and a module test, on the bench and in Velxio (pushbutton on D27). update() itself is left to 3.2.6.
+
 ## 9. Order of work
 
 1. Overview, Account, Settings, workspace switch, separate scores, recovery code removed, Tabs 3 and 4 with all titles (EN/FR).

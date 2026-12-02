@@ -1,0 +1,1194 @@
+{
+ "id": "t3.l02.s03",
+ "summary": {
+  "en": "Write types.h, the shared data types of AquaNode in pure C++: Reading<T> (a value plus its validity, ICD 4.5), the Mode enum class, the alarm bits, the sensor, actuator and status snapshots, the pH calibration and the Command from the phone. See how tasks copy them, how big they are, and check them in PlatformIO and Velxio.",
+  "fr": "Écrire types.h, les types de données communs d’AquaNode en C++ pur : Reading<T> (une valeur plus sa validité, ICD 4.5), l’enum class Mode, les bits d’alarme, les instantanés des capteurs, des sorties et de l’état, l’étalonnage du pH et la Command du téléphone. Voir comment les tâches les copient, quelle est leur taille, et les vérifier dans PlatformIO et Velxio."
+ },
+ "goals": [
+  {
+   "en": "Explain why every module shares one types.h and why a reading carries a validity flag.",
+   "fr": "Expliquer pourquoi chaque module partage un seul types.h et pourquoi une lecture porte un indicateur de validité."
+  },
+  {
+   "en": "Use structs, a template, using aliases and an enum class with a fixed size.",
+   "fr": "Utiliser des structures, un modèle, des alias using et une enum class de taille fixe."
+  },
+  {
+   "en": "Set, clear and test alarm bits in one uint8_t.",
+   "fr": "Lever, effacer et tester des bits d’alarme dans un uint8_t."
+  },
+  {
+   "en": "Read the snapshots and the Command, their sizes and padding, and run the check sketch in PlatformIO and Velxio.",
+   "fr": "Lire les instantanés et la Command, leurs tailles et leur remplissage, et lancer le croquis de vérification dans PlatformIO et Velxio."
+  }
+ ],
+ "pages": [
+  {
+   "id": "p1",
+   "title": {
+    "en": "Why shared types, and the C++ tools they use",
+    "fr": "Pourquoi des types communs, et les outils C++ qu’ils utilisent"
+   },
+   "sources": [
+    {
+     "doc": "beej_c",
+     "section": "Structs"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Struct Initializers"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Classes"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Enumerations"
+    },
+    {
+     "doc": "beej_c",
+     "section": "typedef: Making New Types"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Bitwise AND, OR, XOR, and NOT"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "why",
+     "text": {
+      "en": "1. Why one file of shared types",
+      "fr": "1. Pourquoi un fichier de types communs"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`config.h` gave every module the same **numbers**. `types.h` gives them the same **shapes of data**. The sensing task, the safety task, the control task and the comms task exchange measurements, output states, setpoints and commands many times a second. If each module invented its own structure, every exchange would need a conversion and the field names would drift. With one `types.h`, a `SensorSnapshot` means exactly the same thing in all 51 files of the firmware. The ICD itself asks for this: section 4.5 says each sensor function returns **a value plus a validity flag**.",
+      "fr": "`config.h` a donné à chaque module les mêmes **nombres**. `types.h` leur donne les mêmes **formes de données**. Les tâches de mesure, de sécurité, de commande et de communication échangent des mesures, des états de sorties, des consignes et des commandes plusieurs fois par seconde. Si chaque module inventait sa propre structure, chaque échange demanderait une conversion et les noms des champs divergeraient. Avec un seul `types.h`, un `SensorSnapshot` veut dire exactement la même chose dans les 51 fichiers du firmware. L’ICD lui-même le demande : la section 4.5 dit que chaque fonction de capteur renvoie **une valeur plus un indicateur de validité**."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "types-flow",
+     "caption": {
+      "en": "The shared types travelling between the tasks of AquaNode. Tap a box or an arrow.",
+      "fr": "Les types communs qui voyagent entre les tâches d’AquaNode. Touchez une boîte ou une flèche."
+     }
+    },
+    {
+     "type": "h",
+     "id": "concepts",
+     "text": {
+      "en": "2. Useful concepts",
+      "fr": "2. Notions utiles"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Idea",
+       "fr": "Notion"
+      },
+      {
+       "en": "What it means in types.h",
+       "fr": "Ce que cela veut dire dans types.h"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "`struct`",
+        "fr": "`struct`"
+       },
+       {
+        "en": "A group of named fields kept together: `{ value, valid }`. A struct is copied as a whole with `=`, which is how tasks hand data to each other safely.",
+        "fr": "Un groupe de champs nommés gardés ensemble : `{ value, valid }`. Une structure se copie en entier avec `=`, c’est ainsi que les tâches se passent les données en sécurité."
+       }
+      ],
+      [
+       {
+        "en": "Brace initialisation",
+        "fr": "Initialisation par accolades"
+       },
+       {
+        "en": "`SensorReading r{6.82f, true};` fills the fields in order. Fields left out become zero, so a struct is never half random.",
+        "fr": "`SensorReading r{6.82f, true};` remplit les champs dans l’ordre. Les champs omis deviennent zéro : une structure n’est jamais à moitié aléatoire."
+       }
+      ],
+      [
+       {
+        "en": "Template",
+        "fr": "Modèle (template)"
+       },
+       {
+        "en": "`template <typename T> struct Reading` is a pattern: the compiler writes one version per type used, `Reading<float>` and `Reading<bool>`. One definition, no copy-paste.",
+        "fr": "`template <typename T> struct Reading` est un patron : le compilateur écrit une version par type utilisé, `Reading<float>` et `Reading<bool>`. Une définition, aucun copier-coller."
+       }
+      ],
+      [
+       {
+        "en": "`using` alias",
+        "fr": "Alias `using`"
+       },
+       {
+        "en": "`using SensorReading = Reading<float>;` gives a short, meaningful name (the C++ form of `typedef`).",
+        "fr": "`using SensorReading = Reading<float>;` donne un nom court et parlant (la forme C++ de `typedef`)."
+       }
+      ],
+      [
+       {
+        "en": "`enum class`",
+        "fr": "`enum class`"
+       },
+       {
+        "en": "A list of named values in its own scope: `Mode::Auto`, never a bare `0`. `: uint8_t` fixes its size to one byte. It does not convert to `int` by itself, so mixing a mode with a number is a compile error.",
+        "fr": "Une liste de valeurs nommées dans sa propre portée : `Mode::Auto`, jamais un simple `0`. `: uint8_t` fixe sa taille à un octet. Elle ne se convertit pas seule en `int` : mélanger un mode avec un nombre est une erreur de compilation."
+       }
+      ],
+      [
+       {
+        "en": "Bit mask",
+        "fr": "Masque de bits"
+       },
+       {
+        "en": "One `uint8_t` holds up to 8 yes/no flags, one per bit. `1u << 2` is the value with only bit 2 set (4). `|` sets, `& ~` clears, `&` tests.",
+        "fr": "Un `uint8_t` contient jusqu’à 8 indicateurs oui/non, un par bit. `1u << 2` est la valeur où seul le bit 2 est à 1 (4). `|` lève, `& ~` efface, `&` teste."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "Pure C++, no Arduino",
+      "fr": "Du C++ pur, sans Arduino"
+     },
+     "text": {
+      "en": "`types.h` includes only `<stdint.h>`: no `Arduino.h`, no FreeRTOS. The same structures can be compiled on a PC for unit tests (PlatformIO native tests, plan section 11), without a board.",
+      "fr": "`types.h` n’inclut que `<stdint.h>` : ni `Arduino.h`, ni FreeRTOS. Les mêmes structures peuvent être compilées sur un PC pour des tests unitaires (tests natifs PlatformIO, section 11 du plan), sans carte."
+     }
+    },
+    {
+     "type": "h",
+     "id": "top",
+     "text": {
+      "en": "3. The code: the top of types.h",
+      "fr": "3. Le code : le haut de types.h"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO:** right-click `include` → **New File** → `types.h`. **Velxio:** the **new file** icon → `types.h`. Type the header:",
+      "fr": "**PlatformIO :** clic droit sur `include` → **New File** → `types.h`. **Velxio :** l’icône **nouveau fichier** → `types.h`. Tapez l’en-tête :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "// types.h - plain data types shared",
+     "end": "#include <stdint.h>"
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "beej_c",
+       "section": "Structs"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Struct Initializers"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Enumerations"
+      },
+      {
+       "doc": "beej_c",
+       "section": "typedef: Making New Types"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": {
+    "en": "Reading<T>: a value and its validity, and the Mode",
+    "fr": "Reading<T> : une valeur et sa validité, et le Mode"
+   },
+   "sources": [
+    {
+     "doc": "cpp_ref",
+     "section": "Classes"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Enumerations"
+    },
+    {
+     "doc": "ds18b20",
+     "section": "1-Wire bus system"
+    },
+    {
+     "doc": "ds18b20",
+     "section": "Operation: measuring temperature"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Your enum is a Type"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "reading",
+     "text": {
+      "en": "Reading<T>: never a number alone",
+      "fr": "Reading<T> : jamais un nombre seul"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** A sensor can be unplugged, wet, saturated or simply not answering. If `readTempC()` returned a bare `float`, the caller could not tell 26.4 °C from “no sensor”, and a value like `0` or `85` would be used as if it were real. So every reading carries its **validity**: `valid = false` means *the value is meaningless, do not use it*. The control code checks `valid` first, and the safety task holds the last safe state when it is false (ICD 4.6).",
+      "fr": "**D’abord les notions.** Un capteur peut être débranché, mouillé, saturé ou simplement ne pas répondre. Si `readTempC()` renvoyait un simple `float`, l’appelant ne pourrait pas distinguer 26,4 °C de « pas de capteur », et une valeur comme `0` ou `85` serait utilisée comme si elle était réelle. Chaque lecture porte donc sa **validité** : `valid = false` veut dire *la valeur n’a pas de sens, ne l’utilisez pas*. Le code de commande vérifie `valid` d’abord, et la tâche de sécurité garde le dernier état sûr quand il est faux (ICD 4.6)."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO** and **Velxio:** below the include, type the template and its two names:",
+      "fr": "**PlatformIO** et **Velxio :** sous l’inclusion, tapez le modèle et ses deux noms :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "// ---- Generic measurement",
+     "end": "using LevelReading"
+    },
+    {
+     "type": "diagram",
+     "name": "ds18b20-valid",
+     "caption": {
+      "en": "A small circuit: the DS18B20 on GPIO 4 gives {26.4, true}; unplugged, the reading becomes {?, false}. Tap a part or a result.",
+      "fr": "Un petit circuit : le DS18B20 sur le GPIO 4 donne {26,4, true} ; débranché, la lecture devient {?, false}. Touchez un composant ou un résultat."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Name",
+       "fr": "Nom"
+      },
+      {
+       "en": "Holds",
+       "fr": "Contient"
+      },
+      {
+       "en": "Used by",
+       "fr": "Utilisé par"
+      }
+     ],
+     "rows": [
+      [
+       "`SensorReading`",
+       {
+        "en": "`float value` + `bool valid`",
+        "fr": "`float value` + `bool valid`"
+       },
+       {
+        "en": "`readPH()`, `readTempC()`, `readFlowLpm()` (ICD 4.5)",
+        "fr": "`readPH()`, `readTempC()`, `readFlowLpm()` (ICD 4.5)"
+       }
+      ],
+      [
+       "`LevelReading`",
+       {
+        "en": "`bool value` (true = level OK) + `bool valid`",
+        "fr": "`bool value` (true = niveau OK) + `bool valid`"
+       },
+       {
+        "en": "`levelOK()` of the float switch (3.2.5)",
+        "fr": "`levelOK()` du flotteur (3.2.5)"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Here is how the safety task reads the level: it trusts the value **only** when it is valid.",
+      "fr": "Voici comment la tâche de sécurité lit le niveau : elle ne croit la valeur **que** si elle est valide."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e2_core/SafetyManager.cpp",
+     "start": "const LevelReading level = SensorManager::levelNow();",
+     "end": "const bool lowWater = level.valid && !level.value;"
+    },
+    {
+     "type": "h",
+     "id": "mode",
+     "text": {
+      "en": "Mode: AUTO or MANUAL",
+      "fr": "Mode : AUTO ou MANUAL"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** The ICD has two modes. An `enum class` with the underlying type `uint8_t` gives them names, keeps them in one byte (useful in the 44-byte status copy), and stops accidents: `Mode m = 1;` does not compile, `Mode m = Mode::Manual;` does. To print it as a number you must say so: `static_cast<unsigned>(m)`.",
+      "fr": "**D’abord les notions.** L’ICD a deux modes. Une `enum class` de type sous-jacent `uint8_t` leur donne des noms, les garde dans un octet (utile dans la copie d’état de 44 octets) et évite les accidents : `Mode m = 1;` ne compile pas, `Mode m = Mode::Manual;` compile. Pour l’afficher comme un nombre, il faut le dire : `static_cast<unsigned>(m)`."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "// ---- Operating mode (ICD 4.4",
+     "end": "};"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The JSON builder turns the mode into the text the phone expects (`\"mode\":\"AUTO\"`):",
+      "fr": "Le constructeur JSON transforme le mode en texte attendu par le téléphone (`\"mode\":\"AUTO\"`) :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e2_core/JsonProtocol.cpp",
+     "start": "s.mode == Mode::Manual ? \"MANUAL\" : \"AUTO\"",
+     "end": "s.mode == Mode::Manual ? \"MANUAL\" : \"AUTO\""
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "cpp_ref",
+       "section": "Classes"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Enumerations"
+      },
+      {
+       "doc": "ds18b20",
+       "section": "1-Wire bus system"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Your enum is a Type"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": {
+    "en": "Alarm bits, snapshots and commands",
+    "fr": "Bits d’alarme, instantanés et commandes"
+   },
+   "sources": [
+    {
+     "doc": "beej_c",
+     "section": "Bitwise AND, OR, XOR, and NOT"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Bitwise Shift"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Padding Bytes"
+    },
+    {
+     "doc": "beej_c",
+     "section": "The sizeof Operator"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "5.2 Characteristics of a Queue"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "alarms",
+     "text": {
+      "en": "Alarm bits: several alarms in one byte",
+      "fr": "Bits d’alarme : plusieurs alarmes dans un octet"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** Low water and a sensor fault can be true **at the same time**, so the alarms cannot be one enum value. Each alarm code of ICD 4.4 gets one bit of a `uint8_t`. The constants live in a namespace `alarmbit` so their names never clash, and `1u << n` makes the intent clear: bit n.",
+      "fr": "**D’abord les notions.** L’eau basse et un défaut de capteur peuvent être vrais **en même temps** : les alarmes ne peuvent donc pas être une seule valeur d’énumération. Chaque code d’alarme de l’ICD 4.4 reçoit un bit d’un `uint8_t`. Les constantes vivent dans un espace de noms `alarmbit` pour que leurs noms ne se heurtent jamais, et `1u << n` montre clairement l’intention : le bit n."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "// ---- Alarm bits (ICD 4.4 alarm codes)",
+     "end": "}  // namespace alarmbit"
+    },
+    {
+     "type": "diagram",
+     "name": "types-bits",
+     "caption": {
+      "en": "The alarm byte: one bit per code, the value 0x05, and the three bit operations. Tap a bit or an operation.",
+      "fr": "L’octet d’alarme : un bit par code, la valeur 0x05, et les trois opérations sur les bits. Touchez un bit ou une opération."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The safety task **tests** a bit with `&`, exactly as in the drawing:",
+      "fr": "La tâche de sécurité **teste** un bit avec `&`, exactement comme dans le dessin :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e2_core/SafetyManager.cpp",
+     "start": "const uint8_t alarms = SystemState::getAlarms();",
+     "end": "const bool sensorFault = (alarms & alarmbit::SENSOR_FAULT) != 0;"
+    },
+    {
+     "type": "h",
+     "id": "snapshots",
+     "text": {
+      "en": "Snapshots: one consistent copy",
+      "fr": "Instantanés : une copie cohérente"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** A **snapshot** is a complete copy of the state at one moment. The sensing task builds a `SensorSnapshot` (three `SensorReading`, one `LevelReading` and the time); the output manager publishes an `ActuatorSnapshot`; the comms task takes one `StatusSnapshot` holding all of it, **under one lock**, so the pH, the pump and the alarms in one JSON line belong to the same instant. Copies are small (32 and 44 bytes), so copying is cheaper and safer than sharing pointers.",
+      "fr": "**D’abord les notions.** Un **instantané** est une copie complète de l’état à un moment. La tâche de mesure construit un `SensorSnapshot` (trois `SensorReading`, un `LevelReading` et l’heure) ; le gestionnaire de sorties publie un `ActuatorSnapshot` ; la tâche comms prend un `StatusSnapshot` qui contient le tout, **sous un seul verrou**, pour que le pH, la pompe et les alarmes d’une ligne JSON appartiennent au même instant. Les copies sont petites (32 et 44 octets) : copier est moins cher et plus sûr que partager des pointeurs."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "// ---- Latest filtered measurements",
+     "end": "};"
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "// ---- Real state of the outputs",
+     "end": "};"
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "// ---- Control targets",
+     "end": "};"
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "// ---- Everything the phone sees",
+     "end": "};"
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "// ---- pH probe calibration (stored in flash)",
+     "end": "};"
+    },
+    {
+     "type": "diagram",
+     "name": "types-layout",
+     "caption": {
+      "en": "SensorSnapshot in memory: 32 bytes, of which 8 are padding. Tap a cell.",
+      "fr": "SensorSnapshot en mémoire : 32 octets, dont 8 de remplissage. Touchez une case."
+     }
+    },
+    {
+     "type": "h",
+     "id": "commands",
+     "text": {
+      "en": "Commands from the phone",
+      "fr": "Les commandes du téléphone"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "A JSON command (`{\"cmd\":\"set\",\"pump\":70}`) is checked once by the comms task and turned into a `Command`. The `has…` flags say which optional fields were present, so `{\"cmd\":\"set\",\"aer\":1}` changes the aerator and leaves the pump alone. `CommandSource` only serves the logs. The 24-byte `Command` is copied into the FreeRTOS queue of 8 places.",
+      "fr": "Une commande JSON (`{\"cmd\":\"set\",\"pump\":70}`) est vérifiée une fois par la tâche comms et transformée en `Command`. Les indicateurs `has…` disent quels champs facultatifs étaient présents : `{\"cmd\":\"set\",\"aer\":1}` change l’aérateur et laisse la pompe tranquille. `CommandSource` ne sert qu’aux journaux. La `Command` de 24 octets est copiée dans la file FreeRTOS de 8 places."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "// ---- Commands from the phone (ICD 4.4)",
+     "end": "};"
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "enum class CommandSource : uint8_t {",
+     "end": "};"
+    },
+    {
+     "type": "code",
+     "firmware": "include/types.h",
+     "start": "struct Command {",
+     "end": "};"
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "beej_c",
+       "section": "Bitwise AND, OR, XOR, and NOT"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Bitwise Shift"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Padding Bytes"
+      },
+      {
+       "doc": "freertos_book",
+       "section": "5.2 Characteristics of a Queue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "title": {
+    "en": "Check it in PlatformIO and Velxio, pitfalls and conclusion",
+    "fr": "Le vérifier dans PlatformIO et Velxio, pièges et conclusion"
+   },
+   "sources": [
+    {
+     "doc": "pio_docs",
+     "section": "pio run"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Compile and run"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Serial monitor"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Format Specifiers"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Enumerations"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "development",
+     "text": {
+      "en": "4. Development: use every kind of type once",
+      "fr": "4. Développement : utiliser chaque sorte de type une fois"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "This temporary `main.cpp` builds readings, prints a mode, sets and clears alarm bits, and asks the compiler to **prove** the sizes of page 3 with `static_assert`. If one of them failed on your board, the build would stop before anything runs.",
+      "fr": "Ce `main.cpp` provisoire construit des lectures, affiche un mode, lève et efface des bits d’alarme, et demande au compilateur de **prouver** les tailles de la page 3 avec `static_assert`. Si l’une échouait sur votre carte, la compilation s’arrêterait avant toute exécution."
+     }
+    },
+    {
+     "type": "code",
+     "lang": "cpp",
+     "caption": {
+      "en": "src/main.cpp (PlatformIO) or sketch.ino (Velxio), temporary",
+      "fr": "src/main.cpp (PlatformIO) ou sketch.ino (Velxio), provisoire"
+     },
+     "code": "﻿// main.cpp - temporary check of types.h (lesson 3.2.3)\n#include <Arduino.h>\n#include \"types.h\"                     // Reading<T>, Mode, alarm bits, snapshots, Command\n\n// Checked by the compiler on the ESP32: the sizes shown on page 3\nstatic_assert(sizeof(SensorReading) == 8, \"float (4) + bool (1) + 3 padding bytes\");\nstatic_assert(sizeof(LevelReading) == 2, \"two bools, no padding\");\nstatic_assert(sizeof(Mode) == 1, \"enum class Mode : uint8_t takes one byte\");\n\nvoid printAlarms(uint8_t alarms) {\n  Serial.printf(\"alarms 0x%02X:\", alarms);\n  if (alarms == alarmbit::NONE) Serial.print(\" none\");\n  if (alarms & alarmbit::LOW_WATER) Serial.print(\" LOW_WATER\");\n  if (alarms & alarmbit::NO_FLOW) Serial.print(\" NO_FLOW\");\n  if (alarms & alarmbit::SENSOR_FAULT) Serial.print(\" SENSOR_FAULT\");\n  if (alarms & alarmbit::TEMP_RANGE) Serial.print(\" TEMP_RANGE\");\n  if (alarms & alarmbit::PH_RANGE) Serial.print(\" PH_RANGE\");\n  Serial.println();\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  const SensorReading ph{6.82f, true};       // a good pH reading\n  const SensorReading temp{0.0f, false};     // DS18B20 unplugged: the value means nothing\n  const LevelReading level{true, true};      // float switch: water level OK\n  const Mode mode = Mode::Auto;\n\n  Serial.printf(\"pH %.2f (valid %d)\\n\", ph.value, ph.valid);\n  Serial.printf(\"temperature %s\\n\", temp.valid ? \"valid\" : \"INVALID: do not use the value\");\n  Serial.printf(\"level %s, mode %u\\n\", level.value ? \"OK\" : \"LOW\", static_cast<unsigned>(mode));\n\n  uint8_t alarms = alarmbit::NONE;           // no alarm\n  alarms |= alarmbit::LOW_WATER;             // set bit 0\n  alarms |= alarmbit::SENSOR_FAULT;          // set bit 2\n  printAlarms(alarms);\n  alarms &= static_cast<uint8_t>(~alarmbit::LOW_WATER); // clear bit 0, keep the others\n  printAlarms(alarms);\n\n  Serial.printf(\"sizes: SensorSnapshot %u, StatusSnapshot %u, Command %u bytes\\n\",\n                (unsigned)sizeof(SensorSnapshot), (unsigned)sizeof(StatusSnapshot), (unsigned)sizeof(Command));\n}\n\nvoid loop() {}\n"
+    },
+    {
+     "type": "h",
+     "id": "platformio",
+     "text": {
+      "en": "5. In PlatformIO and in Velxio",
+      "fr": "5. Dans PlatformIO et dans Velxio"
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "PlatformIO",
+        "fr": "PlatformIO"
+       },
+       "text": {
+        "en": "`types.h` in `include/` next to `config.h`; the sketch in `src/main.cpp`. ✓ build (no warning), → upload, plug icon monitor, **EN**.",
+        "fr": "`types.h` dans `include/` à côté de `config.h` ; le croquis dans `src/main.cpp`. ✓ compiler (sans avertissement), → téléverser, icône prise moniteur, **EN**."
+       }
+      },
+      {
+       "title": {
+        "en": "Velxio",
+        "fr": "Velxio"
+       },
+       "text": {
+        "en": "New file `types.h` (paste the whole file), the sketch in `sketch.ino`, **Compile**, **Run**, open **Serial**. No part needs to be wired.",
+        "fr": "Nouveau fichier `types.h` (collez tout le fichier), le croquis dans `sketch.ino`, **Compile**, **Run**, ouvrez **Serial**. Aucun composant à câbler."
+       }
+      },
+      {
+       "title": {
+        "en": "Try a mistake",
+        "fr": "Essayer une erreur"
+       },
+       "text": {
+        "en": "Write `const Mode mode = 0;` and build: the compiler refuses to turn a number into a `Mode`. Put `Mode::Auto` back.",
+        "fr": "Écrivez `const Mode mode = 0;` et compilez : le compilateur refuse de transformer un nombre en `Mode`. Remettez `Mode::Auto`."
+       }
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "lang": "plain",
+     "caption": {
+      "en": "What the serial monitor shows",
+      "fr": "Ce qu’affiche le moniteur série"
+     },
+     "code": "pH 6.82 (valid 1)\ntemperature INVALID: do not use the value\nlevel OK, mode 0\nalarms 0x05: LOW_WATER SENSOR_FAULT\nalarms 0x04: SENSOR_FAULT\nsizes: SensorSnapshot 32, StatusSnapshot 44, Command 24 bytes"
+    },
+    {
+     "type": "h",
+     "id": "pitfalls",
+     "text": {
+      "en": "6. Pitfalls",
+      "fr": "6. Pièges"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Mistake",
+       "fr": "Erreur"
+      },
+      {
+       "en": "What happens and the fix",
+       "fr": "Ce qui se passe et la correction"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Using `.value` without looking at `.valid`",
+        "fr": "Utiliser `.value` sans regarder `.valid`"
+       },
+       {
+        "en": "A disconnected DS18B20 becomes a “temperature” and the heater acts on it. Always test `valid` first, as `SafetyManager` does.",
+        "fr": "Un DS18B20 débranché devient une « température » et le chauffage agit dessus. Testez toujours `valid` d’abord, comme `SafetyManager`."
+       }
+      ],
+      [
+       {
+        "en": "`alarms = alarmbit::LOW_WATER;`",
+        "fr": "`alarms = alarmbit::LOW_WATER;`"
+       },
+       {
+        "en": "`=` replaces the whole byte and erases the other alarms. Use `|=` to add one bit and `&= ~` to remove one.",
+        "fr": "`=` remplace tout l’octet et efface les autres alarmes. Utilisez `|=` pour ajouter un bit et `&= ~` pour en retirer un."
+       }
+      ],
+      [
+       {
+        "en": "`if (alarms & alarmbit::NO_FLOW == 0)`",
+        "fr": "`if (alarms & alarmbit::NO_FLOW == 0)`"
+       },
+       {
+        "en": "`==` binds tighter than `&`: this tests `alarms & (2 == 0)`. Add brackets: `(alarms & alarmbit::NO_FLOW) == 0`. (-Wall warns about it.)",
+        "fr": "`==` lie plus fort que `&` : cela teste `alarms & (2 == 0)`. Ajoutez des parenthèses : `(alarms & alarmbit::NO_FLOW) == 0`. (-Wall le signale.)"
+       }
+      ],
+      [
+       {
+        "en": "`Serial.printf(\"%u\", mode)`",
+        "fr": "`Serial.printf(\"%u\", mode)`"
+       },
+       {
+        "en": "An `enum class` is not a number for `printf`. Cast it: `static_cast<unsigned>(mode)`.",
+        "fr": "Une `enum class` n’est pas un nombre pour `printf`. Convertissez-la : `static_cast<unsigned>(mode)`."
+       }
+      ],
+      [
+       {
+        "en": "`SensorReading r;` inside a function, then reading `r.valid`",
+        "fr": "`SensorReading r;` dans une fonction, puis lire `r.valid`"
+       },
+       {
+        "en": "A local struct without braces holds random bytes. Write `SensorReading r{};` (all zero, so `valid = false`).",
+        "fr": "Une structure locale sans accolades contient des octets aléatoires. Écrivez `SensorReading r{};` (tout à zéro, donc `valid = false`)."
+       }
+      ],
+      [
+       {
+        "en": "Changing a field of a shared struct in one module only",
+        "fr": "Changer un champ d’une structure commune dans un seul module"
+       },
+       {
+        "en": "Impossible by design: the struct lives once in `types.h`, so every module is rebuilt with the change. Changing a JSON field name, however, changes the ICD: ask first.",
+        "fr": "Impossible par conception : la structure vit une seule fois dans `types.h`, chaque module est donc recompilé avec le changement. Changer un nom de champ JSON, en revanche, change l’ICD : demandez d’abord."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "beej_c",
+       "section": "Format Specifiers"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "pio run"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Compile and run"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Serial monitor"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "conclusion",
+     "text": {
+      "en": "7. Conclusion",
+      "fr": "7. Conclusion"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "en": "`types.h` is the dictionary of AquaNode: one definition of every structure that crosses a task boundary, in pure C++.",
+       "fr": "`types.h` est le dictionnaire d’AquaNode : une seule définition de chaque structure qui passe d’une tâche à l’autre, en C++ pur."
+      },
+      {
+       "en": "`Reading<T>` pairs every value with `valid` (ICD 4.5); `Mode` is a one-byte `enum class`; alarms are bits of one `uint8_t`.",
+       "fr": "`Reading<T>` associe chaque valeur à `valid` (ICD 4.5) ; `Mode` est une `enum class` d’un octet ; les alarmes sont des bits d’un `uint8_t`."
+      },
+      {
+       "en": "Snapshots and commands are small structs copied whole between tasks and through the queue; the compiler checks their sizes.",
+       "fr": "Les instantanés et les commandes sont de petites structures copiées en entier entre tâches et par la file ; le compilateur vérifie leurs tailles."
+      },
+      {
+       "en": "The check sketch runs the same in PlatformIO and in Velxio.",
+       "fr": "Le croquis de vérification tourne de la même façon dans PlatformIO et dans Velxio."
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Next, in 3.2.4, `logger.h`: how every module writes clear, time-stamped lines on the serial port.",
+      "fr": "Ensuite, en 3.2.4, `logger.h` : comment chaque module écrit des lignes claires et horodatées sur le port série."
+     }
+    }
+   ]
+  }
+ ],
+ "quiz": {
+  "questions": [
+   {
+    "id": "q1",
+    "type": "single",
+    "prompt": {
+     "en": "Why does readTempC() return a SensorReading instead of a float?",
+     "fr": "Pourquoi readTempC() renvoie-t-elle un SensorReading au lieu d’un float ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "So the caller can tell a real temperature from “no valid reading” (ICD 4.5)",
+       "fr": "Pour que l’appelant distingue une vraie température d’une « lecture non valide » (ICD 4.5)"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "A float cannot hold 26.4",
+       "fr": "Un float ne peut pas contenir 26,4"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "To make the reading faster",
+       "fr": "Pour rendre la lecture plus rapide"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Because the DS18B20 sends a struct on the wire",
+       "fr": "Parce que le DS18B20 envoie une structure sur le fil"
+      }
+     }
+    ],
+    "explain": {
+     "en": "A bare number cannot say “this is meaningless”. The valid flag does, and the control code checks it first.",
+     "fr": "Un nombre seul ne peut pas dire « ceci n’a pas de sens ». L’indicateur valid le dit, et le code de commande le vérifie d’abord."
+    }
+   },
+   {
+    "id": "q2",
+    "type": "truefalse",
+    "answer": false,
+    "prompt": {
+     "en": "With enum class Mode, the line Mode m = 1; compiles and means MANUAL.",
+     "fr": "Avec enum class Mode, la ligne Mode m = 1; compile et veut dire MANUAL."
+    },
+    "explain": {
+     "en": "False. An enum class does not convert from or to int by itself; write Mode::Manual.",
+     "fr": "Faux. Une enum class ne se convertit pas seule depuis ou vers int ; écrivez Mode::Manual."
+    }
+   },
+   {
+    "id": "q3",
+    "type": "code_output",
+    "prompt": {
+     "en": "What does this code print?",
+     "fr": "Qu’affiche ce code ?"
+    },
+    "code": {
+     "lang": "cpp",
+     "text": "uint8_t alarms = alarmbit::NONE;\nalarms |= alarmbit::NO_FLOW;      // 1u << 1\nalarms |= alarmbit::PH_RANGE;     // 1u << 4\nSerial.printf(\"0x%02X\", alarms);"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": "0x12"
+     },
+     {
+      "id": "b",
+      "text": "0x05"
+     },
+     {
+      "id": "c",
+      "text": "0x14"
+     },
+     {
+      "id": "d",
+      "text": "0x10"
+     }
+    ],
+    "explain": {
+     "en": "Bit 1 is 0x02 and bit 4 is 0x10; OR-ing them gives 0x12.",
+     "fr": "Le bit 1 vaut 0x02 et le bit 4 vaut 0x10 ; leur OU donne 0x12."
+    }
+   },
+   {
+    "id": "q4",
+    "type": "multi",
+    "diagram": {
+     "name": "types-bits",
+     "caption": {
+      "en": "The alarm byte.",
+      "fr": "L’octet d’alarme."
+     }
+    },
+    "prompt": {
+     "en": "alarms is 0x05. Which statements are true? Choose all that apply.",
+     "fr": "alarms vaut 0x05. Quelles affirmations sont vraies ? Choisissez toutes les bonnes réponses."
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "LOW_WATER is active",
+       "fr": "LOW_WATER est active"
+      }
+     },
+     {
+      "id": "b",
+      "correct": true,
+      "text": {
+       "en": "SENSOR_FAULT is active",
+       "fr": "SENSOR_FAULT est active"
+      }
+     },
+     {
+      "id": "c",
+      "correct": true,
+      "text": {
+       "en": "alarms &= static_cast<uint8_t>(~alarmbit::LOW_WATER) leaves 0x04",
+       "fr": "alarms &= static_cast<uint8_t>(~alarmbit::LOW_WATER) laisse 0x04"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "NO_FLOW is active",
+       "fr": "NO_FLOW est active"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "alarms = alarmbit::NO_FLOW adds NO_FLOW and keeps the others",
+       "fr": "alarms = alarmbit::NO_FLOW ajoute NO_FLOW et garde les autres"
+      }
+     }
+    ],
+    "explain": {
+     "en": "0x05 = 0x01 + 0x04: bits 0 and 2. Clearing bit 0 leaves 0x04. A plain = replaces the whole byte.",
+     "fr": "0x05 = 0x01 + 0x04 : bits 0 et 2. Effacer le bit 0 laisse 0x04. Un simple = remplace tout l’octet."
+    }
+   },
+   {
+    "id": "q5",
+    "type": "fill_blank",
+    "prompt": {
+     "en": "Complete the description of Reading<T> by tapping a word for each blank.",
+     "fr": "Complétez la description de Reading<T> en touchant un mot pour chaque trou."
+    },
+    "template": {
+     "en": "Reading is a {1}; SensorReading is Reading<{2}> and LevelReading is Reading<{3}>; a reading with valid = {4} must not be used.",
+     "fr": "Reading est un {1} ; SensorReading est Reading<{2}> et LevelReading est Reading<{3}> ; une lecture avec valid = {4} ne doit pas être utilisée."
+    },
+    "choices": [
+     {
+      "id": "t",
+      "text": {
+       "en": "template",
+       "fr": "modèle (template)"
+      }
+     },
+     {
+      "id": "f",
+      "text": {
+       "en": "float",
+       "fr": "float"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "bool",
+       "fr": "bool"
+      }
+     },
+     {
+      "id": "fa",
+      "text": {
+       "en": "false",
+       "fr": "false"
+      }
+     },
+     {
+      "id": "tr",
+      "text": {
+       "en": "true",
+       "fr": "true"
+      }
+     },
+     {
+      "id": "i",
+      "text": {
+       "en": "int",
+       "fr": "int"
+      }
+     }
+    ],
+    "blanks": {
+     "1": "t",
+     "2": "f",
+     "3": "b",
+     "4": "fa"
+    },
+    "explain": {
+     "en": "One template, two aliases: float for pH, temperature and flow; bool for the float switch.",
+     "fr": "Un modèle, deux alias : float pour le pH, la température et le débit ; bool pour le flotteur."
+    }
+   },
+   {
+    "id": "q6",
+    "type": "single",
+    "diagram": {
+     "name": "types-layout",
+     "caption": {
+      "en": "SensorSnapshot in memory.",
+      "fr": "SensorSnapshot en mémoire."
+     }
+    },
+    "prompt": {
+     "en": "Why is sizeof(SensorReading) 8 and not 5 on the ESP32?",
+     "fr": "Pourquoi sizeof(SensorReading) vaut-il 8 et non 5 sur l’ESP32 ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "The compiler adds 3 padding bytes so the next float starts on a multiple of 4",
+       "fr": "Le compilateur ajoute 3 octets de remplissage pour que le float suivant commence sur un multiple de 4"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "A bool takes 4 bytes",
+       "fr": "Un bool prend 4 octets"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "The template stores the type name",
+       "fr": "Le modèle stocke le nom du type"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "valid is stored twice",
+       "fr": "valid est stocké deux fois"
+      }
+     }
+    ],
+    "explain": {
+     "en": "float 4 + bool 1 + padding 3 = 8, so arrays and snapshots keep every float aligned. The check sketch proves it with static_assert.",
+     "fr": "float 4 + bool 1 + remplissage 3 = 8, pour que les tableaux et instantanés gardent chaque float aligné. Le croquis le prouve avec static_assert."
+    }
+   },
+   {
+    "id": "q7",
+    "type": "order",
+    "diagram": {
+     "name": "types-flow",
+     "caption": {
+      "en": "Types between the tasks.",
+      "fr": "Les types entre les tâches."
+     }
+    },
+    "prompt": {
+     "en": "Put the journey of a phone command in order.",
+     "fr": "Mettez dans l’ordre le trajet d’une commande du téléphone."
+    },
+    "items": [
+     {
+      "id": "j",
+      "text": {
+       "en": "The phone sends {\"cmd\":\"set\",\"pump\":70}",
+       "fr": "Le téléphone envoie {\"cmd\":\"set\",\"pump\":70}"
+      }
+     },
+     {
+      "id": "p",
+      "text": {
+       "en": "The comms task checks it and fills a Command (hasPump = true)",
+       "fr": "La tâche comms la vérifie et remplit une Command (hasPump = true)"
+      }
+     },
+     {
+      "id": "q",
+      "text": {
+       "en": "The Command is copied into the queue",
+       "fr": "La Command est copiée dans la file"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "The control task takes it and applies the duty",
+       "fr": "La tâche commande la prend et applique le rapport"
+      }
+     },
+     {
+      "id": "s",
+      "text": {
+       "en": "The next StatusSnapshot shows \"pump\":70",
+       "fr": "Le StatusSnapshot suivant montre \"pump\":70"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Text is checked once at the edge; inside the firmware only typed structs travel, by copy.",
+     "fr": "Le texte est vérifié une fois à l’entrée ; dans le firmware, seules des structures typées voyagent, par copie."
+    }
+   },
+   {
+    "id": "q8",
+    "type": "single",
+    "prompt": {
+     "en": "Why does types.h include only <stdint.h> and not Arduino.h?",
+     "fr": "Pourquoi types.h n’inclut-il que <stdint.h> et pas Arduino.h ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "So the structures stay pure C++ and can be unit tested on a PC",
+       "fr": "Pour que les structures restent du C++ pur et puissent être testées sur un PC"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "Arduino.h does not work with structs",
+       "fr": "Arduino.h ne marche pas avec les structures"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "stdint.h makes the structs smaller",
+       "fr": "stdint.h rend les structures plus petites"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Velxio refuses Arduino.h in a header",
+       "fr": "Velxio refuse Arduino.h dans un en-tête"
+      }
+     }
+    ],
+    "explain": {
+     "en": "A shared header with no board dependency compiles anywhere: on the ESP32 and in native tests.",
+     "fr": "Un en-tête commun sans dépendance à la carte compile partout : sur l’ESP32 et dans des tests natifs."
+    }
+   }
+  ]
+ }
+}
