@@ -645,6 +645,10 @@
        "section": "7.5.1.1 I2C Address Selection"
       },
       {
+       "doc": "arduino_ref",
+       "section": "Wire"
+      },
+      {
        "doc": "ads1115",
        "section": "7.3.6 Output Data Rate and Conversion Time"
       },

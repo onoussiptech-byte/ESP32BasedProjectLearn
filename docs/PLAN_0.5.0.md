@@ -230,6 +230,14 @@ Four pages each, 8 questions each, every check sketch compiled with PlatformIO (
 log-line, log-tasks); 3.2.5 the float switch and LevelSwitch.h (float-tank, float-circuit, level-calls), with a wiring test
 and a module test, on the bench and in Velxio (pushbutton on D27). update() itself is left to 3.2.6.
 
+## 8k. Reference documents checked (1.8.1)
+
+Every page the lessons cite was checked. arduino-language-reference.pdf had a cookie notice over all 38 pages: printed again
+from docs.arduino.cc (CC BY-SA 4.0) with the notice and the site menus removed, 16 functions (adds analogWrite, constrain,
+Serial, Serial.begin, Serial.print, Wire). velxio-user-guide.pdf was printed in the dark theme (text almost invisible):
+printed again in the light theme. Both keep their file names and bookmarks; pdf_index.py set the new page numbers.
+3.2.1 now cites Wire, 3.2.4 cites Serial.begin() and Serial.print(). The other documents were readable and on the right pages.
+
 ## 9. Order of work
 
 1. Overview, Account, Settings, workspace switch, separate scores, recovery code removed, Tabs 3 and 4 with all titles (EN/FR).

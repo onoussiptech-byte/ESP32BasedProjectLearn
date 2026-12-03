@@ -37868,9 +37868,9 @@
  },
  "arduino_ref": {
   "file": "arduino-language-reference.pdf",
-  "title": "Arduino language reference (offline copy)",
+  "title": "Arduino language reference (docs.arduino.cc, CC BY-SA 4.0, offline copy)",
   "url": "https://docs.arduino.cc/language-reference/",
-  "pages": 38,
+  "pages": 41,
   "sections": [
    {
     "title": "pinMode()",
@@ -37880,47 +37880,77 @@
    {
     "title": "digitalRead()",
     "depth": 0,
-    "page": 5
+    "page": 3
    },
    {
     "title": "digitalWrite()",
     "depth": 0,
-    "page": 8
+    "page": 5
    },
    {
     "title": "analogRead()",
     "depth": 0,
-    "page": 12
+    "page": 7
+   },
+   {
+    "title": "analogWrite()",
+    "depth": 0,
+    "page": 10
    },
    {
     "title": "map()",
     "depth": 0,
-    "page": 16
+    "page": 12
+   },
+   {
+    "title": "constrain()",
+    "depth": 0,
+    "page": 15
    },
    {
     "title": "millis()",
     "depth": 0,
-    "page": 21
+    "page": 18
    },
    {
     "title": "micros()",
     "depth": 0,
-    "page": 24
+    "page": 20
    },
    {
     "title": "delay()",
     "depth": 0,
-    "page": 27
+    "page": 22
    },
    {
     "title": "delayMicroseconds()",
     "depth": 0,
-    "page": 30
+    "page": 24
    },
    {
     "title": "attachInterrupt()",
     "depth": 0,
+    "page": 26
+   },
+   {
+    "title": "Serial",
+    "depth": 0,
+    "page": 30
+   },
+   {
+    "title": "Serial.begin()",
+    "depth": 0,
     "page": 33
+   },
+   {
+    "title": "Serial.print()",
+    "depth": 0,
+    "page": 36
+   },
+   {
+    "title": "Wire",
+    "depth": 0,
+    "page": 39
    }
   ]
  },
@@ -37928,7 +37958,7 @@
   "file": "velxio-user-guide.pdf",
   "title": "Velxio user guide (offline copy)",
   "url": "https://velxio.dev/docs/",
-  "pages": 65,
+  "pages": 54,
   "sections": [
    {
     "title": "Welcome",
@@ -37943,132 +37973,132 @@
    {
     "title": "Interface tour",
     "depth": 0,
-    "page": 7
+    "page": 6
    },
    {
     "title": "Saving and opening projects",
     "depth": 0,
-    "page": 13
+    "page": 10
    },
    {
     "title": "Examples gallery",
     "depth": 0,
-    "page": 16
+    "page": 12
    },
    {
     "title": "Circuit editor overview",
     "depth": 0,
-    "page": 18
+    "page": 14
    },
    {
     "title": "Placing components",
     "depth": 0,
-    "page": 19
+    "page": 15
    },
    {
     "title": "Wiring",
     "depth": 0,
-    "page": 21
+    "page": 16
    },
    {
     "title": "Part inspector",
     "depth": 0,
-    "page": 23
+    "page": 18
    },
    {
     "title": "Keyboard shortcuts",
     "depth": 0,
-    "page": 25
+    "page": 20
    },
    {
     "title": "Code & run overview",
     "depth": 0,
-    "page": 27
+    "page": 22
    },
    {
     "title": "Compile and run",
     "depth": 0,
-    "page": 28
+    "page": 23
    },
    {
     "title": "Controlling the simulation",
     "depth": 0,
-    "page": 30
+    "page": 25
    },
    {
     "title": "Languages",
     "depth": 0,
-    "page": 32
+    "page": 26
    },
    {
     "title": "Serial monitor",
     "depth": 0,
-    "page": 34
+    "page": 28
    },
    {
     "title": "Libraries",
     "depth": 0,
-    "page": 36
+    "page": 29
    },
    {
     "title": "ESP32 (classic)",
     "depth": 0,
-    "page": 38
+    "page": 31
    },
    {
     "title": "ESP32 DevKit V1",
     "depth": 0,
-    "page": 42
+    "page": 34
    },
    {
     "title": "Instruments overview",
     "depth": 0,
-    "page": 45
+    "page": 37
    },
    {
     "title": "Oscilloscope",
     "depth": 0,
-    "page": 46
+    "page": 38
    },
    {
     "title": "Analog simulation",
     "depth": 0,
-    "page": 49
+    "page": 40
    },
    {
     "title": "Pushbutton",
     "depth": 0,
-    "page": 51
+    "page": 41
    },
    {
     "title": "Potentiometer",
     "depth": 0,
-    "page": 54
+    "page": 43
    },
    {
     "title": "LED",
     "depth": 0,
-    "page": 56
+    "page": 45
    },
    {
     "title": "Resistor 220 Ω",
     "depth": 0,
-    "page": 59
+    "page": 48
    },
    {
     "title": "Stepper Motor",
     "depth": 0,
-    "page": 60
+    "page": 49
    },
    {
     "title": "A4988 Stepper Driver",
     "depth": 0,
-    "page": 62
+    "page": 51
    },
    {
     "title": "FAQ",
     "depth": 0,
-    "page": 64
+    "page": 53
    }
   ]
  },

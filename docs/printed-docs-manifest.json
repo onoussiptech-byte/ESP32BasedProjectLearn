@@ -1,7 +1,7 @@
 {
  "velxio-user-guide.pdf": {
-  "title": "Velxio user guide (velxio.dev/docs, offline copy)",
-  "printed": "2026-11-29",
+  "title": "Velxio user guide (velxio.dev/docs). Offline print, light theme.",
+  "printed": "2026-12-03",
   "pages": [
    {
     "title": "Welcome",
@@ -13,162 +13,162 @@
     "title": "Your first project",
     "url": "https://velxio.dev/docs/getting-started/first-project/",
     "first_page": 3,
-    "pages": 4
+    "pages": 3
    },
    {
     "title": "Interface tour",
     "url": "https://velxio.dev/docs/getting-started/interface-tour/",
-    "first_page": 7,
-    "pages": 6
+    "first_page": 6,
+    "pages": 4
    },
    {
     "title": "Saving and opening projects",
     "url": "https://velxio.dev/docs/getting-started/projects/",
-    "first_page": 13,
-    "pages": 3
+    "first_page": 10,
+    "pages": 2
    },
    {
     "title": "Examples gallery",
     "url": "https://velxio.dev/docs/getting-started/examples-gallery/",
-    "first_page": 16,
+    "first_page": 12,
     "pages": 2
    },
    {
     "title": "Circuit editor overview",
     "url": "https://velxio.dev/docs/circuit-editor/overview/",
-    "first_page": 18,
+    "first_page": 14,
     "pages": 1
    },
    {
     "title": "Placing components",
     "url": "https://velxio.dev/docs/circuit-editor/placing-components/",
-    "first_page": 19,
-    "pages": 2
+    "first_page": 15,
+    "pages": 1
    },
    {
     "title": "Wiring",
     "url": "https://velxio.dev/docs/circuit-editor/wiring/",
-    "first_page": 21,
+    "first_page": 16,
     "pages": 2
    },
    {
     "title": "Part inspector",
     "url": "https://velxio.dev/docs/circuit-editor/part-inspector/",
-    "first_page": 23,
+    "first_page": 18,
     "pages": 2
    },
    {
     "title": "Keyboard shortcuts",
     "url": "https://velxio.dev/docs/circuit-editor/keyboard-shortcuts/",
-    "first_page": 25,
+    "first_page": 20,
     "pages": 2
    },
    {
     "title": "Code & run overview",
     "url": "https://velxio.dev/docs/programming/overview/",
-    "first_page": 27,
+    "first_page": 22,
     "pages": 1
    },
    {
     "title": "Compile and run",
     "url": "https://velxio.dev/docs/programming/compile-and-run/",
-    "first_page": 28,
+    "first_page": 23,
     "pages": 2
    },
    {
     "title": "Controlling the simulation",
     "url": "https://velxio.dev/docs/programming/simulation-control/",
-    "first_page": 30,
-    "pages": 2
+    "first_page": 25,
+    "pages": 1
    },
    {
     "title": "Languages",
     "url": "https://velxio.dev/docs/programming/languages/",
-    "first_page": 32,
+    "first_page": 26,
     "pages": 2
    },
    {
     "title": "Serial monitor",
     "url": "https://velxio.dev/docs/programming/serial-monitor/",
-    "first_page": 34,
-    "pages": 2
+    "first_page": 28,
+    "pages": 1
    },
    {
     "title": "Libraries",
     "url": "https://velxio.dev/docs/programming/libraries/",
-    "first_page": 36,
+    "first_page": 29,
     "pages": 2
    },
    {
     "title": "ESP32 (classic)",
     "url": "https://velxio.dev/docs/boards/esp32/",
-    "first_page": 38,
-    "pages": 4
+    "first_page": 31,
+    "pages": 3
    },
    {
     "title": "ESP32 DevKit V1",
     "url": "https://velxio.dev/docs/boards/reference/esp32/",
-    "first_page": 42,
+    "first_page": 34,
     "pages": 3
    },
    {
     "title": "Instruments overview",
     "url": "https://velxio.dev/docs/instruments/overview/",
-    "first_page": 45,
+    "first_page": 37,
     "pages": 1
    },
    {
     "title": "Oscilloscope",
     "url": "https://velxio.dev/docs/instruments/oscilloscope/",
-    "first_page": 46,
-    "pages": 3
+    "first_page": 38,
+    "pages": 2
    },
    {
     "title": "Analog simulation",
     "url": "https://velxio.dev/docs/instruments/analog-simulation/",
-    "first_page": 49,
-    "pages": 2
+    "first_page": 40,
+    "pages": 1
    },
    {
     "title": "Pushbutton",
     "url": "https://velxio.dev/docs/parts/input/pushbutton/",
-    "first_page": 51,
-    "pages": 3
+    "first_page": 41,
+    "pages": 2
    },
    {
     "title": "Potentiometer",
     "url": "https://velxio.dev/docs/parts/input/potentiometer/",
-    "first_page": 54,
+    "first_page": 43,
     "pages": 2
    },
    {
     "title": "LED",
     "url": "https://velxio.dev/docs/parts/output/led/",
-    "first_page": 56,
+    "first_page": 45,
     "pages": 3
    },
    {
     "title": "Resistor 220 Ω",
     "url": "https://velxio.dev/docs/parts/passive/resistor-220/",
-    "first_page": 59,
+    "first_page": 48,
     "pages": 1
    },
    {
     "title": "Stepper Motor",
     "url": "https://velxio.dev/docs/parts/motors/stepper-motor/",
-    "first_page": 60,
+    "first_page": 49,
     "pages": 2
    },
    {
     "title": "A4988 Stepper Driver",
     "url": "https://velxio.dev/docs/parts/motors/a4988/",
-    "first_page": 62,
+    "first_page": 51,
     "pages": 2
    },
    {
     "title": "FAQ",
     "url": "https://velxio.dev/docs/getting-started/faq/",
-    "first_page": 64,
+    "first_page": 53,
     "pages": 2
    }
   ]
@@ -312,68 +312,104 @@
   ]
  },
  "arduino-language-reference.pdf": {
-  "title": "Arduino language reference (docs.arduino.cc, CC BY-SA, offline copy)",
-  "printed": "2026-11-29",
+  "title": "Arduino language reference (docs.arduino.cc, CC BY-SA 4.0). Offline print, cookie notice removed.",
+  "printed": "2026-12-03",
   "pages": [
    {
     "title": "pinMode()",
     "url": "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
     "first_page": 1,
-    "pages": 4
+    "pages": 2
    },
    {
     "title": "digitalRead()",
-    "url": "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalRead/",
-    "first_page": 5,
-    "pages": 3
+    "url": "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "first_page": 3,
+    "pages": 2
    },
    {
     "title": "digitalWrite()",
-    "url": "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalWrite/",
-    "first_page": 8,
-    "pages": 4
+    "url": "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "first_page": 5,
+    "pages": 2
    },
    {
     "title": "analogRead()",
     "url": "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
-    "first_page": 12,
-    "pages": 4
+    "first_page": 7,
+    "pages": 3
+   },
+   {
+    "title": "analogWrite()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/",
+    "first_page": 10,
+    "pages": 2
    },
    {
     "title": "map()",
     "url": "https://docs.arduino.cc/language-reference/en/functions/math/map/",
-    "first_page": 16,
-    "pages": 5
+    "first_page": 12,
+    "pages": 3
+   },
+   {
+    "title": "constrain()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/math/constrain/",
+    "first_page": 15,
+    "pages": 3
    },
    {
     "title": "millis()",
     "url": "https://docs.arduino.cc/language-reference/en/functions/time/millis/",
-    "first_page": 21,
-    "pages": 3
+    "first_page": 18,
+    "pages": 2
    },
    {
     "title": "micros()",
     "url": "https://docs.arduino.cc/language-reference/en/functions/time/micros/",
-    "first_page": 24,
-    "pages": 3
+    "first_page": 20,
+    "pages": 2
    },
    {
     "title": "delay()",
     "url": "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
-    "first_page": 27,
-    "pages": 3
+    "first_page": 22,
+    "pages": 2
    },
    {
     "title": "delayMicroseconds()",
     "url": "https://docs.arduino.cc/language-reference/en/functions/time/delayMicroseconds/",
-    "first_page": 30,
-    "pages": 3
+    "first_page": 24,
+    "pages": 2
    },
    {
     "title": "attachInterrupt()",
     "url": "https://docs.arduino.cc/language-reference/en/functions/external-interrupts/attachInterrupt/",
+    "first_page": 26,
+    "pages": 4
+   },
+   {
+    "title": "Serial",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/communication/serial/",
+    "first_page": 30,
+    "pages": 3
+   },
+   {
+    "title": "Serial.begin()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/communication/serial/begin/",
     "first_page": 33,
-    "pages": 6
+    "pages": 3
+   },
+   {
+    "title": "Serial.print()",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/communication/serial/print/",
+    "first_page": 36,
+    "pages": 3
+   },
+   {
+    "title": "Wire",
+    "url": "https://docs.arduino.cc/language-reference/en/functions/communication/wire/",
+    "first_page": 39,
+    "pages": 3
    }
   ]
  },

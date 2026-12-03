@@ -188,6 +188,14 @@
        "section": "4.8.3 Universal Asynchronous Receiver Transmitter (UART)"
       },
       {
+       "doc": "arduino_ref",
+       "section": "Serial.begin()"
+      },
+      {
+       "doc": "arduino_ref",
+       "section": "Serial.print()"
+      },
+      {
        "doc": "beej_c",
        "section": "Format Specifiers"
       },
