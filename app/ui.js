@@ -258,7 +258,8 @@
 
   // A link to the exact page of a reference document. The documents travel with the app (docs/), except in the single file.
   function docLink(label, url) {
-    if (window.ESP32TOUR_SINGLE) return h('span', { class: 'doc-name' }, label);
+    // single file: the documents are in the folder build next to it (dist/ESP32_Tour/docs), opened at the same page
+    if (window.ESP32TOUR_SINGLE) return h('a', { class: 'doc-link', href: /^[a-z]+:/i.test(url) ? url : (window.ESP32TOUR_DOCS_BASE || '') + url, target: '_blank', rel: 'noopener' }, label);
     return h('a', { class: 'doc-link', href: url, target: '_blank', rel: 'noopener', onclick: (e) => {
       if (window.PdfView && PdfView.wanted()) { e.preventDefault(); PdfView.open(url, label); }     // phones: inside the app, at that page
     } }, label);

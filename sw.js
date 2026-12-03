@@ -3,7 +3,7 @@
  * - Anything else (other origins, online links, POSTs): passed straight through, never touched or blocked.
  * - A new version waits until the app asks for it: at start, or when the person taps "Reload". Versions up to 0.7.1
  *   only had the message, so a new version takes over from them by itself. */
-const CACHE = 'esp32tour-v1.7.0';
+const CACHE = 'esp32tour-v1.8.1';
 const DOCS = 'esp32tour-docs-1';        // documents and PDF viewer: kept when the app is updated, not downloaded again
 const FILES = [
  "./",
@@ -42,6 +42,10 @@ const FILES = [
  "content/t3.l01.s09.js",
  "content/t3.l01.s10.js",
  "content/t3.l02.s01.js",
+ "content/t3.l02.s02.js",
+ "content/t3.l02.s03.js",
+ "content/t3.l02.s04.js",
+ "content/t3.l02.s05.js",
  "diagrams/aquanode-circuit.js",
  "diagrams/aquanode-messages.js",
  "diagrams/aquanode-modes.js",
@@ -53,15 +57,29 @@ const FILES = [
  "diagrams/bp-stepper.js",
  "diagrams/bp-tasks.js",
  "diagrams/bp-timeline.js",
+ "diagrams/cfg-bands.js",
+ "diagrams/cfg-dosing.js",
+ "diagrams/cfg-flags.js",
  "diagrams/cfg-include.js",
  "diagrams/cfg-map.js",
  "diagrams/cfg-tasks.js",
+ "diagrams/ds18b20-valid.js",
  "diagrams/esp32-pins.js",
+ "diagrams/float-circuit.js",
+ "diagrams/float-tank.js",
+ "diagrams/level-calls.js",
+ "diagrams/log-line.js",
+ "diagrams/log-path.js",
+ "diagrams/log-tasks.js",
+ "diagrams/ph-divider.js",
  "diagrams/pio-toolchain.js",
  "diagrams/q314-divider.js",
  "diagrams/q314-pins.js",
  "diagrams/q314-stage.js",
  "diagrams/safe-rig.js",
+ "diagrams/types-bits.js",
+ "diagrams/types-flow.js",
+ "diagrams/types-layout.js",
  "diagrams/velxio-bench.js",
  "figures/aquaponics-cycle.webp",
  "figures/aquaponics-parts.webp",
