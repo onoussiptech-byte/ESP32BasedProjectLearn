@@ -143,12 +143,14 @@ def load_figures():
 def firmware_code(c, where, b, taught):
     """Fill a code block from src/firmware: {"firmware": "src/main.cpp", "start": "text of the first line", "end": "... last line"}.
     The lessons can therefore never show code that differs from the firmware. Returns nothing; b gets code, lang, caption.
-    With "project": "basic" the file comes from src/basic_project/ (the basic project of 3.1.9 and 3.1.10) instead."""
+    With "project": "basic" the file comes from src/basic_project/ (the basic project of 3.1.9 and 3.1.10) instead, and with
+    "project": "templevel" from src/subprojects/temp_level/ (the subproject of 3.2.10, its own new files only)."""
     project = b.get("project", "aquanode")
-    if project not in ("aquanode", "basic"):
-        c.err(where, f"unknown project {project!r}: use 'aquanode' or 'basic'")
+    folders = {"aquanode": "firmware", "basic": "basic_project", "templevel": "subprojects/temp_level"}
+    if project not in folders:
+        c.err(where, f"unknown project {project!r}: use one of {', '.join(folders)}")
         return
-    f = SRC / ("basic_project" if project == "basic" else "firmware") / b["firmware"]
+    f = SRC / folders[project] / b["firmware"]
     if not f.is_file():
         c.err(where, f"{project} file not found: {b['firmware']}")
         return
@@ -162,15 +164,21 @@ def firmware_code(c, where, b, taught):
     if z is None:
         c.err(where, f"'end' not found after 'start' in {b['firmware']}")
         return
+    more = b.get("more", 0)                                  # optional: also the n lines after 'end' (a closing brace)
+    if not isinstance(more, int) or more < 0 or z + more >= len(lines):
+        c.err(where, f"'more' must be a small whole number that stays inside {b['firmware']}")
+        return
+    z += more
     if project == "aquanode":                                # the coverage note counts AquaNode only
         taught.setdefault(b["firmware"], set()).update(range(a, z + 1))
     b["code"] = "\n".join(lines[a:z + 1])
     b.setdefault("lang", "ini" if f.suffix == ".ini" else "cpp")
     b["caption"] = ({"en": f"{b['firmware']}, line {a + 1}", "fr": f"{b['firmware']}, ligne {a + 1}"} if a == z else
                     {"en": f"{b['firmware']}, lines {a + 1} to {z + 1}", "fr": f"{b['firmware']}, lignes {a + 1} à {z + 1}"})
-    if project == "basic":
-        b["caption"] = {"en": "BasicProject/" + b["caption"]["en"], "fr": "BasicProject/" + b["caption"]["fr"]}
-    for k in ("firmware", "start", "end", "project"):
+    prefix = {"basic": "BasicProject/", "templevel": "TempLevelControl/"}.get(project)
+    if prefix:
+        b["caption"] = {"en": prefix + b["caption"]["en"], "fr": prefix + b["caption"]["fr"]}
+    for k in ("firmware", "start", "end", "more", "project"):
         b.pop(k, None)
 
 

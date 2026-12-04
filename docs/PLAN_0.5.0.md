@@ -238,6 +238,31 @@ Serial, Serial.begin, Serial.print, Wire). velxio-user-guide.pdf was printed in 
 printed again in the light theme. Both keep their file names and bookmarks; pdf_index.py set the new page numbers.
 3.2.1 now cites Wire, 3.2.4 cites Serial.begin() and Serial.print(). The other documents were readable and on the right pages.
 
+## 8l. Sub-lessons 3.2.6 to 3.2.9 and the update mechanism (1.9.0)
+
+3.2.6 LevelSwitch debounce (bounce-timeline, debounce-states, debounce-rc); 3.2.7 SignalFilter.h (filter-plot, filter-chain,
+sort-network); 3.2.8 DS18B20 and 1-Wire (onewire-circuit, onewire-timing, ds18b20-transaction, ds18b20-register, velxio-standins);
+3.2.9 non-blocking TemperatureSensor.cpp (ds-pipeline, ds-states, velxio-standins). Velxio has no float switch and no
+DS18B20: Slide Switch on D27, NTC Temperature Sensor on D35, Slide Switch on D14 as "probe unplugged". New reference
+document docs/signals-sensors-buses-wikipedia.pdf (Wikipedia, CC BY-SA 4.0). Firmware quotes may add "more": n lines.
+All six sketches of these lessons compile with PlatformIO (espressif32@8.0.0, -Wall; the only warnings come from the
+OneWire library and an ESP-IDF header).
+Updates: sw.js always takes over at once (skipWaiting); pwa.js reloads when no quiz or field is in use, checks
+version.json (network only) at every opening, on return to the screen and when back online, and repairs a stuck
+service worker (unregister, clear app caches, keep documents) once per version.
+
+## 8m. Sub-lesson 3.2.10 "Temp and Level Control", the first subproject (2.0.0)
+
+8 teaching pages (course.json lesson_pages max raised to 8) and 8 questions. New PlatformIO project
+src/subprojects/temp_level (code blocks use "project": "templevel"): TempLevelLogic (pure C++), main.cpp with four
+FreeRTOS tasks, NtcTemperatureSensor.h for Velxio (USE_NTC_STANDIN). It reuses LevelSwitch, TemperatureSensor,
+LowSideSwitch, HeaterDriver and PumpDriver; it compiles in both configurations. A 12 V brushed DC motor of 370/385 size,
+chosen by measured criteria (0.1-0.5 A running, under 3 A stalled), stands in for the pump. Pictures from Wikimedia
+Commons (credits in Images/CREDITS-commons.json and in the captions). Diagrams: tlc-block, dc-motor-model,
+tlc-motor-vs-pump, tlc-circuit, tlc-modules, tlc-linking, pwm-softstart, tlc-hysteresis, tlc-tasks, tlc-velxio. The
+Wikipedia notes gained Brushed DC electric motor, Counter-electromotive force, Pulse-width modulation, Flyback diode and
+Bang-bang control.
+
 ## 9. Order of work
 
 1. Overview, Account, Settings, workspace switch, separate scores, recovery code removed, Tabs 3 and 4 with all titles (EN/FR).

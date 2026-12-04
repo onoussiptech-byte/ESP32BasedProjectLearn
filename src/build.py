@@ -35,7 +35,8 @@ APP = DIST / "ESP32_Tour"
 SINGLE = DIST / "ESP32_Tour_single.html"
 PAGES_BRANCH = "gh-appages"                               # the branch GitHub Pages serves
 # only the app's own files go to the phones: anything else sitting in the folder (docs, a saved copy...) stays out
-PAGES_KEEP = ("app", "content", "data", "diagrams", "figures", "fonts", "icons", "licenses", "pdfjs", "index.html", "manifest.webmanifest", "sw.js")
+PAGES_KEEP = ("app", "content", "data", "diagrams", "figures", "fonts", "icons", "licenses", "pdfjs", "index.html", "manifest.webmanifest", "sw.js",
+              "version.json")
 EMPTY_ACCOUNTS = 'window.ESP32TOUR_DATA={"format":1,"accounts":[],"deleted":[]};\n'
 
 ICONS = """cpu layout-dashboard book-open workflow user users user-plus log-in log-out settings languages
@@ -403,6 +404,9 @@ def build_folder(course, version, icons, course_js, prism, contents):
     sw = (SRC / "templates" / "sw.js").read_text(encoding="utf-8")
     sw = sw.replace("{{VERSION}}", version).replace("{{FILES}}", json.dumps(files, indent=1))
     (APP / "sw.js").write_text(sw, encoding="utf-8")
+    # Always read from the network (never cached by sw.js): lets an installed app notice a newer version even when
+    # its service worker is stuck (see pwa.js, checkVersion)
+    (APP / "version.json").write_text(json.dumps({"version": version}) + "\n", encoding="utf-8")
 
 
 def copy_plain(src, dst):

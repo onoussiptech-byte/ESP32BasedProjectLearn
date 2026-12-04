@@ -42,7 +42,7 @@ A one-page lesson is shown without the page stepper and without "Page 1 of 1".
 | `flow` | `items`: `{icon, title, text}` (2 to 6, drawn with arrows) |
 | `steps` | `items`: `{title, text}` (2 to 6, numbered) |
 | `code` | `lang` = `c cpp bash ini json markup powershell python plain`, `code`, optional `caption` |
-| `code` (from the firmware) | `firmware` = file of `src/firmware`, `start` = text found in its first line (only once in the file), `end` = text of the last line. The build copies the lines, so a lesson never differs from the firmware |
+| `code` (from the firmware) | `firmware` = file of `src/firmware`, `start` = text found in its first line (only once in the file), `end` = text of the last line, optional `more` = also copy that many lines after it (to end on a closing `}`). The build copies the lines, so a lesson never differs from the firmware |
 | `figure` | `name` (a picture of `src/references/figures.json`), `caption` |
 | `gallery` | `items`: `{name or icon, title, text, ref}` (2 to 12 components; `ref` = one source) |
 | `refs` | `items` = sources (as below): links to the exact page, placed next to the idea they explain |
@@ -66,7 +66,7 @@ If a title appears twice, add `"page": N`. If you have `pypdf` installed, the va
 heading really is on the page the index gives; when the index is wrong, add `"pdf_page": N` with the real page (done for 4.1.3).
 
 In tabs 3 and 4 every document link opens the PDF of `docs/` carried inside the app (no internet). Documents over 8 MB reach the phones as light copies (same pages, only the cited ones filled), so cite exact pages. Their sub-lessons have seven parts:
-1 why, 2 useful concepts, 3 code, 4 development, 5 PlatformIO, 6 pitfalls and safety, 7 conclusion, then the quiz (tab 3: 1 to 4 pages, tab 4: 1 page).
+1 why, 2 useful concepts, 3 code, 4 development, 5 PlatformIO, 6 pitfalls and safety, 7 conclusion, then the quiz (tab 3: 1 to 4 pages, up to 8 for a subproject such as 3.2.10; tab 4: 1 page).
 
 ## Questions (8 per sub-lesson, at least 4 different types, every `explain` required)
 

@@ -3,7 +3,7 @@
   "short_name": "ESP32 Tour",
   "long_name": {"en": "ESP32 Tutorial Guide: From Beginner to Professional",
                 "fr": "Guide tutoriel ESP32 : du débutant au professionnel"},
-  "version": "1.8.1",
+  "version": "2.0.0",
   "languages": ["en", "fr"],
   "arduino_core_taught": "3.3.x (what PlatformIO espressif32 installs); notes where 4.0 differs"
  },
@@ -11,7 +11,7 @@
   "password_min": 4,
   "sub_quiz": {"questions": 8, "failed_max": 3, "todo_max": 4, "done_min": 5},
   "final_quiz": {"questions": 20, "failed_max": 9, "todo_max": 11, "done_min": 12},
-  "lesson_pages": {"min": 1, "max": 4},
+  "lesson_pages": {"min": 1, "max": 8},
   "min_sublessons": 10,
   "question_types": ["single", "multi", "truefalse", "code_output", "fill_blank", "order"],
   "sub_quiz_min_types": 4,
@@ -144,7 +144,7 @@
      ["SignalFilter.h: median and average", "SignalFilter.h : médiane et moyenne"],
      ["The DS18B20: TemperatureSensor.h", "Le DS18B20 : TemperatureSensor.h"],
      ["TemperatureSensor.cpp: non-blocking reading", "TemperatureSensor.cpp : lecture non bloquante"],
-     ["Unplug tests and review", "Essais de débranchement et bilan"]]},
+     ["Temp and Level Control", "Contrôle de la température et du niveau"]]},
    {"id": "l03", "title": {"en": "pH, flow and simulation", "fr": "pH, débit et simulation"}, "sub_titles": [
      ["I²C and the ADS1115: Ads1115Bus.h", "L'I²C et l'ADS1115 : Ads1115Bus.h"],
      ["Ads1115Bus.cpp: reading volts", "Ads1115Bus.cpp : lire des volts"],

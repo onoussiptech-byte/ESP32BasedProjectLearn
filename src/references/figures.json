@@ -1106,6 +1106,53 @@
    },
    "w": 1100,
    "h": 619
+  },
+  "pump-drawing": {
+   "doc": "waterpump",
+   "file": "Pump_Datasheet.pdf",
+   "page": 1,
+   "box": [
+    0.08,
+    0.62,
+    0.97,
+    0.94
+   ],
+   "alt": {
+    "en": "Dimension drawing of the 12 V water pump: a pump head on the left, the round DC motor on the right, with its two terminals",
+    "fr": "Dessin coté de la pompe à eau 12 V : une tête de pompe à gauche, le moteur à courant continu rond à droite, avec ses deux bornes"
+   },
+   "w": 1100,
+   "h": 487
+  },
+  "dc-motor-370": {
+   "image": "commons-mabuchi-rk-370ca.jpg",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "A 370-size brushed DC motor (Mabuchi RK-370CA) with two wires and a small worm gear on its shaft",
+    "fr": "Un moteur à courant continu à balais de taille 370 (Mabuchi RK-370CA) avec deux fils et une petite vis sans fin sur l’arbre"
+   },
+   "w": 960,
+   "h": 540
+  },
+  "dc-motor-inside": {
+   "image": "commons-brushed-dc-motor-disassembled.jpg",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "A small brushed DC motor taken apart: end cap with the brushes, rotor with its copper windings and commutator, and the steel can with two magnets",
+    "fr": "Un petit moteur à courant continu à balais démonté : flasque avec les balais, rotor avec ses bobinages de cuivre et son collecteur, et la carcasse en acier avec deux aimants"
+   },
+   "w": 392,
+   "h": 262
   }
  }
 }

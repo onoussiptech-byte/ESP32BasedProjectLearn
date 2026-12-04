@@ -1,0 +1,1347 @@
+{
+ "id": "t3.l02.s06",
+ "summary": {
+  "en": "The debounce of the float switch, LevelSwitch::update(), line by line: why raw contacts bounce and waves move the float, sampling every 100 ms, a counter of identical samples with asymmetric limits (3 samples to LOW WATER, 30 back to OK), the two-state machine, who writes and who reads the atomic state, the safety reaction, and a test that measures the delays on the bench and in Velxio with a Slide Switch.",
+  "fr": "L’anti-rebond du flotteur, LevelSwitch::update(), ligne par ligne : pourquoi les contacts rebondissent et les vagues bougent le flotteur, l’échantillonnage toutes les 100 ms, un compteur d’échantillons identiques avec des limites asymétriques (3 échantillons vers EAU BASSE, 30 pour revenir à OK), la machine à deux états, qui écrit et qui lit l’état atomique, la réaction de sécurité, et un essai qui mesure les retards sur le banc et dans Velxio avec un Slide Switch."
+ },
+ "goals": [
+  {
+   "en": "Explain contact bounce, waves and noise, and why a single sample is never trusted.",
+   "fr": "Expliquer le rebond, les vagues et le bruit, et pourquoi on ne croit jamais un seul échantillon."
+  },
+  {
+   "en": "Read update() line by line and trace the counter for a sequence of samples.",
+   "fr": "Lire update() ligne par ligne et suivre le compteur pour une suite d’échantillons."
+  },
+  {
+   "en": "Justify the asymmetric limits and the single-writer, atomic design.",
+   "fr": "Justifier les limites asymétriques et la conception à un seul écrivain avec un état atomique."
+  },
+  {
+   "en": "Measure the 200 ms and 2900 ms delays in PlatformIO and in Velxio with a Slide Switch.",
+   "fr": "Mesurer les retards de 200 ms et 2900 ms dans PlatformIO et dans Velxio avec un Slide Switch."
+  }
+ ],
+ "pages": [
+  {
+   "id": "p1",
+   "title": {
+    "en": "Why a contact must be debounced",
+    "fr": "Pourquoi un contact doit être filtré (anti-rebond)"
+   },
+   "sources": [
+    {
+     "doc": "wiki_notes",
+     "section": "Contact bounce"
+    },
+    {
+     "doc": "wiki_notes",
+     "section": "Switch"
+    },
+    {
+     "doc": "datasheet",
+     "section": "5.3 DC Characteristics (3.3 V, 25 °C)"
+    },
+    {
+     "doc": "fao_aquaponics",
+     "section": "4.2.4 Water movement"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "why",
+     "text": {
+      "en": "1. Why the raw contact cannot be trusted",
+      "fr": "1. Pourquoi on ne peut pas croire le contact brut"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "In [[3.2.5|t3.l02.s05/p2#circuit]] the float switch became two wires, a pull-up and a pin: open = HIGH = level OK, closed = LOW = low water. If the safety task obeyed that pin directly, three things would fool it. **Contact bounce:** when the reed blades touch, they hit and spring apart a few times within milliseconds, so the pin flickers HIGH-LOW-HIGH before it settles. **Waves:** the pump stirs the water, so a float sitting near its switching point bobs up and down for a second or more. **Noise:** a long wire next to the 20 kHz pump wires can pick up short spikes. Obeyed blindly, the pump would be switched on and off many times a second: a stress for the pump, its MOSFET and the fish. The answer is **debouncing**: accept a new state only after the contact has *stayed* in it long enough.",
+      "fr": "En [[3.2.5|t3.l02.s05/p2#circuit]], le flotteur est devenu deux fils, un pull-up et une broche : ouvert = HIGH = niveau OK, fermé = LOW = eau basse. Si la tâche de sécurité obéissait directement à cette broche, trois choses la tromperaient. **Le rebond du contact :** quand les lames du reed se touchent, elles se heurtent et se séparent plusieurs fois en quelques millisecondes, si bien que la broche clignote HIGH-LOW-HIGH avant de se stabiliser. **Les vagues :** la pompe agite l’eau, donc un flotteur proche de son point de basculement monte et descend pendant une seconde ou plus. **Le bruit :** un long fil à côté des fils de la pompe à 20 kHz peut capter de courtes pointes. Obéies aveuglément, ces choses feraient marcher et arrêter la pompe plusieurs fois par seconde : une contrainte pour la pompe, son MOSFET et les poissons. La réponse est l’**anti-rebond** : n’accepter un nouvel état que si le contact y est *resté* assez longtemps."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "bounce-timeline",
+     "caption": {
+      "en": "What update() sees every 100 ms: the raw contact with a bounce and a wave, the counter and the accepted state. Tap a part.",
+      "fr": "Ce que voit update() toutes les 100 ms : le contact brut avec un rebond et une vague, le compteur et l’état accepté. Touchez une partie."
+     }
+    },
+    {
+     "type": "h",
+     "id": "concepts",
+     "text": {
+      "en": "2. Useful concepts",
+      "fr": "2. Notions utiles"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Idea",
+       "fr": "Notion"
+      },
+      {
+       "en": "What it means here",
+       "fr": "Ce que cela veut dire ici"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Sampling",
+        "fr": "Échantillonnage"
+       },
+       {
+        "en": "The pin is read at fixed moments, every 100 ms by the safety task, not continuously. A bounce of a few ms usually falls between two samples, or shows in only one.",
+        "fr": "La broche est lue à des moments fixes, toutes les 100 ms par la tâche de sécurité, pas en continu. Un rebond de quelques ms tombe en général entre deux échantillons, ou n’apparaît que dans un seul."
+       }
+      ],
+      [
+       {
+        "en": "Counter debounce",
+        "fr": "Anti-rebond par compteur"
+       },
+       {
+        "en": "Count how many samples in a row were identical. A new value is accepted only when the count reaches a limit. Any different sample restarts the count at 1.",
+        "fr": "Compter combien d’échantillons de suite étaient identiques. Une nouvelle valeur n’est acceptée que quand le compte atteint une limite. Tout échantillon différent remet le compte à 1."
+       }
+      ],
+      [
+       {
+        "en": "Asymmetric limits",
+        "fr": "Limites asymétriques"
+       },
+       {
+        "en": "Two limits, one per direction: **3** samples to go to LOW WATER (0.2 to 0.3 s, fast, because a dry pump is the danger), **30** samples to come back to OK (2.9 to 3 s, slow, so waves cannot cycle the pump). The safe direction always wins quickly.",
+        "fr": "Deux limites, une par direction : **3** échantillons pour passer en EAU BASSE (0,2 à 0,3 s, rapide, car une pompe à sec est le danger), **30** échantillons pour revenir à OK (2,9 à 3 s, lent, pour que les vagues ne fassent pas battre la pompe). La direction sûre l’emporte toujours vite."
+       }
+      ],
+      [
+       {
+        "en": "Time hysteresis",
+        "fr": "Hystérésis dans le temps"
+       },
+       {
+        "en": "Like the heater’s ±0.5 °C band of [[3.2.2|t3.l02.s02/p2#temp]], but in time: two different conditions to switch on and off stop an output from chattering at the boundary.",
+        "fr": "Comme la bande de ±0,5 °C du chauffage de [[3.2.2|t3.l02.s02/p2#temp]], mais dans le temps : deux conditions différentes pour allumer et éteindre empêchent une sortie de crépiter à la limite."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "diagram",
+     "name": "debounce-rc",
+     "caption": {
+      "en": "Hardware debounce (an RC filter, not fitted in AquaNode) compared with the software debounce AquaNode uses. Tap a part.",
+      "fr": "L’anti-rebond matériel (un filtre RC, non monté dans AquaNode) comparé à l’anti-rebond logiciel qu’utilise AquaNode. Touchez un composant."
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "Why software, not a capacitor",
+      "fr": "Pourquoi du logiciel, pas un condensateur"
+     },
+     "text": {
+      "en": "An RC filter smooths edges that last milliseconds. A wave that keeps the float down for half a second passes straight through it. The counter handles both, costs no part, and its limits are two numbers in `config.h` that the team can tune on the rig.",
+      "fr": "Un filtre RC lisse les fronts qui durent des millisecondes. Une vague qui garde le flotteur en bas une demi-seconde passe tout droit. Le compteur gère les deux, ne coûte aucun composant, et ses limites sont deux nombres dans `config.h` que l’équipe peut régler sur le banc."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "wiki_notes",
+       "section": "Contact bounce"
+      },
+      {
+       "doc": "datasheet",
+       "section": "5.3 DC Characteristics (3.3 V, 25 °C)"
+      },
+      {
+       "doc": "fao_aquaponics",
+       "section": "4.2.4 Water movement"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": {
+    "en": "The code: update() line by line",
+    "fr": "Le code : update() ligne par ligne"
+   },
+   "sources": [
+    {
+     "doc": "arduino_ref",
+     "section": "digitalRead()"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "std::atomic"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Fixed Width Integer Types"
+    },
+    {
+     "doc": "wiki_notes",
+     "section": "Contact bounce"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "settings",
+     "text": {
+      "en": "3. The code: the two limits",
+      "fr": "3. Le code : les deux limites"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The limits live in `config.h` (3.2.2), with the 100 ms period in their comments. Changing the reaction time means changing a number there, never the module:",
+      "fr": "Les limites vivent dans `config.h` (3.2.2), avec la période de 100 ms dans leurs commentaires. Changer le temps de réaction, c’est changer un nombre là-bas, jamais le module :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "include/config.h",
+     "start": "namespace level {",
+     "end": "}  // namespace level"
+    },
+    {
+     "type": "h",
+     "id": "sample",
+     "text": {
+      "en": "Step 1: sample and count",
+      "fr": "Étape 1 : échantillonner et compter"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO:** in `src/e1_sensors/LevelSwitch.cpp` of [[3.2.5|t3.l02.s05/p3#cpp]], below `begin()`, type `update()`. **Velxio:** the same in the `LevelSwitch.cpp` tab. The first half reads the contact and updates the counter:",
+      "fr": "**PlatformIO :** dans `src/e1_sensors/LevelSwitch.cpp` de [[3.2.5|t3.l02.s05/p3#cpp]], sous `begin()`, tapez `update()`. **Velxio :** la même chose dans l’onglet `LevelSwitch.cpp`. La première moitié lit le contact et met le compteur à jour :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e1_sensors/LevelSwitch.cpp",
+     "start": "void LevelSwitch::update() {",
+     "end": "sameCount_ = 1;",
+     "more": 1
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Line",
+       "fr": "Ligne"
+      },
+      {
+       "en": "Why",
+       "fr": "Pourquoi"
+      }
+     ],
+     "rows": [
+      [
+       "`const bool raw = readRaw();`",
+       {
+        "en": "The only pin read, through the private helper of 3.2.5: `true` = HIGH = open = level OK.",
+        "fr": "La seule lecture de broche, par l’aide privée de 3.2.5 : `true` = HIGH = ouvert = niveau OK."
+       }
+      ],
+      [
+       "`if (raw == lastRaw_)`",
+       {
+        "en": "The same value as the previous sample: the contact has held still for one more step.",
+        "fr": "La même valeur qu’à l’échantillon précédent : le contact est resté immobile un pas de plus."
+       }
+      ],
+      [
+       "`if (sameCount_ < 255)`",
+       {
+        "en": "`sameCount_` is a `uint8_t` (0 to 255). Without this test, 256 identical samples (25.6 s) would wrap it to 0 and look like a fresh change.",
+        "fr": "`sameCount_` est un `uint8_t` (0 à 255). Sans ce test, 256 échantillons identiques (25,6 s) le feraient revenir à 0, comme un changement neuf."
+       }
+      ],
+      [
+       "`lastRaw_ = raw; sameCount_ = 1;`",
+       {
+        "en": "A different value: remember it and restart counting. This sample already counts as the first of the new run.",
+        "fr": "Une valeur différente : la retenir et recompter. Cet échantillon compte déjà comme le premier de la nouvelle série."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "accept",
+     "text": {
+      "en": "Step 2: accept the state",
+      "fr": "Étape 2 : accepter l’état"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The second half chooses the limit for the direction the contact is going, and accepts the state only when the run is long enough:",
+      "fr": "La seconde moitié choisit la limite selon la direction que prend le contact, et n’accepte l’état que si la série est assez longue :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e1_sensors/LevelSwitch.cpp",
+     "start": "const uint8_t needed = raw ?",
+     "end": "stableOk_.store(raw);",
+     "more": 2
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The trace below follows the samples of the drawing on page 1, computed with exactly this rule (the counter starts at 5 because the contact had been open for a while):",
+      "fr": "La trace ci-dessous suit les échantillons du dessin de la page 1, calculée avec exactement cette règle (le compteur part de 5 car le contact était ouvert depuis un moment) :"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Time",
+       "fr": "Temps"
+      },
+      {
+       "en": "raw",
+       "fr": "brut"
+      },
+      {
+       "en": "What happens",
+       "fr": "Ce qui se passe"
+      },
+      {
+       "en": "sameCount_",
+       "fr": "sameCount_"
+      },
+      {
+       "en": "needed",
+       "fr": "needed"
+      },
+      {
+       "en": "stableOk_",
+       "fr": "stableOk_"
+      }
+     ],
+     "rows": [
+      [
+       "0 ms",
+       "HIGH",
+       {
+        "en": "same as before: +1",
+        "fr": "identique : +1"
+       },
+       "6",
+       "30",
+       {
+        "en": "OK",
+        "fr": "OK"
+       }
+      ],
+      [
+       "100 ms",
+       "HIGH",
+       {
+        "en": "same as before: +1",
+        "fr": "identique : +1"
+       },
+       "7",
+       "30",
+       {
+        "en": "OK",
+        "fr": "OK"
+       }
+      ],
+      [
+       "200 ms",
+       "LOW",
+       {
+        "en": "changed: restart at 1",
+        "fr": "changé : repart à 1"
+       },
+       "1",
+       "3",
+       {
+        "en": "OK",
+        "fr": "OK"
+       }
+      ],
+      [
+       "300 ms",
+       "HIGH",
+       {
+        "en": "changed: restart at 1",
+        "fr": "changé : repart à 1"
+       },
+       "1",
+       "30",
+       {
+        "en": "OK",
+        "fr": "OK"
+       }
+      ],
+      [
+       "400 ms",
+       "LOW",
+       {
+        "en": "changed: restart at 1",
+        "fr": "changé : repart à 1"
+       },
+       "1",
+       "3",
+       {
+        "en": "OK",
+        "fr": "OK"
+       }
+      ],
+      [
+       "500 ms",
+       "LOW",
+       {
+        "en": "same as before: +1",
+        "fr": "identique : +1"
+       },
+       "2",
+       "3",
+       {
+        "en": "OK",
+        "fr": "OK"
+       }
+      ],
+      [
+       "600 ms",
+       "LOW",
+       {
+        "en": "same as before: +1",
+        "fr": "identique : +1"
+       },
+       "3",
+       "3",
+       {
+        "en": "LOW WATER",
+        "fr": "EAU BASSE"
+       }
+      ],
+      [
+       "700 ms",
+       "LOW",
+       {
+        "en": "same as before: +1",
+        "fr": "identique : +1"
+       },
+       "4",
+       "3",
+       {
+        "en": "LOW WATER",
+        "fr": "EAU BASSE"
+       }
+      ],
+      [
+       "800 ms",
+       "LOW",
+       {
+        "en": "same as before: +1",
+        "fr": "identique : +1"
+       },
+       "5",
+       "3",
+       {
+        "en": "LOW WATER",
+        "fr": "EAU BASSE"
+       }
+      ],
+      [
+       "900 ms",
+       "HIGH",
+       {
+        "en": "changed: restart at 1",
+        "fr": "changé : repart à 1"
+       },
+       "1",
+       "30",
+       {
+        "en": "LOW WATER",
+        "fr": "EAU BASSE"
+       }
+      ],
+      [
+       "1000 ms",
+       "LOW",
+       {
+        "en": "changed: restart at 1",
+        "fr": "changé : repart à 1"
+       },
+       "1",
+       "3",
+       {
+        "en": "LOW WATER",
+        "fr": "EAU BASSE"
+       }
+      ],
+      [
+       "1100 ms",
+       "LOW",
+       {
+        "en": "same as before: +1",
+        "fr": "identique : +1"
+       },
+       "2",
+       "3",
+       {
+        "en": "LOW WATER",
+        "fr": "EAU BASSE"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": {
+      "en": "0.2 to 0.3 s, not exactly 0.3 s",
+      "fr": "0,2 à 0,3 s, pas exactement 0,3 s"
+     },
+     "text": {
+      "en": "The first LOW sample already counts as 1, so the third LOW sample (two periods later, 200 ms) accepts LOW WATER. The contact can close anywhere between two samples, which adds up to 100 ms. The comment in `config.h` rounds it to \"about 0.3 s\": both are well under the 1 s target of plan E1.",
+      "fr": "Le premier échantillon LOW compte déjà 1, donc le troisième échantillon LOW (deux périodes plus tard, 200 ms) accepte EAU BASSE. Le contact peut se fermer n’importe où entre deux échantillons, ce qui ajoute jusqu’à 100 ms. Le commentaire de `config.h` l’arrondit à « environ 0,3 s » : les deux sont bien sous l’objectif de 1 s du plan E1."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "arduino_ref",
+       "section": "digitalRead()"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Fixed Width Integer Types"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "std::atomic"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": {
+    "en": "The state machine, the tasks and the safety reaction",
+    "fr": "La machine à états, les tâches et la réaction de sécurité"
+   },
+   "sources": [
+    {
+     "doc": "cpp_ref",
+     "section": "std::atomic"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "8 Resource Management"
+    },
+    {
+     "doc": "freertos_book",
+     "section": "4.5 Task Priorities"
+    },
+    {
+     "doc": "idf",
+     "section": "Task Watchdog Timer (TWDT)"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "states",
+     "text": {
+      "en": "Two states, two doors",
+      "fr": "Deux états, deux portes"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Seen from outside, `LevelSwitch` is a machine with two states and two doors between them, each with its own counter limit. Nothing else can change the state: not a single sample, not a reset of the counter, not another task.",
+      "fr": "Vu de l’extérieur, `LevelSwitch` est une machine à deux états avec deux portes entre eux, chacune avec sa propre limite de compteur. Rien d’autre ne peut changer l’état : ni un échantillon isolé, ni une remise à zéro du compteur, ni une autre tâche."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "debounce-states",
+     "caption": {
+      "en": "The two states of LevelSwitch and the two doors between them. Tap a state or an arrow.",
+      "fr": "Les deux états de LevelSwitch et les deux portes entre eux. Touchez un état ou une flèche."
+     }
+    },
+    {
+     "type": "h",
+     "id": "tasks",
+     "text": {
+      "en": "Who writes, who reads",
+      "fr": "Qui écrit, qui lit"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** `update()` is called by **one** task only: the safety task, priority 5, every 100 ms ([[3.2.1|t3.l02.s01/p3#tasks]]). So `lastRaw_` and `sameCount_` are touched by a single task and need no protection. `stableOk_` is different: the safety task writes it, and the sensing task (every second, to fill the snapshot for the phone) and `SafetyManager` read it. A plain `bool` could in theory be read while another core writes it; `std::atomic<bool>` makes every `store()` and `load()` indivisible and visible to the other core, with no mutex and no waiting. That matters in the 100 ms safety task, which must never block.",
+      "fr": "**D’abord les notions.** `update()` est appelée par **une seule** tâche : la tâche de sécurité, priorité 5, toutes les 100 ms ([[3.2.1|t3.l02.s01/p3#tasks]]). Donc `lastRaw_` et `sameCount_` sont touchés par une seule tâche et n’ont besoin d’aucune protection. `stableOk_` est différent : la tâche de sécurité l’écrit, et la tâche de mesure (chaque seconde, pour remplir l’instantané destiné au téléphone) et `SafetyManager` le lisent. Un simple `bool` pourrait en théorie être lu pendant que l’autre cœur l’écrit ; `std::atomic<bool>` rend chaque `store()` et `load()` indivisible et visible par l’autre cœur, sans mutex et sans attente. Cela compte dans la tâche de sécurité de 100 ms, qui ne doit jamais se bloquer."
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e2_core/SensorManager.cpp",
+     "start": "void pollFastInputs() {",
+     "end": "return g_level.levelOK();",
+     "more": 1
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "And the reader at the end of the chain, `SafetyManager`, turns the debounced level into the ICD reaction in the same 100 ms cycle:",
+      "fr": "Et le lecteur au bout de la chaîne, `SafetyManager`, transforme le niveau filtré en réaction de l’ICD dans le même cycle de 100 ms :"
+     }
+    },
+    {
+     "type": "code",
+     "firmware": "src/e2_core/SafetyManager.cpp",
+     "start": "SensorManager::pollFastInputs();",
+     "end": "SystemState::setAlarm(alarmbit::LOW_WATER, lowWater);"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Moment",
+       "fr": "Moment"
+      },
+      {
+       "en": "Total time from the contact closing",
+       "fr": "Temps total depuis la fermeture du contact"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Contact closes",
+        "fr": "Le contact se ferme"
+       },
+       "0 ms"
+      ],
+      [
+       {
+        "en": "First LOW sample",
+        "fr": "Premier échantillon LOW"
+       },
+       {
+        "en": "0 to 100 ms (the next safety cycle)",
+        "fr": "0 à 100 ms (le prochain cycle de sécurité)"
+       }
+      ],
+      [
+       {
+        "en": "LOW WATER accepted",
+        "fr": "EAU BASSE acceptée"
+       },
+       {
+        "en": "200 to 300 ms",
+        "fr": "200 à 300 ms"
+       }
+      ],
+      [
+       {
+        "en": "Pump, dosing and heater OFF",
+        "fr": "Pompe, dosage et chauffage OFF"
+       },
+       {
+        "en": "same safety cycle: `OutputManager::service()` runs at its end",
+        "fr": "même cycle de sécurité : `OutputManager::service()` s’exécute à sa fin"
+       }
+      ],
+      [
+       {
+        "en": "Phone shows `\"level\":0` and `LOW_WATER`",
+        "fr": "Le téléphone affiche `\"level\":0` et `LOW_WATER`"
+       },
+       {
+        "en": "within the next status second",
+        "fr": "dans la seconde d’état suivante"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": {
+      "en": "Do not slow the safety task",
+      "fr": "Ne ralentissez pas la tâche de sécurité"
+     },
+     "text": {
+      "en": "The 0.2 to 0.3 s reaction assumes `update()` runs every 100 ms. Anything that blocks the safety task (a `delay()`, a long log line, waiting for a mutex) stretches it, and the 5 s watchdog resets the board if it ever stops. Keep `update()` as it is: a pin read, two comparisons, one atomic store.",
+      "fr": "La réaction de 0,2 à 0,3 s suppose que `update()` tourne toutes les 100 ms. Tout ce qui bloque la tâche de sécurité (un `delay()`, une longue ligne de journal, l’attente d’un mutex) l’allonge, et le chien de garde de 5 s redémarre la carte si elle s’arrête. Gardez `update()` telle quelle : une lecture de broche, deux comparaisons, une écriture atomique."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "cpp_ref",
+       "section": "std::atomic"
+      },
+      {
+       "doc": "freertos_book",
+       "section": "8 Resource Management"
+      },
+      {
+       "doc": "idf",
+       "section": "Task Watchdog Timer (TWDT)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "title": {
+    "en": "Watch the debounce in PlatformIO and Velxio, pitfalls and conclusion",
+    "fr": "Observer l’anti-rebond dans PlatformIO et Velxio, pièges et conclusion"
+   },
+   "sources": [
+    {
+     "doc": "pio_docs",
+     "section": "pio device monitor"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Part inspector"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Pushbutton"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Serial monitor"
+    },
+    {
+     "doc": "floatswitch",
+     "section": "Technical specifications"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "development",
+     "text": {
+      "en": "4. Development: measure the delay",
+      "fr": "4. Développement : mesurer le retard"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "This temporary `main.cpp` runs the real module exactly like the safety task (one `update()` every 100 ms, no `delay()`) and, for the test only, also reads the raw pin to print **when** the contact changed and **how long** the debounce took.",
+      "fr": "Ce `main.cpp` provisoire fait tourner le vrai module exactement comme la tâche de sécurité (un `update()` toutes les 100 ms, sans `delay()`) et, pour l’essai seulement, lit aussi la broche brute pour afficher **quand** le contact a changé et **combien de temps** l’anti-rebond a pris."
+     }
+    },
+    {
+     "type": "code",
+     "lang": "cpp",
+     "caption": {
+      "en": "src/main.cpp (PlatformIO) or sketch.ino (Velxio), temporary",
+      "fr": "src/main.cpp (PlatformIO) ou sketch.ino (Velxio), provisoire"
+     },
+     "code": "﻿// main.cpp - watch the debounce of LevelSwitch at work (lesson 3.2.6)\n#include <Arduino.h>\n#include \"config.h\"                    // cfg::pins::FLOAT_SWITCH\n#include \"logger.h\"                    // LOGI, LOGW\n#include \"e1_sensors/LevelSwitch.h\"    // Velxio: #include \"LevelSwitch.h\"\n\nnamespace {\nLevelSwitch level;                     // the module under test\nuint32_t lastStepMs = 0;               // time of the last 100 ms step\nuint32_t rawChangedMs = 0;             // when the raw contact last changed\nint lastRaw = -1;                      // last raw value printed\nbool lastOk = true;                    // last debounced value printed\n}  // namespace\n\nvoid setup() {\n  Serial.begin(115200);\n  level.begin();                       // pull-up on, first state accepted at once\n  lastOk = level.levelOK().value;\n}\n\nvoid loop() {\n  const uint32_t now = millis();\n  if (now - lastStepMs < 100) return;  // one step every 100 ms, like the safety task\n  lastStepMs = now;\n  // Test only: the raw pin is read here to SHOW the bounce. AquaNode code never reads raw pins outside the module.\n  const int raw = digitalRead(cfg::pins::FLOAT_SWITCH);\n  level.update();                      // one debounce step\n  const bool ok = level.levelOK().value;\n  if (raw != lastRaw) {\n    LOGI(\"TEST\", \"raw contact %s\", raw == HIGH ? \"open (HIGH)\" : \"closed (LOW)\");\n    lastRaw = raw;\n    rawChangedMs = now;\n  }\n  if (ok != lastOk) {\n    LOGW(\"TEST\", \"debounced level %s, %lu ms after the raw change\", ok ? \"OK\" : \"LOW WATER\",\n         (unsigned long)(now - rawChangedMs));\n    lastOk = ok;\n  }\n}\n"
+    },
+    {
+     "type": "h",
+     "id": "platformio",
+     "text": {
+      "en": "5. In PlatformIO and in Velxio",
+      "fr": "5. Dans PlatformIO et dans Velxio"
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "PlatformIO",
+        "fr": "PlatformIO"
+       },
+       "text": {
+        "en": "Files of 3.2.5 (`config.h`, `types.h`, `logger.h`, `src/e1_sensors/LevelSwitch.h/.cpp` with `update()`), this sketch in `src/main.cpp`. Float switch on D27 and GND. ✓, →, monitor, **EN**.",
+        "fr": "Fichiers de 3.2.5 (`config.h`, `types.h`, `logger.h`, `src/e1_sensors/LevelSwitch.h/.cpp` avec `update()`), ce croquis dans `src/main.cpp`. Flotteur sur D27 et GND. ✓, →, moniteur, **EN**."
+       }
+      },
+      {
+       "title": {
+        "en": "Velxio wiring",
+        "fr": "Câblage Velxio"
+       },
+       "text": {
+        "en": "Velxio has no float switch: add a **Slide Switch**. Its middle pin (2) to **D27**, pin 1 to **GND**. It stays where you put it, like a float. If sliding changes nothing, move the GND wire to pin 3.",
+        "fr": "Velxio n’a pas de flotteur : ajoutez un **Slide Switch**. Sa broche du milieu (2) vers **D27**, la broche 1 vers **GND**. Il reste là où on le met, comme un flotteur. Si glisser ne change rien, déplacez le fil GND sur la broche 3."
+       }
+      },
+      {
+       "title": {
+        "en": "Velxio files",
+        "fr": "Fichiers Velxio"
+       },
+       "text": {
+        "en": "Tabs `config.h`, `types.h`, `logger.h`, `LevelSwitch.h`, `LevelSwitch.cpp` (first include changed to `\"LevelSwitch.h\"`), the sketch in `sketch.ino` with `#include \"LevelSwitch.h\"`. **Compile**, **Run**, **Serial**.",
+        "fr": "Onglets `config.h`, `types.h`, `logger.h`, `LevelSwitch.h`, `LevelSwitch.cpp` (première inclusion changée en `\"LevelSwitch.h\"`), le croquis dans `sketch.ino` avec `#include \"LevelSwitch.h\"`. **Compile**, **Run**, **Serial**."
+       }
+      },
+      {
+       "title": {
+        "en": "Try the bounce",
+        "fr": "Essayer le rebond"
+       },
+       "text": {
+        "en": "Slide to GND: LOW WATER after 200 ms. Slide back: OK after 2900 ms. Then add a **Pushbutton** in parallel (D27 to GND) and tap it briefly while the switch is open: a tap shorter than 200 ms never reaches the debounced state.",
+        "fr": "Glissez vers GND : EAU BASSE après 200 ms. Revenez : OK après 2900 ms. Ajoutez ensuite un **Pushbutton** en parallèle (D27 vers GND) et appuyez brièvement pendant que l’interrupteur est ouvert : un appui de moins de 200 ms n’atteint jamais l’état filtré."
+       }
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "lang": "plain",
+     "caption": {
+      "en": "Monitor: switch closed at about 4.1 s, opened at about 9.5 s (times are examples; the two delays are always 200 and 2900 ms)",
+      "fr": "Moniteur : interrupteur fermé vers 4,1 s, ouvert vers 9,5 s (temps d’exemple ; les deux retards valent toujours 200 et 2900 ms)"
+     },
+     "code": "[      47] I LEVEL   : float switch on GPIO27: OK\n[     100] I TEST    : raw contact open (HIGH)\n[    4100] I TEST    : raw contact closed (LOW)\n[    4300] W TEST    : debounced level LOW WATER, 200 ms after the raw change\n[    9500] I TEST    : raw contact open (HIGH)\n[   12400] W TEST    : debounced level OK, 2900 ms after the raw change"
+    },
+    {
+     "type": "h",
+     "id": "pitfalls",
+     "text": {
+      "en": "6. Pitfalls",
+      "fr": "6. Pièges"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Sign",
+       "fr": "Signe"
+      },
+      {
+       "en": "Cause and fix",
+       "fr": "Cause et correction"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "LOW WATER after 2.9 s, OK after 0.2 s",
+        "fr": "EAU BASSE après 2,9 s, OK après 0,2 s"
+       },
+       {
+        "en": "The two limits were swapped in `needed`. Fast must be the LOW (`!raw`) direction.",
+        "fr": "Les deux limites ont été inversées dans `needed`. Le côté rapide doit être LOW (`!raw`)."
+       }
+      ],
+      [
+       {
+        "en": "A long low-water spell looks like a new change after 25.6 s",
+        "fr": "Une longue période d’eau basse ressemble à un nouveau changement après 25,6 s"
+       },
+       {
+        "en": "The `< 255` guard was removed and the `uint8_t` counter wrapped to 0. Keep it.",
+        "fr": "La garde `< 255` a été supprimée et le compteur `uint8_t` est revenu à 0. Gardez-la."
+       }
+      ],
+      [
+       {
+        "en": "The board boots with low water but says OK for 0.2 s",
+        "fr": "La carte démarre avec l’eau basse mais dit OK pendant 0,2 s"
+       },
+       {
+        "en": "`begin()` must accept the first sample at once (`stableOk_.store(lastRaw_)`), as in 3.2.5. Do not start from `true`.",
+        "fr": "`begin()` doit accepter le premier échantillon tout de suite (`stableOk_.store(lastRaw_)`), comme en 3.2.5. Ne partez pas de `true`."
+       }
+      ],
+      [
+       {
+        "en": "The delays are much longer than 0.2 / 2.9 s",
+        "fr": "Les retards sont bien plus longs que 0,2 / 2,9 s"
+       },
+       {
+        "en": "`update()` is not called every 100 ms (a `delay()` or a slow task). The counts are samples, not milliseconds.",
+        "fr": "`update()` n’est pas appelée toutes les 100 ms (un `delay()` ou une tâche lente). Les comptes sont des échantillons, pas des millisecondes."
+       }
+      ],
+      [
+       {
+        "en": "`update()` called from two tasks",
+        "fr": "`update()` appelée depuis deux tâches"
+       },
+       {
+        "en": "`lastRaw_` and `sameCount_` are not protected: two writers corrupt the count. One writer only, the safety task.",
+        "fr": "`lastRaw_` et `sameCount_` ne sont pas protégés : deux écrivains faussent le compte. Un seul écrivain, la tâche de sécurité."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "velxio_docs",
+       "section": "Part inspector"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Serial monitor"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "pio device monitor"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "conclusion",
+     "text": {
+      "en": "7. Conclusion",
+      "fr": "7. Conclusion"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "en": "Raw contacts bounce, waves move the float and long wires pick up spikes: never act on a single sample.",
+       "fr": "Les contacts bruts rebondissent, les vagues bougent le flotteur et les longs fils captent des pointes : ne jamais agir sur un seul échantillon."
+      },
+      {
+       "en": "`update()` samples every 100 ms and counts identical samples; any change restarts the count; the `uint8_t` counter is kept from wrapping.",
+       "fr": "`update()` échantillonne toutes les 100 ms et compte les échantillons identiques ; tout changement remet le compte à zéro ; le compteur `uint8_t` est empêché de revenir à 0."
+      },
+      {
+       "en": "Asymmetric limits: 3 samples to LOW WATER (0.2–0.3 s, safe and fast), 30 to OK (2.9–3 s, no pump cycling on waves).",
+       "fr": "Limites asymétriques : 3 échantillons vers EAU BASSE (0,2–0,3 s, sûr et rapide), 30 vers OK (2,9–3 s, pas de battement de pompe sur les vagues)."
+      },
+      {
+       "en": "One writer task, an atomic state for the readers, and a test that measures the delays on the bench and in Velxio with a Slide Switch.",
+       "fr": "Une seule tâche qui écrit, un état atomique pour les lecteurs, et un essai qui mesure les retards sur le banc et dans Velxio avec un Slide Switch."
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Next, in 3.2.7, the other way of cleaning a signal: `SignalFilter.h`, the median and the average used for pH, temperature and flow.",
+      "fr": "Ensuite, en 3.2.7, l’autre façon de nettoyer un signal : `SignalFilter.h`, la médiane et la moyenne utilisées pour le pH, la température et le débit."
+     }
+    }
+   ]
+  }
+ ],
+ "quiz": {
+  "questions": [
+   {
+    "id": "q1",
+    "type": "single",
+    "diagram": {
+     "name": "bounce-timeline",
+     "caption": {
+      "en": "The debounce over time.",
+      "fr": "L’anti-rebond dans le temps."
+     }
+    },
+    "prompt": {
+     "en": "The contact goes LOW for one single sample, then back to HIGH. What happens to stableOk_?",
+     "fr": "Le contact passe à LOW pendant un seul échantillon, puis revient à HIGH. Que devient stableOk_ ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "Nothing: one LOW sample is far from the 3 needed",
+       "fr": "Rien : un échantillon LOW est loin des 3 nécessaires"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "It goes to LOW WATER for 100 ms",
+       "fr": "Il passe à EAU BASSE pendant 100 ms"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "It goes to LOW WATER for 3 s",
+       "fr": "Il passe à EAU BASSE pendant 3 s"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "The board resets",
+       "fr": "La carte redémarre"
+      }
+     }
+    ],
+    "explain": {
+     "en": "The counter restarts at 1 on the LOW sample and again at 1 on the next HIGH: the debounced state never changes.",
+     "fr": "Le compteur repart à 1 sur l’échantillon LOW et de nouveau à 1 sur le HIGH suivant : l’état filtré ne change jamais."
+    }
+   },
+   {
+    "id": "q2",
+    "type": "truefalse",
+    "answer": false,
+    "prompt": {
+     "en": "lastRaw_ and sameCount_ must be std::atomic because several tasks use them.",
+     "fr": "lastRaw_ et sameCount_ doivent être std::atomic car plusieurs tâches les utilisent."
+    },
+    "explain": {
+     "en": "False. Only the safety task calls update(), the only place they are used. stableOk_ is atomic because other tasks read it.",
+     "fr": "Faux. Seule la tâche de sécurité appelle update(), le seul endroit où ils servent. stableOk_ est atomique car d’autres tâches le lisent."
+    }
+   },
+   {
+    "id": "q3",
+    "type": "code_output",
+    "prompt": {
+     "en": "update() runs every 100 ms. The contact has been HIGH for a long time, then these samples arrive. On which sample is LOW WATER accepted?",
+     "fr": "update() tourne toutes les 100 ms. Le contact est HIGH depuis longtemps, puis ces échantillons arrivent. À quel échantillon EAU BASSE est-elle acceptée ?"
+    },
+    "code": {
+     "lang": "plain",
+     "text": "sample:  1    2    3    4    5    6\nraw:     LOW  HIGH LOW  LOW  LOW  LOW"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "Sample 5",
+       "fr": "Échantillon 5"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "Sample 3",
+       "fr": "Échantillon 3"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "Sample 1",
+       "fr": "Échantillon 1"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Sample 6",
+       "fr": "Échantillon 6"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Sample 2 (HIGH) breaks the first run. The new run starts at sample 3 (count 1), reaches 2 at sample 4 and 3 at sample 5: accepted.",
+     "fr": "L’échantillon 2 (HIGH) casse la première série. La nouvelle série commence à l’échantillon 3 (compte 1), atteint 2 à l’échantillon 4 et 3 à l’échantillon 5 : acceptée."
+    }
+   },
+   {
+    "id": "q4",
+    "type": "multi",
+    "diagram": {
+     "name": "debounce-states",
+     "caption": {
+      "en": "The two states.",
+      "fr": "Les deux états."
+     }
+    },
+    "prompt": {
+     "en": "Which statements about the two limits are true? Choose all that apply.",
+     "fr": "Quelles affirmations sur les deux limites sont vraies ? Choisissez toutes les bonnes réponses."
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "Going to LOW WATER needs 3 identical samples",
+       "fr": "Passer en EAU BASSE demande 3 échantillons identiques"
+      }
+     },
+     {
+      "id": "b",
+      "correct": true,
+      "text": {
+       "en": "Coming back to OK needs 30 identical samples",
+       "fr": "Revenir à OK demande 30 échantillons identiques"
+      }
+     },
+     {
+      "id": "c",
+      "correct": true,
+      "text": {
+       "en": "The fast direction is the safe one: stop the pump",
+       "fr": "La direction rapide est la sûre : arrêter la pompe"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Both limits are 3 samples",
+       "fr": "Les deux limites valent 3 échantillons"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "The limits are in milliseconds",
+       "fr": "Les limites sont en millisecondes"
+      }
+     }
+    ],
+    "explain": {
+     "en": "DEBOUNCE_SAMPLES = 3 and RECOVER_SAMPLES = 30, counted in samples of 100 ms: fast to protect, slow to release.",
+     "fr": "DEBOUNCE_SAMPLES = 3 et RECOVER_SAMPLES = 30, comptés en échantillons de 100 ms : rapide pour protéger, lent pour relâcher."
+    }
+   },
+   {
+    "id": "q5",
+    "type": "fill_blank",
+    "prompt": {
+     "en": "Complete the description of update() by tapping a word for each blank.",
+     "fr": "Complétez la description de update() en touchant un mot pour chaque trou."
+    },
+    "template": {
+     "en": "A different sample sets sameCount_ to {1}; the counter stops at {2} so it cannot wrap; the new state is accepted with {3}; update() is called by the {4} task only.",
+     "fr": "Un échantillon différent met sameCount_ à {1} ; le compteur s’arrête à {2} pour ne pas revenir à 0 ; le nouvel état est accepté avec {3} ; update() est appelée par la seule tâche {4}."
+    },
+    "choices": [
+     {
+      "id": "one",
+      "text": {
+       "en": "1",
+       "fr": "1"
+      }
+     },
+     {
+      "id": "max",
+      "text": {
+       "en": "255",
+       "fr": "255"
+      }
+     },
+     {
+      "id": "st",
+      "text": {
+       "en": "stableOk_.store()",
+       "fr": "stableOk_.store()"
+      }
+     },
+     {
+      "id": "sf",
+      "text": {
+       "en": "safety",
+       "fr": "sécurité"
+      }
+     },
+     {
+      "id": "zero",
+      "text": {
+       "en": "0",
+       "fr": "0"
+      }
+     },
+     {
+      "id": "cm",
+      "text": {
+       "en": "comms",
+       "fr": "comms"
+      }
+     }
+    ],
+    "blanks": {
+     "1": "one",
+     "2": "max",
+     "3": "st",
+     "4": "sf"
+    },
+    "explain": {
+     "en": "The changing sample is the first of the new run; 255 is the top of a uint8_t; the atomic store publishes the state; one writer, the safety task.",
+     "fr": "L’échantillon qui change est le premier de la nouvelle série ; 255 est le maximum d’un uint8_t ; l’écriture atomique publie l’état ; un seul écrivain, la tâche de sécurité."
+    }
+   },
+   {
+    "id": "q6",
+    "type": "single",
+    "diagram": {
+     "name": "debounce-rc",
+     "caption": {
+      "en": "Hardware or software debounce.",
+      "fr": "Anti-rebond matériel ou logiciel."
+     }
+    },
+    "prompt": {
+     "en": "Why does AquaNode use a counter instead of an RC filter on the float switch line?",
+     "fr": "Pourquoi AquaNode utilise-t-il un compteur au lieu d’un filtre RC sur la ligne du flotteur ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "The counter also ignores waves lasting hundreds of ms, needs no parts and is tuned in config.h",
+       "fr": "Le compteur ignore aussi les vagues de plusieurs centaines de ms, ne demande aucun composant et se règle dans config.h"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "An RC filter cannot work with a pull-up",
+       "fr": "Un filtre RC ne peut pas marcher avec un pull-up"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "Capacitors are not allowed near water",
+       "fr": "Les condensateurs sont interdits près de l’eau"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "The ESP32 cannot read a slow edge",
+       "fr": "L’ESP32 ne peut pas lire un front lent"
+      }
+     }
+    ],
+    "explain": {
+     "en": "An RC filter only smooths millisecond bounce; the counter handles bounce and waves, and its limits are numbers, not parts.",
+     "fr": "Un filtre RC ne lisse que les rebonds de quelques millisecondes ; le compteur gère rebonds et vagues, et ses limites sont des nombres, pas des composants."
+    }
+   },
+   {
+    "id": "q7",
+    "type": "order",
+    "prompt": {
+     "en": "Put the events after the contact closes in order.",
+     "fr": "Mettez dans l’ordre les événements après la fermeture du contact."
+    },
+    "items": [
+     {
+      "id": "s",
+      "text": {
+       "en": "The next safety cycle reads LOW (count 1)",
+       "fr": "Le prochain cycle de sécurité lit LOW (compte 1)"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "Two more LOW samples: count 3",
+       "fr": "Deux échantillons LOW de plus : compte 3"
+      }
+     },
+     {
+      "id": "a",
+      "text": {
+       "en": "stableOk_ becomes false",
+       "fr": "stableOk_ passe à false"
+      }
+     },
+     {
+      "id": "i",
+      "text": {
+       "en": "SafetyManager sets LOW_WATER and the inhibits",
+       "fr": "SafetyManager lève LOW_WATER et les interdictions"
+      }
+     },
+     {
+      "id": "p",
+      "text": {
+       "en": "The phone shows \"level\":0",
+       "fr": "Le téléphone affiche \"level\":0"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Sample, count, accept, react in the same safety cycle, then the next status line carries it to the phone.",
+     "fr": "Échantillonner, compter, accepter, réagir dans le même cycle de sécurité, puis la ligne d’état suivante l’apporte au téléphone."
+    }
+   },
+   {
+    "id": "q8",
+    "type": "single",
+    "prompt": {
+     "en": "In Velxio there is no float switch. Which part plays it best for the debounce test, and why?",
+     "fr": "Dans Velxio il n’y a pas de flotteur. Quel composant le remplace le mieux pour l’essai d’anti-rebond, et pourquoi ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "A Slide Switch between D27 and GND: it stays in place like a float",
+       "fr": "Un Slide Switch entre D27 et GND : il reste en place comme un flotteur"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "An LED on D27",
+       "fr": "Une LED sur D27"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "A potentiometer on D27",
+       "fr": "Un potentiomètre sur D27"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Nothing: the debounce cannot be tested in Velxio",
+       "fr": "Rien : l’anti-rebond ne peut pas être testé dans Velxio"
+      }
+     }
+    ],
+    "explain": {
+     "en": "A switch to ground with INPUT_PULLUP behaves like the reed contact; a pushbutton in parallel adds short taps to show what the counter ignores.",
+     "fr": "Un interrupteur vers la masse avec INPUT_PULLUP se comporte comme le contact reed ; un bouton en parallèle ajoute des appuis brefs pour montrer ce que le compteur ignore."
+    }
+   }
+  ]
+ }
+}

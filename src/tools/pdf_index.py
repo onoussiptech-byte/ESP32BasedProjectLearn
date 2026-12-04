@@ -68,6 +68,8 @@ DOCS = {
     "arduino_esp32": ("arduino-esp32-api-guide.pdf", "Arduino core for the ESP32: API guide (offline copy)", "https://docs.espressif.com/projects/arduino-esp32/en/latest/"),
     "arduino_ref": ("arduino-language-reference.pdf", "Arduino language reference (docs.arduino.cc, CC BY-SA 4.0, offline copy)", "https://docs.arduino.cc/language-reference/"),
     "velxio_docs": ("velxio-user-guide.pdf", "Velxio user guide (offline copy)", "https://velxio.dev/docs/"),
+    "wiki_notes": ("signals-sensors-buses-wikipedia.pdf", "Signals, sensors and buses: Wikipedia articles (CC BY-SA 4.0, offline copy)",
+                   "https://en.wikipedia.org/wiki/Median_filter"),
     "a4988": ("a4988-datasheet.pdf", "A4988 microstepping driver datasheet (Allegro)", None),
 }
 

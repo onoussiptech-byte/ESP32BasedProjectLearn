@@ -1,0 +1,16 @@
+{
+ "commons-mabuchi-rk-370ca.jpg": {
+  "source": "https://commons.wikimedia.org/wiki/File:Kyocera_FS-C5200DN_-_Mabuchi_Motor_RK-370CA-081050-4611.jpg",
+  "author": "Raimond Spekking",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "changes": "scaled to 960 px, cropped"
+ },
+ "commons-brushed-dc-motor-disassembled.jpg": {
+  "source": "https://commons.wikimedia.org/wiki/File:Brushed_DC_motor_disassembled.jpg",
+  "author": "Ilia Krivoruk (Iliakriv); derivative work: Andy Dingley",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "changes": "none"
+ }
+}
