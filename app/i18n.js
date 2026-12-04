@@ -147,6 +147,7 @@
     'footer.version': 'ESP32 Tour v{v}',
     'update.note': 'Saved by version {v}',
     'pwa.update': 'Update available', 'pwa.reload': 'Reload', 'pwa.ready': 'Ready to work offline.',
+    'pwa.newver': 'Version {v} is available (this device has {cur}).', 'pwa.updatenow': 'Update now', 'pwa.updating': 'Updating…', 'pwa.later': 'Later',
     'menu.appcopy': 'Download app copy with my progress',
     'appcopy.done': 'A copy of the app with your accounts was downloaded.',
 
@@ -359,6 +360,7 @@
     'footer.version': 'ESP32 Tour v{v}',
     'update.note': 'Enregistré par la version {v}',
     'pwa.update': 'Mise à jour disponible', 'pwa.reload': 'Recharger', 'pwa.ready': 'Prêt à fonctionner hors ligne.',
+    'pwa.newver': 'La version {v} est disponible (cet appareil a la {cur}).', 'pwa.updatenow': 'Mettre à jour', 'pwa.updating': 'Mise à jour…', 'pwa.later': 'Plus tard',
     'menu.appcopy': 'Télécharger une copie de l’app avec ma progression',
     'appcopy.done': 'Une copie de l’application avec vos comptes a été téléchargée.',
 
