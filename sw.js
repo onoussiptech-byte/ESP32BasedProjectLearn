@@ -1,13 +1,11 @@
 /* ESP32 Tour service worker. It only makes the app's OWN files available offline.
  * - Files listed below: served from the cache first (works with no connection).
+ * - version.json: always from the network (pwa.js compares it with the running version).
  * - Anything else (other origins, online links, POSTs): passed straight through, never touched or blocked.
- * - A new version waits until the app asks for it: at start, or when the person taps "Reload". Versions up to 0.7.1
- *   only had the message, so a new version takes over from them by itself. */
-<<<<<<< Updated upstream
-const CACHE = 'esp32tour-v1.8.1';
-=======
-const CACHE = 'esp32tour-v1.8.0';
->>>>>>> Stashed changes
+ * - Updating (1.9.0): a new version takes over AS SOON AS it is installed (skipWaiting), whatever version is running.
+ *   Every installed version of the app reloads itself on 'controllerchange', so opening the site is enough to update
+ *   a phone. From 1.9.0, pwa.js delays that reload while a quiz or a text field is in use. The documents cache is kept. */
+const CACHE = 'esp32tour-v2.0.0';
 const DOCS = 'esp32tour-docs-1';        // documents and PDF viewer: kept when the app is updated, not downloaded again
 const FILES = [
  "./",
@@ -50,10 +48,16 @@ const FILES = [
  "content/t3.l02.s03.js",
  "content/t3.l02.s04.js",
  "content/t3.l02.s05.js",
+ "content/t3.l02.s06.js",
+ "content/t3.l02.s07.js",
+ "content/t3.l02.s08.js",
+ "content/t3.l02.s09.js",
+ "content/t3.l02.s10.js",
  "diagrams/aquanode-circuit.js",
  "diagrams/aquanode-messages.js",
  "diagrams/aquanode-modes.js",
  "diagrams/basic-project.js",
+ "diagrams/bounce-timeline.js",
  "diagrams/bp-button.js",
  "diagrams/bp-led.js",
  "diagrams/bp-pot.js",
@@ -67,27 +71,51 @@ const FILES = [
  "diagrams/cfg-include.js",
  "diagrams/cfg-map.js",
  "diagrams/cfg-tasks.js",
+ "diagrams/dc-motor-model.js",
+ "diagrams/debounce-rc.js",
+ "diagrams/debounce-states.js",
+ "diagrams/ds-pipeline.js",
+ "diagrams/ds-states.js",
+ "diagrams/ds18b20-register.js",
+ "diagrams/ds18b20-transaction.js",
  "diagrams/ds18b20-valid.js",
  "diagrams/esp32-pins.js",
+ "diagrams/filter-chain.js",
+ "diagrams/filter-plot.js",
  "diagrams/float-circuit.js",
  "diagrams/float-tank.js",
  "diagrams/level-calls.js",
  "diagrams/log-line.js",
  "diagrams/log-path.js",
  "diagrams/log-tasks.js",
+ "diagrams/onewire-circuit.js",
+ "diagrams/onewire-timing.js",
  "diagrams/ph-divider.js",
  "diagrams/pio-toolchain.js",
+ "diagrams/pwm-softstart.js",
  "diagrams/q314-divider.js",
  "diagrams/q314-pins.js",
  "diagrams/q314-stage.js",
  "diagrams/safe-rig.js",
+ "diagrams/sort-network.js",
+ "diagrams/tlc-block.js",
+ "diagrams/tlc-circuit.js",
+ "diagrams/tlc-hysteresis.js",
+ "diagrams/tlc-linking.js",
+ "diagrams/tlc-modules.js",
+ "diagrams/tlc-motor-vs-pump.js",
+ "diagrams/tlc-tasks.js",
+ "diagrams/tlc-velxio.js",
  "diagrams/types-bits.js",
  "diagrams/types-flow.js",
  "diagrams/types-layout.js",
  "diagrams/velxio-bench.js",
+ "diagrams/velxio-standins.js",
  "figures/aquaponics-cycle.webp",
  "figures/aquaponics-parts.webp",
  "figures/d1n5819-photo.webp",
+ "figures/dc-motor-370.webp",
+ "figures/dc-motor-inside.webp",
  "figures/dcjack-photo.webp",
  "figures/dosingpump-photo.webp",
  "figures/ds18b20-pinout.webp",
@@ -110,6 +138,7 @@ const FILES = [
  "figures/lm2596-pins.webp",
  "figures/lm2596-typical.webp",
  "figures/ph4502c-pinout.webp",
+ "figures/pump-drawing.webp",
  "figures/resistor-photo.webp",
  "figures/sqp-photo.webp",
  "figures/srac-biofilter.webp",
@@ -145,8 +174,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const c = await caches.open(CACHE);
     await c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })));   // 'reload': never an old copy from the browser's own cache
-    const keys = await caches.keys();
-    if (keys.some((k) => /^esp32tour-v0\.([0-6]\.\d+|7\.[01])$/.test(k))) await self.skipWaiting();
+    await self.skipWaiting();                                                // take over now: no phone stays on an old version
   })());
 });
 
@@ -158,13 +186,14 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();                    // still understood (older pages send it)
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;   // not ours: pass through
   const path0 = url.pathname.slice(new URL('./', self.location).pathname.length);
+  if (path0 === 'version.json') return;                                      // the version check: network only
   if (req.cache === 'reload' && (path0.startsWith('docs/') || path0.startsWith('pdfjs/'))) return;   // DocStore refreshing a changed copy: network only
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {

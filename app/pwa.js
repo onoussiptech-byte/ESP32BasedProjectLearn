@@ -49,19 +49,29 @@
       return running;
     }
   };
+  // The version published on the site, read from version.json past every cache (sw.js never caches it).
+  async function siteVersion() {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('version.json ' + r.status);
+    return String((await r.json()).version || '');
+  }
+  const runningVersion = () => window.ESP32TOUR_COURSE.app.version;
+
   // Settings: "Check for updates". 'found' = a new version is being installed, 'latest' = nothing newer; fails without a connection.
   window.AppUpdate = {
     supported: secure && 'serviceWorker' in navigator && !window.ESP32TOUR_SINGLE,
     async check() {
       const reg = await navigator.serviceWorker.getRegistration();
       if (!reg) throw new Error('not registered');
+      const v = await siteVersion();
       await reg.update();
-      return reg.installing || reg.waiting ? 'found' : 'latest';
+      if (reg.installing || reg.waiting || v !== runningVersion()) { checkVersion(true); return 'found'; }
+      return 'latest';
     },
-    async apply() {                                                   // once it is installed
+    async apply() {                                                   // a new worker takes over by itself (sw.js); nudge an old one
       const reg = await navigator.serviceWorker.getRegistration();
-      for (let i = 0; i < 120 && !reg.waiting; i++) await new Promise((r) => setTimeout(r, 500));
-      if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
+      if (reg && reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
+      else checkVersion(true);
     }
   };
 
@@ -71,42 +81,79 @@
     DocStore.store().then((n) => { if (n) UI.toast(t('pwa.docs')); }).catch((e) => console.warn('documents not stored yet', e));
   }
 
+  // ---- Updating. A new sw.js takes over as soon as it is installed (skipWaiting in sw.js); the page then reloads.
+  // The reload waits while a quiz is open or something is being typed, so no answer is lost.
+  let reloading = false, reloadPending = false, updated = false, checking = null;
+  const busy = () => /\/quiz/.test(location.hash) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  function reloadNow() { if (reloading) return; reloading = true; location.reload(); }
+  function reloadWhenFree() {
+    if (!busy()) { reloadNow(); return; }
+    if (reloadPending) return;
+    reloadPending = true;                                             // later: when the person leaves the quiz or the app
+    UI.toast(t('pwa.update'), 'info', { label: t('pwa.reload'), sticky: true, onClick: reloadNow });
+    window.addEventListener('hashchange', () => { if (!busy()) reloadNow(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') reloadNow(); });
+  }
+
+  // Safety net for a stuck service worker (an old or broken sw.js that never updates): if the site publishes another
+  // version and no update arrives within 30 s, unregister, clear the app caches (NOT the documents) and reload from
+  // the site. Tried at most once per version and per tab, so it can never loop.
+  function checkVersion(now) {
+    if (checking || !navigator.onLine) return checking;
+    checking = (async () => {
+      let v;
+      try { v = await siteVersion(); } catch (e) { return; }         // offline or blocked: nothing to compare
+      if (!v || v === runningVersion()) return;
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) reg.update().catch(() => {});
+      const t0 = Date.now();
+      while (!reloading && !updated) {                                // give the normal update its chance first
+        await new Promise((r) => setTimeout(r, 500));
+        const r2 = await navigator.serviceWorker.getRegistration();
+        if (r2 && r2.waiting) r2.waiting.postMessage('SKIP_WAITING');
+        const inProgress = !!(r2 && (r2.installing || r2.waiting));    // still downloading on a slow line: wait longer
+        if (Date.now() - t0 > (inProgress ? 300000 : now ? 15000 : 30000)) break;
+      }
+      if (reloading || updated) return;                               // the normal update came through
+      const key = 'esp32tour-repair-' + v;
+      try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) { /* private mode */ }
+      console.warn('service worker did not update to ' + v + ': repairing');
+      for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+      for (const k of await caches.keys()) if (k.startsWith('esp32tour-') && k !== DOCS) await caches.delete(k);
+      if (busy()) reloadWhenFree(); else reloadNow();
+    })().finally(() => { checking = null; });
+    return checking;
+  }
+
   function register() {
     if (!secure || !('serviceWorker' in navigator) || window.ESP32TOUR_SINGLE) return;
     const hadController = !!navigator.serviceWorker.controller;
-    let reloading = false;
 
     // sw.js itself is always asked from the site, never from the browser's own cache
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
-      const opened = Date.now();
-      // Just opened and nothing being typed or answered: use the new version at once. Otherwise: ask.
-      const free = () => Date.now() - opened < 30000 && !/\/quiz/.test(location.hash) && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
-      const offer = (worker) => UI.toast(t('pwa.update'), 'info', {
-        label: t('pwa.reload'), sticky: true, onClick: () => worker.postMessage('SKIP_WAITING')
-      });
-      const take = (worker) => { if (free()) worker.postMessage('SKIP_WAITING'); else offer(worker); };
-      if (reg.waiting && hadController) take(reg.waiting);
+      if (reg.waiting && hadController) reg.waiting.postMessage('SKIP_WAITING');   // an old worker left waiting
       reg.addEventListener('updatefound', () => {
         const w = reg.installing;
         if (!w) return;
         w.addEventListener('statechange', () => {
-          if (w.state !== 'installed') return;
-          if (navigator.serviceWorker.controller) take(w);          // an older version is running: new one is waiting
-          else UI.toast(t('pwa.ready'));                              // first install: everything is now cached
+          if (w.state === 'installed' && !navigator.serviceWorker.controller) UI.toast(t('pwa.ready'));   // first install
         });
       });
       navigator.serviceWorker.ready.then(() => setTimeout(storeDocs, 1500));
       let last = Date.now();
-      const look = () => { last = Date.now(); reg.update().catch(() => {}); };
-      setInterval(look, 60 * 60 * 1000);                              // look for a new version hourly while open
-      document.addEventListener('visibilitychange', () => {           // and when the app comes back to the screen
-        if (document.visibilityState === 'visible' && Date.now() - last > 10 * 60 * 1000) look();
+      const look = () => { last = Date.now(); reg.update().catch(() => {}); checkVersion(); };
+      look();                                                         // at every opening of the app
+      setInterval(look, 60 * 60 * 1000);                              // hourly while open
+      document.addEventListener('visibilitychange', () => {           // when the app comes back to the screen
+        if (document.visibilityState === 'visible' && Date.now() - last > 2 * 60 * 1000) look();
       });
+      window.addEventListener('online', look);                        // and as soon as a connection comes back
     }).catch((e) => console.warn('service worker not registered', e));
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloading || !hadController) return;                        // do not reload on the very first install
-      reloading = true; location.reload();
+      if (!hadController) return;                                     // do not reload on the very first install
+      updated = true;
+      reloadWhenFree();
     });
 
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

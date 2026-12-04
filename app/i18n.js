@@ -162,7 +162,7 @@
     'src.resistor_sqp': 'Cement resistor datasheet', 'src.resistor_cf': 'Carbon resistor datasheet', 'src.dcjack': 'DC jack datasheet',
     'src.toggle': 'Toggle switch datasheet', 'src.fuse': 'ATO fuse datasheet',
     'src.freertos_book': 'Mastering the FreeRTOS Kernel', 'src.beej_c': 'Beej’s Guide to C', 'src.cpp_ref': 'C/C++ reference', 'src.pio_docs': 'PlatformIO docs',
-    'src.pio_rnt': 'VS Code and PlatformIO guide', 'src.arduino_esp32': 'Arduino-ESP32 API guide', 'src.arduino_ref': 'Arduino language reference', 'src.velxio_docs': 'Velxio user guide', 'src.a4988': 'A4988 datasheet',
+    'src.pio_rnt': 'VS Code and PlatformIO guide', 'src.arduino_esp32': 'Arduino-ESP32 API guide', 'src.arduino_ref': 'Arduino language reference', 'src.wiki_notes': 'Wikipedia (signals, sensors, buses)', 'src.velxio_docs': 'Velxio user guide', 'src.a4988': 'A4988 datasheet',
 
     'learn.nav': 'Lessons',
     'learn.tab.intro5': 'Five main lessons, each with ten sub-lessons and a final quiz. Start anywhere: nothing is locked.',
@@ -374,7 +374,7 @@
     'src.resistor_sqp': 'Fiche des résistances ciment', 'src.resistor_cf': 'Fiche des résistances carbone', 'src.dcjack': 'Fiche du connecteur DC',
     'src.toggle': 'Fiche de l’interrupteur à levier', 'src.fuse': 'Fiche du fusible ATO',
     'src.freertos_book': 'Mastering the FreeRTOS Kernel', 'src.beej_c': 'Guide du C de Beej', 'src.cpp_ref': 'Référence C/C++', 'src.pio_docs': 'Documentation PlatformIO',
-    'src.pio_rnt': 'Guide VS Code et PlatformIO', 'src.arduino_esp32': 'Guide de l’API Arduino-ESP32', 'src.arduino_ref': 'Référence du langage Arduino', 'src.velxio_docs': 'Guide d’utilisation de Velxio', 'src.a4988': 'Fiche de l’A4988',
+    'src.pio_rnt': 'Guide VS Code et PlatformIO', 'src.arduino_esp32': 'Guide de l’API Arduino-ESP32', 'src.arduino_ref': 'Référence du langage Arduino', 'src.wiki_notes': 'Wikipédia (signaux, capteurs, bus)', 'src.velxio_docs': 'Guide d’utilisation de Velxio', 'src.a4988': 'Fiche de l’A4988',
 
     'learn.nav': 'Leçons',
     'learn.tab.intro5': 'Cinq leçons principales, chacune avec dix sous-leçons et un quiz final. Commencez où vous voulez : rien n’est verrouillé.',
