@@ -4,7 +4,8 @@
  * - Anything else (other origins, online links, POSTs): passed straight through, never touched or blocked.
  * - Updating (1.9.0): a new version takes over AS SOON AS it is installed (skipWaiting), whatever version is running.
  *   Every installed version of the app reloads itself on 'controllerchange', so opening the site is enough to update
- *   a phone. From 1.9.0, pwa.js delays that reload while a quiz or a text field is in use. The documents cache is kept. */
+ *   a phone. From 1.9.0, pwa.js delays that reload while a quiz or a text field is in use. The documents cache is kept.
+ * - 2.0.1: pwa.js also shows an "Update now" bar as soon as the site has a newer version; a tap applies it at once. */
 const CACHE = 'esp32tour-v{{VERSION}}';
 const DOCS = 'esp32tour-docs-1';        // documents and PDF viewer: kept when the app is updated, not downloaded again
 const FILES = {{FILES}};

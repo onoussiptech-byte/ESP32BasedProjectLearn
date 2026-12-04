@@ -263,6 +263,15 @@ tlc-motor-vs-pump, tlc-circuit, tlc-modules, tlc-linking, pwm-softstart, tlc-hys
 Wikipedia notes gained Brushed DC electric motor, Counter-electromotive force, Pulse-width modulation, Flyback diode and
 Bang-bang control.
 
+## 8n. Update bar (2.0.1)
+
+Whenever version.json on the site names another version than the one running, pwa.js shows an "Update now" bar at the
+top of every screen (installed app or plain browser tab, phone or PC; also without a service worker). The button lets
+the new service worker take over; if none arrives (4 s, or 60 s while one is still installing) it unregisters the old
+worker, clears the app caches (documents kept) and loads the page again with ?v=<version> past the browser cache. The
+bar can be closed for the session. The automatic update of 1.9.0 is unchanged. gh-appages was cleaned: only the PWA
+build, .nojekyll and .gitignore are tracked (the .light_cache build copies are no longer committed).
+
 ## 9. Order of work
 
 1. Overview, Account, Settings, workspace switch, separate scores, recovery code removed, Tabs 3 and 4 with all titles (EN/FR).
