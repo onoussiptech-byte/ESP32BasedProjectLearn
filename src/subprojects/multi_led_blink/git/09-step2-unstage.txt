@@ -1,0 +1,6 @@
+$ git add src/main.cpp
+
+$ git restore --staged src/main.cpp
+
+$ git status --short
+ M src/main.cpp

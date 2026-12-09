@@ -1,0 +1,55 @@
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   platformio.ini
+	modified:   src/main.cpp
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+$ git diff
+diff --git a/platformio.ini b/platformio.ini
+index 75725ee..eca1bf1 100644
+--- a/platformio.ini
++++ b/platformio.ini
+@@ -12,3 +12,5 @@
+ platform = espressif32
+ board = nodemcu-32s
+ framework = arduino
++monitor_speed = 115200
++upload_speed = 115200
+\ No newline at end of file
+diff --git a/src/main.cpp b/src/main.cpp
+index cb9fbba..3e579ec 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1,18 +1,16 @@
+ #include <Arduino.h>
++// Arduino Blink Example
+ 
+-// put function declarations here:
+-int myFunction(int, int);
+-
++constexpr uint8_t LED_PIN = 4;
++constexpr uint32_t Dl_MS = 500;
+ void setup() {
+-  // put your setup code here, to run once:
+-  int result = myFunction(2, 3);
++  Serial.begin(115200);
++  pinMode(LED_PIN, OUTPUT);
+ }
+ 
+ void loop() {
+-  // put your main code here, to run repeatedly:
+-}
+-
+-// put function definitions here:
+-int myFunction(int x, int y) {
+-  return x + y;
++  digitalWrite(LED_PIN, HIGH);
++  delay(Dl_MS);
++  digitalWrite(LED_PIN, LOW);
++  delay(Dl_MS);
+ }
+\ No newline at end of file

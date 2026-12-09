@@ -1,0 +1,23 @@
+$ git add src
+
+$ git status --short
+A  src/TaskLed1.cpp
+A  src/TaskLed1.h
+A  src/TaskLed2.cpp
+A  src/TaskLed2.h
+M  src/main.cpp
+
+$ git commit -m "Move each LED task into its own module"
+[split-modules 60b6601] Move each LED task into its own module
+ 5 files changed, 63 insertions(+), 51 deletions(-)
+ create mode 100644 src/TaskLed1.cpp
+ create mode 100644 src/TaskLed1.h
+ create mode 100644 src/TaskLed2.cpp
+ create mode 100644 src/TaskLed2.h
+
+$ git log --oneline --graph --all
+* 60b6601 Move each LED task into its own module
+* 0ab7b3a Add LED 2 with its own rhythm
+* 800765f Blink LED 1 without blocking: millis()
+* 480595e Blink LED 1 with delay()
+* be086c8 Create the PlatformIO project

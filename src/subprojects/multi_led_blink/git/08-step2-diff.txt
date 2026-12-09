@@ -1,0 +1,43 @@
+$ git diff --stat
+ src/main.cpp | 23 ++++++++++++++++++-----
+ 1 file changed, 18 insertions(+), 5 deletions(-)
+
+$ git diff
+diff --git a/src/main.cpp b/src/main.cpp
+index 3e579ec..3a0d340 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -3,14 +3,27 @@
+ 
+ constexpr uint8_t LED_PIN = 4;
+ constexpr uint32_t Dl_MS = 500;
++
++const int LED1_PIN = 4;
++const unsigned long HIGH_TIME_1 = 1200; // 1.2 seconds
++const unsigned long LOW_TIME_1  = 800;  // 0.8 seconds
++
++unsigned long previousMillis1 = 0;
++bool led1State = HIGH;
++
+ void setup() {
+   Serial.begin(115200);
+-  pinMode(LED_PIN, OUTPUT);
++  pinMode(LED1_PIN, OUTPUT);
++  digitalWrite(LED1_PIN, led1State); // Start ON
+ }
+ 
+ void loop() {
+-  digitalWrite(LED_PIN, HIGH);
+-  delay(Dl_MS);
+-  digitalWrite(LED_PIN, LOW);
+-  delay(Dl_MS);
++  unsigned long currentMillis = millis();
++  unsigned long waitTime = (led1State == HIGH) ? HIGH_TIME_1 : LOW_TIME_1;
++
++  if (currentMillis - previousMillis1 >= waitTime) {
++    previousMillis1 = currentMillis;
++    led1State = !led1State;           // Flip between HIGH and LOW
++    digitalWrite(LED1_PIN, led1State);
++  }
+ }
+\ No newline at end of file

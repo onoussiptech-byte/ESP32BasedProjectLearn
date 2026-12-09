@@ -38283,5 +38283,977 @@
     "manual": true
    }
   ]
+ },
+ "progit": {
+  "file": "progit.pdf",
+  "title": "Pro Git, 2nd edition (S. Chacon, B. Straub, CC BY-NC-SA 3.0)",
+  "url": "https://git-scm.com/book/en/v2",
+  "pages": 501,
+  "sections": [
+   {
+    "title": "Pro Git",
+    "depth": 0,
+    "page": 2
+   },
+   {
+    "title": "Table of Contents",
+    "depth": 0,
+    "page": 3
+   },
+   {
+    "title": "License",
+    "depth": 0,
+    "page": 7
+   },
+   {
+    "title": "Preface by Scott Chacon",
+    "depth": 0,
+    "page": 8
+   },
+   {
+    "title": "Preface by Ben Straub",
+    "depth": 0,
+    "page": 9
+   },
+   {
+    "title": "Dedications",
+    "depth": 0,
+    "page": 10
+   },
+   {
+    "title": "Contributors",
+    "depth": 0,
+    "page": 11
+   },
+   {
+    "title": "Introduction",
+    "depth": 0,
+    "page": 14
+   },
+   {
+    "title": "Getting Started",
+    "depth": 0,
+    "page": 16
+   },
+   {
+    "title": "About Version Control",
+    "depth": 1,
+    "page": 16
+   },
+   {
+    "title": "Distributed Version Control Systems",
+    "depth": 2,
+    "page": 18
+   },
+   {
+    "title": "A Short History of Git",
+    "depth": 1,
+    "page": 20
+   },
+   {
+    "title": "What is Git?",
+    "depth": 1,
+    "page": 20
+   },
+   {
+    "title": "The Three States",
+    "depth": 2,
+    "page": 22
+   },
+   {
+    "title": "The Command Line",
+    "depth": 1,
+    "page": 24
+   },
+   {
+    "title": "Installing Git",
+    "depth": 1,
+    "page": 24
+   },
+   {
+    "title": "First-Time Git Setup",
+    "depth": 1,
+    "page": 27
+   },
+   {
+    "title": "Your Identity",
+    "depth": 2,
+    "page": 28
+   },
+   {
+    "title": "Your default branch name",
+    "depth": 2,
+    "page": 29
+   },
+   {
+    "title": "Checking Your Settings",
+    "depth": 2,
+    "page": 29
+   },
+   {
+    "title": "Getting Help",
+    "depth": 1,
+    "page": 30
+   },
+   {
+    "title": "Summary",
+    "depth": 1,
+    "page": 31
+   },
+   {
+    "title": "Git Basics",
+    "depth": 0,
+    "page": 32
+   },
+   {
+    "title": "Getting a Git Repository",
+    "depth": 1,
+    "page": 32
+   },
+   {
+    "title": "Initializing a Repository in an Existing Directory",
+    "depth": 2,
+    "page": 32
+   },
+   {
+    "title": "Recording Changes to the Repository",
+    "depth": 1,
+    "page": 34
+   },
+   {
+    "title": "Checking the Status of Your Files",
+    "depth": 2,
+    "page": 34
+   },
+   {
+    "title": "Tracking New Files",
+    "depth": 2,
+    "page": 35
+   },
+   {
+    "title": "Staging Modified Files",
+    "depth": 2,
+    "page": 36
+   },
+   {
+    "title": "Short Status",
+    "depth": 2,
+    "page": 37
+   },
+   {
+    "title": "Ignoring Files",
+    "depth": 2,
+    "page": 38
+   },
+   {
+    "title": "Viewing Your Staged and Unstaged Changes",
+    "depth": 2,
+    "page": 39
+   },
+   {
+    "title": "Committing Your Changes",
+    "depth": 2,
+    "page": 42
+   },
+   {
+    "title": "Skipping the Staging Area",
+    "depth": 2,
+    "page": 43
+   },
+   {
+    "title": "Removing Files",
+    "depth": 2,
+    "page": 44
+   },
+   {
+    "title": "Moving Files",
+    "depth": 2,
+    "page": 45
+   },
+   {
+    "title": "Viewing the Commit History",
+    "depth": 1,
+    "page": 46
+   },
+   {
+    "title": "Limiting Log Output",
+    "depth": 2,
+    "page": 50
+   },
+   {
+    "title": "Undoing Things",
+    "depth": 1,
+    "page": 52
+   },
+   {
+    "title": "Undoing things with git restore",
+    "depth": 2,
+    "page": 55
+   },
+   {
+    "title": "Unstaging a Staged File with git restore",
+    "depth": 2,
+    "page": 55
+   },
+   {
+    "title": "Working with Remotes",
+    "depth": 1,
+    "page": 56
+   },
+   {
+    "title": "Unmodifying a Modified File with git restore",
+    "depth": 2,
+    "page": 56
+   },
+   {
+    "title": "Showing Your Remotes",
+    "depth": 2,
+    "page": 57
+   },
+   {
+    "title": "Adding Remote Repositories",
+    "depth": 2,
+    "page": 58
+   },
+   {
+    "title": "Pushing to Your Remotes",
+    "depth": 2,
+    "page": 59
+   },
+   {
+    "title": "Tagging",
+    "depth": 1,
+    "page": 61
+   },
+   {
+    "title": "Listing Your Tags",
+    "depth": 2,
+    "page": 61
+   },
+   {
+    "title": "Creating Tags",
+    "depth": 2,
+    "page": 62
+   },
+   {
+    "title": "Annotated Tags",
+    "depth": 2,
+    "page": 62
+   },
+   {
+    "title": "Lightweight Tags",
+    "depth": 2,
+    "page": 63
+   },
+   {
+    "title": "Git Aliases",
+    "depth": 1,
+    "page": 66
+   },
+   {
+    "title": "Summary",
+    "depth": 1,
+    "page": 68
+   },
+   {
+    "title": "Git Branching",
+    "depth": 0,
+    "page": 69
+   },
+   {
+    "title": "Branches in a Nutshell",
+    "depth": 1,
+    "page": 69
+   },
+   {
+    "title": "Creating a New Branch",
+    "depth": 2,
+    "page": 71
+   },
+   {
+    "title": "Switching Branches",
+    "depth": 2,
+    "page": 72
+   },
+   {
+    "title": "Basic Branching and Merging",
+    "depth": 1,
+    "page": 76
+   },
+   {
+    "title": "Basic Branching",
+    "depth": 2,
+    "page": 76
+   },
+   {
+    "title": "Basic Merging",
+    "depth": 2,
+    "page": 81
+   },
+   {
+    "title": "Basic Merge Conflicts",
+    "depth": 2,
+    "page": 82
+   },
+   {
+    "title": "Branch Management",
+    "depth": 1,
+    "page": 85
+   },
+   {
+    "title": "Branching Workflows",
+    "depth": 1,
+    "page": 88
+   },
+   {
+    "title": "Remote Branches",
+    "depth": 1,
+    "page": 91
+   },
+   {
+    "title": "Rebasing",
+    "depth": 1,
+    "page": 101
+   },
+   {
+    "title": "Summary",
+    "depth": 1,
+    "page": 110
+   },
+   {
+    "title": "Git on the Server",
+    "depth": 0,
+    "page": 111
+   },
+   {
+    "title": "The Protocols",
+    "depth": 1,
+    "page": 111
+   },
+   {
+    "title": "Getting Git on a Server",
+    "depth": 1,
+    "page": 116
+   },
+   {
+    "title": "Generating Your SSH Public Key",
+    "depth": 1,
+    "page": 118
+   },
+   {
+    "title": "Setting Up the Server",
+    "depth": 1,
+    "page": 119
+   },
+   {
+    "title": "Git Daemon",
+    "depth": 1,
+    "page": 122
+   },
+   {
+    "title": "Smart HTTP",
+    "depth": 1,
+    "page": 123
+   },
+   {
+    "title": "GitWeb",
+    "depth": 1,
+    "page": 125
+   },
+   {
+    "title": "GitLab",
+    "depth": 1,
+    "page": 127
+   },
+   {
+    "title": "Third Party Hosted Options",
+    "depth": 1,
+    "page": 130
+   },
+   {
+    "title": "Summary",
+    "depth": 1,
+    "page": 131
+   },
+   {
+    "title": "Distributed Git",
+    "depth": 0,
+    "page": 132
+   },
+   {
+    "title": "Distributed Workflows",
+    "depth": 1,
+    "page": 132
+   },
+   {
+    "title": "Contributing to a Project",
+    "depth": 1,
+    "page": 135
+   },
+   {
+    "title": "Maintaining a Project",
+    "depth": 1,
+    "page": 156
+   },
+   {
+    "title": "Summary",
+    "depth": 1,
+    "page": 171
+   },
+   {
+    "title": "GitHub",
+    "depth": 0,
+    "page": 172
+   },
+   {
+    "title": "Account Setup and Configuration",
+    "depth": 1,
+    "page": 172
+   },
+   {
+    "title": "Contributing to a Project",
+    "depth": 1,
+    "page": 177
+   },
+   {
+    "title": "Maintaining a Project",
+    "depth": 1,
+    "page": 197
+   },
+   {
+    "title": "Managing an organization",
+    "depth": 1,
+    "page": 211
+   },
+   {
+    "title": "Scripting GitHub",
+    "depth": 1,
+    "page": 214
+   },
+   {
+    "title": "Summary",
+    "depth": 1,
+    "page": 223
+   },
+   {
+    "title": "Git Tools",
+    "depth": 0,
+    "page": 224
+   },
+   {
+    "title": "Revision Selection",
+    "depth": 1,
+    "page": 224
+   },
+   {
+    "title": "Interactive Staging",
+    "depth": 1,
+    "page": 232
+   },
+   {
+    "title": "Stashing and Cleaning",
+    "depth": 1,
+    "page": 236
+   },
+   {
+    "title": "Signing Your Work",
+    "depth": 1,
+    "page": 242
+   },
+   {
+    "title": "Searching",
+    "depth": 1,
+    "page": 245
+   },
+   {
+    "title": "Rewriting History",
+    "depth": 1,
+    "page": 249
+   },
+   {
+    "title": "Reset Demystified",
+    "depth": 1,
+    "page": 257
+   },
+   {
+    "title": "Advanced Merging",
+    "depth": 1,
+    "page": 277
+   },
+   {
+    "title": "Rerere",
+    "depth": 1,
+    "page": 294
+   },
+   {
+    "title": "Debugging with Git",
+    "depth": 1,
+    "page": 301
+   },
+   {
+    "title": "Submodules",
+    "depth": 1,
+    "page": 304
+   },
+   {
+    "title": "Bundling",
+    "depth": 1,
+    "page": 324
+   },
+   {
+    "title": "Replace",
+    "depth": 1,
+    "page": 328
+   },
+   {
+    "title": "Credential Storage",
+    "depth": 1,
+    "page": 336
+   },
+   {
+    "title": "Summary",
+    "depth": 1,
+    "page": 341
+   },
+   {
+    "title": "Customizing Git",
+    "depth": 0,
+    "page": 342
+   },
+   {
+    "title": "Git Configuration",
+    "depth": 1,
+    "page": 342
+   },
+   {
+    "title": "Git Attributes",
+    "depth": 1,
+    "page": 352
+   },
+   {
+    "title": "Git Hooks",
+    "depth": 1,
+    "page": 360
+   },
+   {
+    "title": "An Example Git-Enforced Policy",
+    "depth": 1,
+    "page": 363
+   },
+   {
+    "title": "Summary",
+    "depth": 1,
+    "page": 372
+   },
+   {
+    "title": "Git and Other Systems",
+    "depth": 0,
+    "page": 373
+   },
+   {
+    "title": "Git as a Client",
+    "depth": 1,
+    "page": 373
+   },
+   {
+    "title": "Migrating to Git",
+    "depth": 1,
+    "page": 405
+   },
+   {
+    "title": "Summary",
+    "depth": 1,
+    "page": 419
+   },
+   {
+    "title": "Git Internals",
+    "depth": 0,
+    "page": 420
+   },
+   {
+    "title": "Plumbing and Porcelain",
+    "depth": 1,
+    "page": 420
+   },
+   {
+    "title": "Git Objects",
+    "depth": 1,
+    "page": 421
+   },
+   {
+    "title": "Git References",
+    "depth": 1,
+    "page": 431
+   },
+   {
+    "title": "Packfiles",
+    "depth": 1,
+    "page": 435
+   },
+   {
+    "title": "The Refspec",
+    "depth": 1,
+    "page": 438
+   },
+   {
+    "title": "Transfer Protocols",
+    "depth": 1,
+    "page": 441
+   },
+   {
+    "title": "Maintenance and Data Recovery",
+    "depth": 1,
+    "page": 446
+   },
+   {
+    "title": "Environment Variables",
+    "depth": 1,
+    "page": 453
+   },
+   {
+    "title": "Summary",
+    "depth": 1,
+    "page": 458
+   },
+   {
+    "title": "Appendix A: Git in Other Environments",
+    "depth": 0,
+    "page": 459
+   },
+   {
+    "title": "Graphical Interfaces",
+    "depth": 1,
+    "page": 459
+   },
+   {
+    "title": "Git in Visual Studio",
+    "depth": 1,
+    "page": 464
+   },
+   {
+    "title": "Git in Visual Studio Code",
+    "depth": 1,
+    "page": 465
+   },
+   {
+    "title": "Git in IntelliJ / PyCharm / WebStorm / PhpStorm / RubyMine",
+    "depth": 1,
+    "page": 465
+   },
+   {
+    "title": "Git in Sublime Text",
+    "depth": 1,
+    "page": 466
+   },
+   {
+    "title": "Git in Bash",
+    "depth": 1,
+    "page": 466
+   },
+   {
+    "title": "Git in Zsh",
+    "depth": 1,
+    "page": 467
+   },
+   {
+    "title": "Git in PowerShell",
+    "depth": 1,
+    "page": 469
+   },
+   {
+    "title": "Summary",
+    "depth": 1,
+    "page": 471
+   },
+   {
+    "title": "Appendix B: Embedding Git in your Applications",
+    "depth": 0,
+    "page": 472
+   },
+   {
+    "title": "Command-line Git",
+    "depth": 1,
+    "page": 472
+   },
+   {
+    "title": "Libgit2",
+    "depth": 1,
+    "page": 472
+   },
+   {
+    "title": "JGit",
+    "depth": 1,
+    "page": 477
+   },
+   {
+    "title": "go-git",
+    "depth": 1,
+    "page": 480
+   },
+   {
+    "title": "Dulwich",
+    "depth": 1,
+    "page": 482
+   },
+   {
+    "title": "Appendix C: Git Commands",
+    "depth": 0,
+    "page": 484
+   },
+   {
+    "title": "Setup and Config",
+    "depth": 1,
+    "page": 484
+   },
+   {
+    "title": "Getting and Creating Projects",
+    "depth": 1,
+    "page": 486
+   },
+   {
+    "title": "Basic Snapshotting",
+    "depth": 1,
+    "page": 487
+   },
+   {
+    "title": "Branching and Merging",
+    "depth": 1,
+    "page": 489
+   },
+   {
+    "title": "Sharing and Updating Projects",
+    "depth": 1,
+    "page": 491
+   },
+   {
+    "title": "Inspection and Comparison",
+    "depth": 1,
+    "page": 493
+   },
+   {
+    "title": "Debugging",
+    "depth": 1,
+    "page": 494
+   },
+   {
+    "title": "Patching",
+    "depth": 1,
+    "page": 495
+   },
+   {
+    "title": "Email",
+    "depth": 1,
+    "page": 495
+   },
+   {
+    "title": "External Systems",
+    "depth": 1,
+    "page": 497
+   },
+   {
+    "title": "Administration",
+    "depth": 1,
+    "page": 497
+   },
+   {
+    "title": "Plumbing Commands",
+    "depth": 1,
+    "page": 498
+   },
+   {
+    "title": "Index",
+    "depth": 0,
+    "page": 499
+   }
+  ]
+ },
+ "ghdesktop": {
+  "file": "github-desktop-guide.pdf",
+  "title": "GitHub Desktop and Git basics: GitHub Docs (CC BY 4.0, offline copy)",
+  "url": "https://docs.github.com/en/desktop",
+  "pages": 55,
+  "sections": [
+   {
+    "title": "Getting started with GitHub Desktop",
+    "depth": 0,
+    "page": 1
+   },
+   {
+    "title": "Setting up GitHub Desktop",
+    "depth": 0,
+    "page": 5
+   },
+   {
+    "title": "Configuring Git for GitHub Desktop",
+    "depth": 0,
+    "page": 7
+   },
+   {
+    "title": "Setting your username in Git",
+    "depth": 0,
+    "page": 13
+   },
+   {
+    "title": "Adding a repository from your local computer",
+    "depth": 0,
+    "page": 15
+   },
+   {
+    "title": "Adding an existing project to GitHub using GitHub Desktop",
+    "depth": 0,
+    "page": 16
+   },
+   {
+    "title": "Ignoring files",
+    "depth": 0,
+    "page": 18
+   },
+   {
+    "title": "Committing and reviewing changes",
+    "depth": 0,
+    "page": 20
+   },
+   {
+    "title": "Managing branches",
+    "depth": 0,
+    "page": 29
+   },
+   {
+    "title": "Viewing the branch history",
+    "depth": 0,
+    "page": 35
+   },
+   {
+    "title": "Stashing changes",
+    "depth": 0,
+    "page": 37
+   },
+   {
+    "title": "Pushing changes to GitHub",
+    "depth": 0,
+    "page": 40
+   },
+   {
+    "title": "Amending a commit",
+    "depth": 0,
+    "page": 42
+   },
+   {
+    "title": "Undoing a commit",
+    "depth": 0,
+    "page": 44
+   },
+   {
+    "title": "Reverting a commit",
+    "depth": 0,
+    "page": 46
+   },
+   {
+    "title": "Managing tags",
+    "depth": 0,
+    "page": 48
+   },
+   {
+    "title": "Adding locally hosted code to GitHub",
+    "depth": 0,
+    "page": 52
+   }
+  ]
+ },
+ "gitref": {
+  "file": "git-reference-manual.pdf",
+  "title": "Git reference manual (git-scm.com/docs, GPL-2.0, offline copy)",
+  "url": "https://git-scm.com/docs",
+  "pages": 170,
+  "sections": [
+   {
+    "title": "git-init",
+    "depth": 0,
+    "page": 1
+   },
+   {
+    "title": "git-status",
+    "depth": 0,
+    "page": 5
+   },
+   {
+    "title": "git-add",
+    "depth": 0,
+    "page": 16
+   },
+   {
+    "title": "git-diff",
+    "depth": 0,
+    "page": 23
+   },
+   {
+    "title": "git-commit",
+    "depth": 0,
+    "page": 45
+   },
+   {
+    "title": "git-log",
+    "depth": 0,
+    "page": 57
+   },
+   {
+    "title": "git-restore",
+    "depth": 0,
+    "page": 100
+   },
+   {
+    "title": "git-branch",
+    "depth": 0,
+    "page": 104
+   },
+   {
+    "title": "git-switch",
+    "depth": 0,
+    "page": 114
+   },
+   {
+    "title": "git-merge",
+    "depth": 0,
+    "page": 119
+   },
+   {
+    "title": "git-remote",
+    "depth": 0,
+    "page": 134
+   },
+   {
+    "title": "git-push",
+    "depth": 0,
+    "page": 138
+   },
+   {
+    "title": "git-tag",
+    "depth": 0,
+    "page": 158
+   },
+   {
+    "title": "gitignore",
+    "depth": 0,
+    "page": 166
+   }
+  ]
+ },
+ "wiki_led_vcs": {
+  "file": "led-and-version-control-wikipedia.pdf",
+  "title": "LED circuit and Version control: Wikipedia articles (CC BY-SA 4.0, offline copy)",
+  "url": "https://en.wikipedia.org/wiki/LED_circuit",
+  "pages": 22,
+  "sections": [
+   {
+    "title": "LED circuit",
+    "depth": 0,
+    "page": 1
+   },
+   {
+    "title": "Version control",
+    "depth": 0,
+    "page": 7
+   }
+  ]
  }
 }

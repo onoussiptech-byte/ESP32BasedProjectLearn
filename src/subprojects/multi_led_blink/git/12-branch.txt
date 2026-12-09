@@ -1,0 +1,6 @@
+$ git switch -c split-modules
+Switched to a new branch 'split-modules'
+
+$ git branch
+  main
+* split-modules

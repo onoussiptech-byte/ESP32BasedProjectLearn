@@ -1,0 +1,7 @@
+$ git commit -m "Blink LED 1 with delay()"
+[main 480595e] Blink LED 1 with delay()
+ 2 files changed, 11 insertions(+), 11 deletions(-)
+
+$ git log --oneline
+480595e Blink LED 1 with delay()
+be086c8 Create the PlatformIO project

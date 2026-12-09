@@ -1,0 +1,19 @@
+$ git show --stat v1.0
+tag v1.0
+Tagger: Student Name <student@example.com>
+Date:   Tue Dec 1 10:41:00 2026 +0100
+
+MultiLED Blink, first working version
+
+commit 60b6601e4f3da68d5e4986591de948273476d220
+Author: Student Name <student@example.com>
+Date:   Tue Dec 1 10:35:00 2026 +0100
+
+    Move each LED task into its own module
+
+ src/TaskLed1.cpp | 25 +++++++++++++++++++++++++
+ src/TaskLed1.h   |  4 ++++
+ src/TaskLed2.cpp | 26 ++++++++++++++++++++++++++
+ src/TaskLed2.h   |  4 ++++
+ src/main.cpp     | 55 ++++---------------------------------------------------
+ 5 files changed, 63 insertions(+), 51 deletions(-)

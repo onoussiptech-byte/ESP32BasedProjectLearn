@@ -272,6 +272,71 @@ worker, clears the app caches (documents kept) and loads the page again with ?v=
 bar can be closed for the session. The automatic update of 1.9.0 is unchanged. gh-appages was cleaned: only the PWA
 build, .nojekyll and .gitignore are tracked (the .light_cache build copies are no longer committed).
 
+## 8o. Sub-lessons 1.8.9 and 1.8.10 "MultiLED Blink Part 1 / Part 2" (written in 2.1)
+
+Tab 1 (no banned words). 4 teaching pages and 8 questions each, like 3.1.9 and 3.1.10. The project is the author's
+BlinkLEDs (two LEDs, GPIO 4: 1.2 s on / 0.8 s off, GPIO 5: 0.5 s / 0.5 s, `millis()`, one module per LED). It is taught
+alongside Git: every step of the project ends with its commit, shown twice, as commands and in GitHub Desktop.
+Material: src/subprojects/multi_led_blink (README): `steps/step0..step4` (the project at each commit, all compiled;
+code blocks `"project": "multiled"`, `"firmware": "stepN/src/…"`) and `git/01..19-*.txt` (real git output, neutral
+author, fixed dates, reproducible hashes be086c8, 480595e, 800765f, 0ab7b3a, 60b6601; quoted with
+`"project": "multigit"`). Documents (docs/REFERENCES_MULTILED.md): progit (155 sections, including "The Three States",
+"Staging Modified Files", "Skipping the Staging Area", "Unstaging a Staged File with git restore", "Basic Merging"),
+ghdesktop (17 pages of GitHub Docs), gitref (14 manual pages), wiki_led_vcs; reused arduino_ref, cpp_ref, beej_c,
+pio_docs, velxio_docs, datasheet. Figures gd-* (15 GitHub Desktop screenshots, GitHub Docs CC BY 4.0: credit in the
+caption). Velxio: velxio.dev, or the self-hosted copy on this PC (Docker, http://localhost:3080), which compiled step4
+for the ESP32 offline.
+
+Part 1 (1.8.9):
+1. The project and the tools. What version control is; Git vs GitHub vs GitHub Desktop; first-time setup:
+   `git config --global user.name / user.email / init.defaultBranch main` (git/01) and File > Options > Git and
+   Accounts (gd-file-options, gd-options-git, gd-options-accounts). Privacy: the GitHub no-reply e-mail.
+2. Create the PlatformIO project (board nodemcu-32s, step0) and the repository: `git init` (02); the three areas
+   (working tree, staging area, repository) as a diagram; untracked / staged / committed; `.gitignore` line by line
+   (.pio, .vscode files). `git add .` (03), `git commit -m`, `git log` (04). GitHub Desktop: File > Add local repository
+   (gd-add-local; "create a repository" when the folder has none), Changes list with check boxes = the staging area
+   (gd-changes-list), Summary + Commit to main (gd-commit-box). Commit 1 "Create the PlatformIO project". Read the
+   template's first warning (unused variable 'result').
+3. First LED, blocking: circuit (GPIO 4, 220 Ω, GND; LED polarity; series resistor from wiki_led_vcs), step1 code
+   (pinMode, digitalWrite, delay, constexpr, Serial.begin), platformio.ini (monitor_speed, upload_speed), build in
+   PlatformIO and run in Velxio. `git status` + `git diff` (05), stage by name, `git diff --staged --stat` (06),
+   commit 2 (07). Desktop: the diff view.
+4. Non-blocking timing: step2 (millis(), unsigned long, the ternary operator, `!` to flip, asymmetric on/off, why
+   `now - previous >= wait` survives the rollover after about 49.7 days). Diff (08). A staging mistake and its repair:
+   `git restore --staged` (09) / untick the file or click lines out (gd-select-lines). Commit 3 (10); History tab
+   (gd-history).
+
+Part 2 (1.8.10):
+1. Second LED with its own rhythm: step3 (the same pattern twice; GPIO 5 is a strapping pin, fine for an LED, from the
+   datasheet), circuit with two LEDs, run in Velxio. `git commit -am` skips the staging area for tracked files (11).
+2. A branch for the refactor: why branches; `git switch -c split-modules`, `git branch` (12); Desktop Current Branch >
+   New Branch (gd-current-branch, gd-new-branch). Split into TaskLed1/2 .h/.cpp (step4): declarations vs definitions,
+   `#pragma once`, include order, how PlatformIO builds every .cpp in src/ and links them. `git status` shows new files
+   untracked (13).
+3. The C/C++ of the finished project, file by file: globals with external linkage (why the names end in 1 and 2;
+   what clashes without them; `static` or an anonymous namespace as the cleaner choice), const vs constexpr,
+   `bool led1State = HIGH`, the unused LED_PIN / Dl_MS left in main.cpp. Commit 4 on the branch, graph (14).
+4. Merge, tag, history and publish: `git switch main`, `git merge` fast-forward, delete the branch (15); Desktop
+   Branch > Merge into current branch; `git tag -a v1.0` (16) / Create Tag (gd-create-tag); `git show` (17), file
+   history (18); undo a commit (gd-undo); `git remote add origin` + `git push -u origin main` (19) / Publish repository
+   and Push origin (gd-publish-repo, gd-push-origin). Closing table: each command next to its GitHub Desktop action.
+
+Quiz ideas: which area a file is in after each command; what `git restore --staged` changes; why `millis()` and not
+`delay()`; output of the ternary for a given state; what breaks if both modules name a global `previousMillis`; what a
+fast-forward merge is; what .gitignore keeps out and why; which commit `HEAD` points to after the merge.
+
+## 8p. Version 2.1: 1.8.9, 1.8.10 and the update of old installed copies
+
+- 1.8.9 and 1.8.10 are written (4 pages and 8 questions each, 6 new drawings `mlb-*`). Their document links open the
+  PDFs carried in the app (Pro Git, GitHub Desktop docs, Git reference, Wikipedia), so the two sub-lessons work fully
+  offline; on the phone build these PDFs are light copies holding only the cited pages.
+- Updating old installed copies: sw.js 2.1, once active, asks every open page "are you current?". Pages of 2.1 or later
+  answer and reload themselves (never during a quiz). A page that does not answer runs old code: after 10 s the worker
+  reloads it with `client.navigate()` (at once if it is off screen, otherwise when it leaves the screen, at most 4 min
+  later). Opening the GitHub page on a phone is enough: the browser fetches sw.js past its cache (`updateViaCache:
+  'none'`, and browsers re-check a worker at most 24 h old on every navigation), the new worker installs, takes over
+  (skipWaiting + clients.claim) and refreshes the old pages. The "Update now" bar of 2.0.1 stays as the manual way.
+
 ## 9. Order of work
 
 1. Overview, Account, Settings, workspace switch, separate scores, recovery code removed, Tabs 3 and 4 with all titles (EN/FR).

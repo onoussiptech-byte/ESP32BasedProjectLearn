@@ -1153,6 +1153,261 @@
    },
    "w": 392,
    "h": 262
+  },
+  "gd-file-options": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 2,
+   "box": [
+    0.1,
+    0.124,
+    0.505,
+    0.283
+   ],
+   "alt": {
+    "en": "GitHub Desktop on Windows: the File menu open, with Options near the bottom",
+    "fr": "GitHub Desktop sous Windows : le menu File ouvert, avec Options vers le bas"
+   },
+   "w": 949,
+   "h": 498
+  },
+  "gd-options-accounts": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 2,
+   "box": [
+    0.1,
+    0.419,
+    0.789,
+    0.853
+   ],
+   "alt": {
+    "en": "The Options window of GitHub Desktop on the Accounts pane, with the buttons to sign in to GitHub.com or GitHub Enterprise",
+    "fr": "La fenêtre Options de GitHub Desktop sur le volet Accounts, avec les boutons pour se connecter à GitHub.com ou GitHub Enterprise"
+   },
+   "w": 1100,
+   "h": 974
+  },
+  "gd-options-git": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 8,
+   "box": [
+    0.1,
+    0.224,
+    0.768,
+    0.658
+   ],
+   "alt": {
+    "en": "The Git pane of the Options window: the name and e-mail that Git writes into every commit",
+    "fr": "Le volet Git de la fenêtre Options : le nom et l’e-mail que Git écrit dans chaque commit"
+   },
+   "w": 1100,
+   "h": 1005
+  },
+  "gd-add-local": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 15,
+   "box": [
+    0.1,
+    0.617,
+    0.596,
+    0.812
+   ],
+   "alt": {
+    "en": "The Add local repository window: a Local path box with a Choose button, then Add repository",
+    "fr": "La fenêtre Add local repository : une zone Local path avec un bouton Choose, puis Add repository"
+   },
+   "w": 1100,
+   "h": 587
+  },
+  "gd-publish-repo": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 16,
+   "box": [
+    0.1,
+    0.504,
+    0.947,
+    0.715
+   ],
+   "alt": {
+    "en": "The repository bar of GitHub Desktop with the Publish repository button on the right",
+    "fr": "La barre du dépôt de GitHub Desktop avec le bouton Publish repository à droite"
+   },
+   "w": 1100,
+   "h": 366
+  },
+  "gd-changes-list": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 22,
+   "box": [
+    0.1,
+    0.689,
+    0.411,
+    0.893
+   ],
+   "alt": {
+    "en": "The Changes tab: each changed file has a check box; checked files go into the next commit",
+    "fr": "L’onglet Changes : chaque fichier modifié a une case à cocher ; les fichiers cochés entrent dans le prochain commit"
+   },
+   "w": 716,
+   "h": 656
+  },
+  "gd-select-lines": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 23,
+   "box": [
+    0.054,
+    0.219,
+    0.567,
+    0.361
+   ],
+   "alt": {
+    "en": "A diff in GitHub Desktop where some changed lines are blue (included in the commit) and one was clicked to leave it out",
+    "fr": "Un diff dans GitHub Desktop où des lignes modifiées sont bleues (incluses dans le commit) et une a été cliquée pour l’exclure"
+   },
+   "w": 1100,
+   "h": 395
+  },
+  "gd-commit-box": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 26,
+   "box": [
+    0.1,
+    0.025,
+    0.377,
+    0.458
+   ],
+   "alt": {
+    "en": "The commit area at the bottom left: a Summary box, a Description box and the Commit to main button",
+    "fr": "La zone de commit en bas à gauche : une zone Summary, une zone Description et le bouton Commit to main"
+   },
+   "w": 632,
+   "h": 1463
+  },
+  "gd-push-origin": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 27,
+   "box": [
+    0.1,
+    0.137,
+    0.947,
+    0.243
+   ],
+   "alt": {
+    "en": "The repository bar after a commit: the Push origin button shows how many commits are waiting to be sent",
+    "fr": "La barre du dépôt après un commit : le bouton Push origin indique combien de commits attendent d’être envoyés"
+   },
+   "w": 1100,
+   "h": 168
+  },
+  "gd-current-branch": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 30,
+   "box": [
+    0.1,
+    0.158,
+    0.938,
+    0.399
+   ],
+   "alt": {
+    "en": "The Current Branch menu open at the top of GitHub Desktop: the default branch main (checked) and a recent branch, my-feature",
+    "fr": "Le menu Current Branch ouvert en haut de GitHub Desktop : la branche par défaut main (cochée) et une branche récente, my-feature"
+   },
+   "w": 1100,
+   "h": 427
+  },
+  "gd-new-branch": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 30,
+   "box": [
+    0.1,
+    0.441,
+    0.545,
+    0.702
+   ],
+   "alt": {
+    "en": "The Branches list of the Current Branch menu, with the New Branch button next to the filter box",
+    "fr": "La liste Branches du menu Current Branch, avec le bouton New Branch à côté de la zone de filtre"
+   },
+   "w": 1048,
+   "h": 858
+  },
+  "gd-history": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 35,
+   "box": [
+    0.1,
+    0.451,
+    0.804,
+    0.735
+   ],
+   "alt": {
+    "en": "The History tab of GitHub Desktop: the list of commits with their messages, authors and times",
+    "fr": "L’onglet History de GitHub Desktop : la liste des commits avec leurs messages, auteurs et dates"
+   },
+   "w": 1100,
+   "h": 610
+  },
+  "gd-history-diff": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 36,
+   "box": [
+    0.1,
+    0.357,
+    0.852,
+    0.62
+   ],
+   "alt": {
+    "en": "A commit selected in History: its changed files on the left and the diff of one file on the right",
+    "fr": "Un commit sélectionné dans History : ses fichiers modifiés à gauche et le diff d’un fichier à droite"
+   },
+   "w": 1100,
+   "h": 525
+  },
+  "gd-undo": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 44,
+   "box": [
+    0.1,
+    0.659,
+    0.947,
+    0.937
+   ],
+   "alt": {
+    "en": "The Changes tab just after a commit: the last commit appears at the bottom with an Undo button",
+    "fr": "L’onglet Changes juste après un commit : le dernier commit apparaît en bas avec un bouton Undo"
+   },
+   "w": 1100,
+   "h": 494
+  },
+  "gd-create-tag": {
+   "doc": "ghdesktop",
+   "file": "github-desktop-guide.pdf",
+   "page": 49,
+   "box": [
+    0.1,
+    0.025,
+    0.579,
+    0.281
+   ],
+   "alt": {
+    "en": "The menu shown by a right-click on a commit in History, with Create Tag",
+    "fr": "Le menu affiché par un clic droit sur un commit dans History, avec Create Tag"
+   },
+   "w": 1100,
+   "h": 821
   }
  }
 }

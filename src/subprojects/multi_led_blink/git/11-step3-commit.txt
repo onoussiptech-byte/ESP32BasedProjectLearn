@@ -1,0 +1,16 @@
+$ git status --short
+ M src/main.cpp
+
+$ git diff --stat
+ src/main.cpp | 41 ++++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 38 insertions(+), 3 deletions(-)
+
+$ git commit -am "Add LED 2 with its own rhythm"
+[main 0ab7b3a] Add LED 2 with its own rhythm
+ 1 file changed, 38 insertions(+), 3 deletions(-)
+
+$ git log --oneline
+0ab7b3a Add LED 2 with its own rhythm
+800765f Blink LED 1 without blocking: millis()
+480595e Blink LED 1 with delay()
+be086c8 Create the PlatformIO project

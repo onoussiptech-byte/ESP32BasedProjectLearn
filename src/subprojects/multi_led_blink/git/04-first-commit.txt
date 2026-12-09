@@ -1,0 +1,16 @@
+$ git commit -m "Create the PlatformIO project"
+[main (root-commit) be086c8] Create the PlatformIO project
+ 6 files changed, 131 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 include/README
+ create mode 100644 lib/README
+ create mode 100644 platformio.ini
+ create mode 100644 src/main.cpp
+ create mode 100644 test/README
+
+$ git log
+commit be086c89a3c1065f5b6ff10da0f1266e5e3c4d6a
+Author: Student Name <student@example.com>
+Date:   Tue Dec 1 10:09:00 2026 +0100
+
+    Create the PlatformIO project

@@ -1,7 +1,9 @@
 /* pwa.js - registers the offline service worker (only over http/https; file:// and the single file skip it),
  * shows "Ready to work offline", applies or offers a new version, stores the documents, and asks the browser to keep the data.
  * 2.0.1: whenever the site publishes a newer version than the one running, an "Update now" bar appears at once (phone or
- * PC, installed app or plain browser tab); one tap installs the new version, even if the automatic update is stuck. */
+ * PC, installed app or plain browser tab); one tap installs the new version, even if the automatic update is stuck.
+ * 2.1: answers the "are you current?" question of a new service worker (sw.js), so that only pages of old versions,
+ * which cannot reload themselves, are reloaded by the worker; this page reloads itself (after a quiz, never during one). */
 (function () {
   'use strict';
   const secure = /^https?:$/.test(location.protocol);
@@ -211,6 +213,11 @@
     }
     if (!secure || !('serviceWorker' in navigator) || window.ESP32TOUR_SINGLE) return;
     const hadController = !!navigator.serviceWorker.controller;
+    // A new worker asks "are you current?": answer, so it leaves this page alone (it reloads itself below).
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'esp32tour-version' && e.ports && e.ports[0]) e.ports[0].postMessage('updates-itself');
+    });
+    if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
 
     // sw.js itself is always asked from the site, never from the browser's own cache
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {

@@ -1,0 +1,1723 @@
+{
+ "id": "t1.l08.s10",
+ "summary": {
+  "en": "Part 2 of MultiLED Blink: LED 2 joins with its own rhythm, committed with git commit -a; on a branch, each LED moves into its own module (.h and .cpp); the C/C++ of the finished project (declarations, definitions, linkage, const and constexpr, improvements); then the branch is merged (fast-forward), the version tagged v1.0, the history read, and the repository published on GitHub, each action shown as a command and in GitHub Desktop.",
+  "fr": "Partie 2 de MultiLED Blink : la LED 2 arrive avec son propre rythme, commitée avec git commit -a ; sur une branche, chaque LED passe dans son propre module (.h et .cpp) ; le C/C++ du projet terminé (déclarations, définitions, liaison, const et constexpr, améliorations) ; puis la branche est fusionnée (avance rapide), la version étiquetée v1.0, l’historique lu, et le dépôt publié sur GitHub, chaque action montrée en commande et dans GitHub Desktop."
+ },
+ "goals": [
+  {
+   "en": "Add a second non-blocking task and commit it with git commit -a, knowing what -a leaves out.",
+   "fr": "Ajouter une deuxième tâche non bloquante et la commiter avec git commit -a, en sachant ce que -a laisse de côté."
+  },
+  {
+   "en": "Split a program into header and source modules and explain declarations, definitions and linkage.",
+   "fr": "Découper un programme en modules en-tête et source et expliquer déclarations, définitions et liaison."
+  },
+  {
+   "en": "Work on a branch, merge it back, tag a version and read the history, with commands and in GitHub Desktop.",
+   "fr": "Travailler sur une branche, la fusionner, étiqueter une version et lire l’historique, en commandes et dans GitHub Desktop."
+  },
+  {
+   "en": "Publish a local repository on GitHub and push new commits.",
+   "fr": "Publier un dépôt local sur GitHub et pousser de nouveaux commits."
+  }
+ ],
+ "pages": [
+  {
+   "id": "p1",
+   "title": {
+    "en": "LED 2 with its own rhythm",
+    "fr": "La LED 2 à son propre rythme"
+   },
+   "sources": [
+    {
+     "doc": "arduino_ref",
+     "section": "millis()"
+    },
+    {
+     "doc": "datasheet",
+     "section": "3 Boot Configurations"
+    },
+    {
+     "doc": "datasheet",
+     "section": "3.4 Timing Control of SDIO Slave"
+    },
+    {
+     "doc": "datasheet",
+     "section": "2.3.1 Restrictions for GPIOs and RTC_GPIOs"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Wiring"
+    },
+    {
+     "doc": "progit",
+     "section": "Skipping the Staging Area"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-commit"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Committing and reviewing changes"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "why",
+     "text": {
+      "en": "1. Two rhythms at once",
+      "fr": "1. Deux rythmes à la fois"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "[[Part 1|t1.l08.s09/p4#millis]] left LED 1 blinking without blocking, with three commits in the history. Now LED 2 joins with its own rhythm, 0.5 s on and 0.5 s off. Because nothing waits, adding a second job is just **repeating the pattern**: its own pin, its own times, its own memory of the last switch, its own check in `loop()`.",
+      "fr": "La [[partie 1|t1.l08.s09/p4#millis]] a laissé la LED 1 clignoter sans bloquer, avec trois commits dans l’historique. Maintenant la LED 2 arrive avec son propre rythme, 0,5 s allumée et 0,5 s éteinte. Comme rien n’attend, ajouter un deuxième travail, c’est simplement **répéter le motif** : sa propre broche, ses propres durées, sa propre mémoire de la dernière bascule, son propre test dans `loop()`."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "mlb-timing",
+     "caption": {
+      "en": "The two rhythms side by side. Tap a line.",
+      "fr": "Les deux rythmes côte à côte. Touchez une ligne."
+     }
+    },
+    {
+     "type": "h",
+     "id": "code3",
+     "text": {
+      "en": "2. Step 3: one function pair per LED",
+      "fr": "2. Étape 3 : une paire de fonctions par LED"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Step 3 moves LED 1’s code into two functions, `setupTask1()` and `loopTask1()`, and writes the same for LED 2. `setup()` and `loop()` become two short lists of calls. All of it still sits in `main.cpp`, so every name needs its suffix 1 or 2: two variables called `previousMillis` in the same file would be an error. Here is the new LED 2 part:",
+      "fr": "L’étape 3 range le code de la LED 1 dans deux fonctions, `setupTask1()` et `loopTask1()`, et écrit la même chose pour la LED 2. `setup()` et `loop()` deviennent deux courtes listes d’appels. Tout est encore dans `main.cpp`, chaque nom a donc besoin de son suffixe 1 ou 2 : deux variables appelées `previousMillis` dans le même fichier seraient une erreur. Voici la nouvelle partie de la LED 2 :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multiled",
+     "firmware": "step3/src/main.cpp",
+     "start": "// ---- LED 2",
+     "end": "led2State = !led2State;",
+     "more": 3
+    },
+    {
+     "type": "code",
+     "project": "multiled",
+     "firmware": "step3/src/main.cpp",
+     "start": "void setup() {"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Code",
+       "fr": "Code"
+      },
+      {
+       "en": "Meaning",
+       "fr": "Sens"
+      }
+     ],
+     "rows": [
+      [
+       "`void setupTask2() { … }`",
+       {
+        "en": "A **function definition**: a name, a body, no parameters, no result. Called once from `setup()`.",
+        "fr": "Une **définition de fonction** : un nom, un corps, pas de paramètres, pas de résultat. Appelée une fois depuis `setup()`."
+       }
+      ],
+      [
+       "`loopTask1(); loopTask2();`",
+       {
+        "en": "Each pass of `loop()` gives both LEDs a turn; each returns within microseconds, so the order does not matter.",
+        "fr": "Chaque passage de `loop()` donne la main aux deux LED ; chacune rend la main en quelques microsecondes, l’ordre n’a donc pas d’importance."
+       }
+      ],
+      [
+       "`unsigned long currentMillis` inside each function",
+       {
+        "en": "A **local** variable: it exists only during the call, so both functions may use the same local name.",
+        "fr": "Une variable **locale** : elle n’existe que pendant l’appel, les deux fonctions peuvent donc utiliser le même nom local."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "GPIO 5 is a strapping pin",
+      "fr": "GPIO 5 est une broche de configuration"
+     },
+     "text": {
+      "en": "At reset the ESP32 reads a few pins, GPIO 5 among them, to choose boot settings (for GPIO 5: the timing of the SDIO slave interface, with an internal pull-up as default). After boot it is an ordinary GPIO. An LED with 220 Ω to GND barely loads it, so the board boots normally; just never tie GPIO 5 firmly to GND or 3.3 V.",
+      "fr": "Au reset, l’ESP32 lit quelques broches, dont GPIO 5, pour choisir des réglages de démarrage (pour GPIO 5 : la temporisation de l’interface esclave SDIO, avec un pull-up interne par défaut). Après le démarrage c’est un GPIO ordinaire. Une LED avec 220 Ω vers GND la charge à peine : la carte démarre normalement ; il ne faut simplement jamais relier fermement GPIO 5 à GND ou au 3,3 V."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Velxio:** the second LED and resistor are already wired on D5 from Part 1; paste the new code into `sketch.ino`, **Compile**, **Run**: two LEDs, two rhythms. **Board:** upload and watch the same.",
+      "fr": "**Velxio :** la deuxième LED et sa résistance sont déjà câblées sur D5 depuis la partie 1 ; collez le nouveau code dans `sketch.ino`, **Compile**, **Run** : deux LED, deux rythmes. **Carte :** téléversez et observez la même chose."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "datasheet",
+       "section": "3 Boot Configurations"
+      },
+      {
+       "doc": "datasheet",
+       "section": "3.4 Timing Control of SDIO Slave"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Wiring"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "commita",
+     "text": {
+      "en": "3. Commit in one go: git commit -a",
+      "fr": "3. Commiter d’un coup : git commit -a"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Only `main.cpp` changed, and it is already tracked. `git commit -a` (here combined with `-m` as `-am`) stages **every modified tracked file** and commits it, skipping the separate `git add`:",
+      "fr": "Seul `main.cpp` a changé, et il est déjà suivi. `git commit -a` (ici combiné avec `-m` en `-am`) prépare **tous les fichiers suivis et modifiés** et les commite, sans `git add` séparé :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "11-step3-commit.txt"
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": {
+      "en": "-a never adds new files",
+      "fr": "-a n’ajoute jamais de fichiers nouveaux"
+     },
+     "text": {
+      "en": "Untracked files are ignored by `git commit -a`. It is handy for a quick commit of edits, but on the next page, where new files appear, `git add` is needed again. **GitHub Desktop** behaves like `-a` by default: every changed file arrives ticked; untick what you do not want.",
+      "fr": "Les fichiers non suivis sont ignorés par `git commit -a`. C’est pratique pour commiter vite des modifications, mais à la page suivante, où des fichiers nouveaux apparaissent, `git add` redevient nécessaire. **GitHub Desktop** se comporte comme `-a` par défaut : chaque fichier modifié arrive coché ; décochez ce que vous ne voulez pas."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "progit",
+       "section": "Skipping the Staging Area"
+      },
+      {
+       "doc": "gitref",
+       "section": "git-commit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": {
+    "en": "A branch for the refactor: one module per LED",
+    "fr": "Une branche pour le remaniement : un module par LED"
+   },
+   "sources": [
+    {
+     "doc": "progit",
+     "section": "Branches in a Nutshell"
+    },
+    {
+     "doc": "progit",
+     "section": "Creating a New Branch"
+    },
+    {
+     "doc": "progit",
+     "section": "Switching Branches"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-switch"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-branch"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Managing branches"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Header Files"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Once-Only Headers"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Source file inclusion (#include)"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Multifile Projects"
+    },
+    {
+     "doc": "beej_c",
+     "section": "Includes and Function Prototypes"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "platformio.ini"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Compile and run"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "branch",
+     "text": {
+      "en": "4. Why a branch",
+      "fr": "4. Pourquoi une branche"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** The next step moves code into four new files: for a while the project may not build. A **branch** lets you do that work aside while `main` keeps the last version that works. In Git a branch is only a **movable label** pointing at a commit; each new commit moves the label forward. **HEAD** is the label of the branch you are on. Creating a branch is instant and costs almost nothing.",
+      "fr": "**D’abord les notions.** L’étape suivante déplace du code dans quatre nouveaux fichiers : pendant un moment, le projet peut ne pas compiler. Une **branche** permet de faire ce travail à part pendant que `main` garde la dernière version qui marche. Dans Git, une branche n’est qu’une **étiquette mobile** qui pointe sur un commit ; chaque nouveau commit fait avancer l’étiquette. **HEAD** est l’étiquette de la branche où vous êtes. Créer une branche est instantané et ne coûte presque rien."
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "12-branch.txt"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`git switch -c split-modules` **c**reates the branch at the current commit and switches to it; `git branch` lists the branches, `*` marking the current one. (Older tutorials write `git checkout -b`; it does the same.)",
+      "fr": "`git switch -c split-modules` **c**rée la branche sur le commit actuel et y bascule ; `git branch` liste les branches, `*` marquant la branche courante. (Les tutoriels plus anciens écrivent `git checkout -b` ; c’est la même chose.)"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**GitHub Desktop:** click **Current Branch** at the top, then **New Branch**, name it `split-modules`, **Create branch**. Desktop switches to it at once.",
+      "fr": "**GitHub Desktop :** cliquez **Current Branch** en haut, puis **New Branch**, nommez-la `split-modules`, **Create branch**. Desktop y bascule aussitôt."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-current-branch",
+     "caption": {
+      "en": "The Current Branch menu: the default branch main and recent branches (GitHub Docs, CC BY 4.0).",
+      "fr": "Le menu Current Branch : la branche par défaut main et les branches récentes (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-new-branch",
+     "caption": {
+      "en": "New Branch, next to the filter box (GitHub Docs, CC BY 4.0).",
+      "fr": "New Branch, à côté de la zone de filtre (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "progit",
+       "section": "Branches in a Nutshell"
+      },
+      {
+       "doc": "progit",
+       "section": "Creating a New Branch"
+      },
+      {
+       "doc": "ghdesktop",
+       "section": "Managing branches"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "split",
+     "text": {
+      "en": "5. Step 4: one module per LED",
+      "fr": "5. Étape 4 : un module par LED"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Each LED gets a **module**: a header (`.h`) that says *what* it offers, and a source file (`.cpp`) that says *how*. In VS Code, right-click `src` > **New File** four times:",
+      "fr": "Chaque LED reçoit un **module** : un en-tête (`.h`) qui dit *ce qu’il* offre, et un fichier source (`.cpp`) qui dit *comment*. Dans VS Code, clic droit sur `src` > **New File** quatre fois :"
+     }
+    },
+    {
+     "type": "code",
+     "lang": "plain",
+     "caption": {
+      "en": "The src folder of step 4",
+      "fr": "Le dossier src de l’étape 4"
+     },
+     "code": "MultiLedBlink/src/\n├─ main.cpp        setup() and loop(): calls the four task functions\n├─ TaskLed1.h      declares setupTask1(), loopTask1()\n├─ TaskLed1.cpp    LED 1: pin, times, state, and the two functions\n├─ TaskLed2.h      declares setupTask2(), loopTask2()\n└─ TaskLed2.cpp    LED 2: the same pattern"
+    },
+    {
+     "type": "code",
+     "project": "multiled",
+     "firmware": "step4/src/TaskLed1.h"
+    },
+    {
+     "type": "code",
+     "project": "multiled",
+     "firmware": "step4/src/TaskLed1.cpp"
+    },
+    {
+     "type": "code",
+     "project": "multiled",
+     "firmware": "step4/src/main.cpp"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Code",
+       "fr": "Code"
+      },
+      {
+       "en": "C/C++ explained",
+       "fr": "Le C/C++ expliqué"
+      }
+     ],
+     "rows": [
+      [
+       "`#pragma once`",
+       {
+        "en": "Tells the compiler to paste this header **at most once** into a given `.cpp`, even if it is included twice. The classic equivalent is an include guard (`#ifndef … #define … #endif`).",
+        "fr": "Dit au compilateur de coller cet en-tête **au plus une fois** dans un `.cpp` donné, même s’il est inclus deux fois. L’équivalent classique est une garde d’inclusion (`#ifndef … #define … #endif`)."
+       }
+      ],
+      [
+       "`void setupTask1();`",
+       {
+        "en": "A **declaration** (a prototype): the function exists, here is its name and type. It ends with `;` and has no body.",
+        "fr": "Une **déclaration** (un prototype) : la fonction existe, voici son nom et son type. Elle finit par `;` et n’a pas de corps."
+       }
+      ],
+      [
+       "`void setupTask1() { … }` in the .cpp",
+       {
+        "en": "The **definition**: the body. Exactly one definition in the whole program.",
+        "fr": "La **définition** : le corps. Exactement une définition dans tout le programme."
+       }
+      ],
+      [
+       "`#include \"TaskLed1.h\"`",
+       {
+        "en": "Quotes: look first in the project folder. Angle brackets `<Arduino.h>`: look in the libraries and the core. Each `.cpp` includes its own header first, which checks the header compiles on its own.",
+        "fr": "Guillemets : chercher d’abord dans le dossier du projet. Chevrons `<Arduino.h>` : chercher dans les bibliothèques et le cœur. Chaque `.cpp` inclut d’abord son propre en-tête, ce qui vérifie que l’en-tête compile seul."
+       }
+      ],
+      [
+       "`main.cpp` includes both headers",
+       {
+        "en": "It needs only the declarations to call the four functions; it never sees the LED variables.",
+        "fr": "Il n’a besoin que des déclarations pour appeler les quatre fonctions ; il ne voit jamais les variables des LED."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`TaskLed2.h` and `TaskLed2.cpp` are the same with `2`, `LED2_PIN = 5` and 500 ms. **PlatformIO** compiles every `.cpp` it finds in `src/` and links them: nothing to add to `platformio.ini`. **Velxio:** add tabs `TaskLed1.h`, `TaskLed1.cpp`, `TaskLed2.h`, `TaskLed2.cpp` next to `sketch.ino` (which holds `main.cpp`); the includes need no change because all files sit side by side.",
+      "fr": "`TaskLed2.h` et `TaskLed2.cpp` sont identiques avec `2`, `LED2_PIN = 5` et 500 ms. **PlatformIO** compile chaque `.cpp` trouvé dans `src/` et les relie : rien à ajouter à `platformio.ini`. **Velxio :** ajoutez les onglets `TaskLed1.h`, `TaskLed1.cpp`, `TaskLed2.h`, `TaskLed2.cpp` à côté de `sketch.ino` (qui contient `main.cpp`) ; les inclusions ne changent pas car tous les fichiers sont côte à côte."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "mlb-modules",
+     "caption": {
+      "en": "From five source files to one firmware: #include, the compiler, the linker. Tap a box.",
+      "fr": "De cinq fichiers source à un firmware : #include, le compilateur, l’éditeur de liens. Touchez une boîte."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Build and run: the behaviour must be **exactly** the same as step 3 (a refactor changes the shape, not the behaviour). Then `git status`: `main.cpp` is modified and the four new files are **untracked**.",
+      "fr": "Compilez et lancez : le comportement doit être **exactement** celui de l’étape 3 (un remaniement change la forme, pas le comportement). Puis `git status` : `main.cpp` est modifié et les quatre nouveaux fichiers sont **non suivis**."
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "13-step4-status.txt"
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "cpp_ref",
+       "section": "Header Files"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Once-Only Headers"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Multifile Projects"
+      },
+      {
+       "doc": "beej_c",
+       "section": "Includes and Function Prototypes"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": {
+    "en": "The C/C++ of the finished project, and the commit on the branch",
+    "fr": "Le C/C++ du projet terminé, et le commit sur la branche"
+   },
+   "sources": [
+    {
+     "doc": "cpp_ref",
+     "section": "Storage class specifiers"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Definitions and ODR (One Definition Rule)"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Namespaces"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "constexpr"
+    },
+    {
+     "doc": "beej_c",
+     "section": "static and extern"
+    },
+    {
+     "doc": "arduino_ref",
+     "section": "digitalWrite()"
+    },
+    {
+     "doc": "progit",
+     "section": "Tracking New Files"
+    },
+    {
+     "doc": "progit",
+     "section": "Viewing the Commit History"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-log"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "linkage",
+     "text": {
+      "en": "6. Globals, linkage and names",
+      "fr": "6. Globales, liaison et noms"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** Each `.cpp` is compiled **alone**, then the **linker** joins the results. A name defined at file level has a **linkage**: with **external linkage** it is visible to the linker from every file; with **internal linkage** it stays private to its file. In `TaskLed1.cpp`, the functions `setupTask1`/`loopTask1` **must** be external (main.cpp calls them). But `previousMillis1` and `led1State` are external too, although nobody else uses them. That is why the project still needs the suffixes 1 and 2: if both modules defined a variable named `previousMillis`, the build would stop at the link:",
+      "fr": "**D’abord les notions.** Chaque `.cpp` est compilé **seul**, puis l’**éditeur de liens** réunit les résultats. Un nom défini au niveau du fichier a une **liaison** : avec une **liaison externe**, il est visible de l’éditeur de liens depuis tous les fichiers ; avec une **liaison interne**, il reste privé à son fichier. Dans `TaskLed1.cpp`, les fonctions `setupTask1`/`loopTask1` **doivent** être externes (main.cpp les appelle). Mais `previousMillis1` et `led1State` sont externes aussi, alors que personne d’autre ne s’en sert. C’est pourquoi le projet a encore besoin des suffixes 1 et 2 : si les deux modules définissaient une variable nommée `previousMillis`, la compilation s’arrêterait à l’édition de liens :"
+     }
+    },
+    {
+     "type": "code",
+     "lang": "plain",
+     "caption": {
+      "en": "What the linker would say (both files defining previousMillis)",
+      "fr": "Ce que dirait l’éditeur de liens (les deux fichiers définissant previousMillis)"
+     },
+     "code": "TaskLed2.cpp: multiple definition of `previousMillis';\nTaskLed1.cpp: first defined here\ncollect2.exe: error: ld returned 1 exit status"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Name in TaskLed1.cpp",
+       "fr": "Nom dans TaskLed1.cpp"
+      },
+      {
+       "en": "Linkage",
+       "fr": "Liaison"
+      },
+      {
+       "en": "Same name in TaskLed2.cpp?",
+       "fr": "Même nom dans TaskLed2.cpp ?"
+      }
+     ],
+     "rows": [
+      [
+       "`void loopTask1()`",
+       {
+        "en": "external: needed by main.cpp",
+        "fr": "externe : nécessaire à main.cpp"
+       },
+       {
+        "en": "error (multiple definition)",
+        "fr": "erreur (définition multiple)"
+       }
+      ],
+      [
+       "`unsigned long previousMillis1`",
+       {
+        "en": "external (not needed)",
+        "fr": "externe (inutile)"
+       },
+       {
+        "en": "error (multiple definition)",
+        "fr": "erreur (définition multiple)"
+       }
+      ],
+      [
+       "`const int LED1_PIN`",
+       {
+        "en": "**internal**: in C++ a `const` at file level is private to its file",
+        "fr": "**interne** : en C++ un `const` au niveau du fichier est privé à son fichier"
+       },
+       {
+        "en": "allowed",
+        "fr": "permis"
+       }
+      ],
+      [
+       {
+        "en": "anything inside `namespace { }` or marked `static`",
+        "fr": "tout ce qui est dans `namespace { }` ou marqué `static`"
+       },
+       {
+        "en": "internal",
+        "fr": "interne"
+       },
+       {
+        "en": "allowed",
+        "fr": "permis"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "A cleaner version keeps each module’s data private, so the same short names can be reused in every module. The project works without it; it is a good exercise for a later commit:",
+      "fr": "Une version plus propre garde les données de chaque module privées, si bien que les mêmes noms courts peuvent servir dans chaque module. Le projet marche sans cela ; c’est un bon exercice pour un commit suivant :"
+     }
+    },
+    {
+     "type": "code",
+     "lang": "cpp",
+     "caption": {
+      "en": "Suggested improvement (not in the project): file-private data",
+      "fr": "Amélioration proposée (pas dans le projet) : données privées au fichier"
+     },
+     "code": "// TaskLed1.cpp with file-private data: nothing here can clash with another file\nnamespace {                                    // anonymous namespace = internal linkage\n  constexpr uint8_t       LED_PIN   = 4;\n  constexpr unsigned long HIGH_TIME = 1200;    // ms\n  constexpr unsigned long LOW_TIME  = 800;     // ms\n  unsigned long previousMillis = 0;\n  bool ledOn = true;\n}\n\nvoid setupTask1() { /* unchanged, with the new names */ }\nvoid loopTask1()  { /* unchanged, with the new names */ }"
+    },
+    {
+     "type": "h",
+     "id": "review",
+     "text": {
+      "en": "Reading the rest with a critical eye",
+      "fr": "Relire le reste avec un œil critique"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "In the project",
+       "fr": "Dans le projet"
+      },
+      {
+       "en": "Comment",
+       "fr": "Commentaire"
+      }
+     ],
+     "rows": [
+      [
+       "`constexpr uint8_t LED_PIN = 4;` `constexpr uint32_t Dl_MS = 500;` in main.cpp",
+       {
+        "en": "Left over from step 1 and unused. Harmless (a `constexpr` that is never used produces no code), but confusing: LED_PIN looks like a third LED. Delete them in a small commit, *Remove unused constants*.",
+        "fr": "Restes de l’étape 1, inutilisés. Sans danger (un `constexpr` jamais utilisé ne produit aucun code), mais trompeurs : LED_PIN ressemble à une troisième LED. Supprimez-les dans un petit commit, *Remove unused constants*."
+       }
+      ],
+      [
+       "`bool led1State = HIGH;`",
+       {
+        "en": "Works, because `HIGH` is 1 and `digitalWrite()` accepts 1/0. Mixing a `bool` with HIGH/LOW is a habit to drop: `bool ledOn = true;` says the meaning directly.",
+        "fr": "Marche, car `HIGH` vaut 1 et `digitalWrite()` accepte 1/0. Mélanger un `bool` avec HIGH/LOW est une habitude à perdre : `bool ledOn = true;` dit directement le sens."
+       }
+      ],
+      [
+       "`const int` versus `constexpr`",
+       {
+        "en": "main.cpp uses `constexpr`, the modules `const`. Both work; choose one style for the whole project.",
+        "fr": "main.cpp utilise `constexpr`, les modules `const`. Les deux marchent ; choisissez un seul style pour tout le projet."
+       }
+      ],
+      [
+       "`const unsigned long` times",
+       {
+        "en": "Same type as `millis()`: good. On the ESP32 `unsigned long` is 32 bits, like `uint32_t`.",
+        "fr": "Même type que `millis()` : bien. Sur l’ESP32, `unsigned long` fait 32 bits, comme `uint32_t`."
+       }
+      ],
+      [
+       {
+        "en": "The two modules are copies",
+        "fr": "Les deux modules sont des copies"
+       },
+       {
+        "en": "Fine for two LEDs. For ten, one `BlinkingLed` class with pin and times as members (one object per LED) avoids ten copies.",
+        "fr": "Bien pour deux LED. Pour dix, une classe `BlinkingLed` avec broche et durées comme membres (un objet par LED) évite dix copies."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "cpp_ref",
+       "section": "Storage class specifiers"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Definitions and ODR (One Definition Rule)"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Namespaces"
+      },
+      {
+       "doc": "beej_c",
+       "section": "static and extern"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "commitb",
+     "text": {
+      "en": "7. Commit on the branch",
+      "fr": "7. Commiter sur la branche"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "New files must be added (`-a` would miss them). `git add src` stages the whole folder: four new files (`A`) and the modified `main.cpp` (`M`). The graph shows the new commit on `split-modules`:",
+      "fr": "Les fichiers nouveaux doivent être ajoutés (`-a` les manquerait). `git add src` prépare tout le dossier : quatre fichiers nouveaux (`A`) et `main.cpp` modifié (`M`). Le graphe montre le nouveau commit sur `split-modules` :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "14-step4-commit.txt"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**GitHub Desktop:** the five files appear ticked in Changes (new files with a green **+**); Summary `Move each LED task into its own module`; the button now reads **Commit to split-modules**.",
+      "fr": "**GitHub Desktop :** les cinq fichiers apparaissent cochés dans Changes (les nouveaux avec un **+** vert) ; Summary `Move each LED task into its own module` ; le bouton indique maintenant **Commit to split-modules**."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "progit",
+       "section": "Tracking New Files"
+      },
+      {
+       "doc": "gitref",
+       "section": "git-log"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "title": {
+    "en": "Merge, tag, read the history, publish",
+    "fr": "Fusionner, étiqueter, lire l’historique, publier"
+   },
+   "sources": [
+    {
+     "doc": "progit",
+     "section": "Basic Merging"
+    },
+    {
+     "doc": "progit",
+     "section": "Creating Tags"
+    },
+    {
+     "doc": "progit",
+     "section": "Annotated Tags"
+    },
+    {
+     "doc": "progit",
+     "section": "Viewing the Commit History"
+    },
+    {
+     "doc": "progit",
+     "section": "Adding Remote Repositories"
+    },
+    {
+     "doc": "progit",
+     "section": "Pushing to Your Remotes"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-merge"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-tag"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-push"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Managing tags"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Viewing the branch history"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Undoing a commit"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Adding an existing project to GitHub using GitHub Desktop"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Pushing changes to GitHub"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Adding locally hosted code to GitHub"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "merge",
+     "text": {
+      "en": "8. Merge back into main",
+      "fr": "8. Fusionner dans main"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The refactor builds and behaves like step 3: bring it into `main`. Switch to `main`, then merge the branch. Because `main` has not moved since the branch started, Git simply moves the `main` label forward: a **fast-forward**, no new commit. Then delete the branch label; its commit stays.",
+      "fr": "Le remaniement compile et se comporte comme l’étape 3 : ramenez-le dans `main`. Basculez sur `main`, puis fusionnez la branche. Comme `main` n’a pas bougé depuis le début de la branche, Git avance simplement l’étiquette `main` : une **avance rapide** (*fast-forward*), sans nouveau commit. Puis supprimez l’étiquette de la branche ; son commit reste."
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "15-merge.txt"
+    },
+    {
+     "type": "diagram",
+     "name": "mlb-history",
+     "caption": {
+      "en": "The history of the project: five commits, the branch, the fast-forward and the tag. Tap a commit or a label.",
+      "fr": "L’historique du projet : cinq commits, la branche, l’avance rapide et l’étiquette. Touchez un commit ou une étiquette."
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Switch to main",
+        "fr": "Basculer sur main"
+       },
+       "text": {
+        "en": "**Current Branch** > `main`.",
+        "fr": "**Current Branch** > `main`."
+       }
+      },
+      {
+       "title": {
+        "en": "Merge",
+        "fr": "Fusionner"
+       },
+       "text": {
+        "en": "**Branch > Merge into current branch…**, choose `split-modules`, click **Merge split-modules into main**.",
+        "fr": "**Branch > Merge into current branch…**, choisissez `split-modules`, cliquez **Merge split-modules into main**."
+       }
+      },
+      {
+       "title": {
+        "en": "Delete the branch",
+        "fr": "Supprimer la branche"
+       },
+       "text": {
+        "en": "**Current Branch** > right-click `split-modules` > **Delete…** (or **Branch > Delete…** while on it).",
+        "fr": "**Current Branch** > clic droit sur `split-modules` > **Delete…** (ou **Branch > Delete…** quand on est dessus)."
+       }
+      }
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "When it is not a fast-forward",
+      "fr": "Quand ce n’est pas une avance rapide"
+     },
+     "text": {
+      "en": "If someone had committed on `main` in the meantime, the two lines of history would have diverged; `git merge` would then create a **merge commit** with two parents, and if both sides changed the same lines it stops with a **conflict** for you to resolve. Small, short-lived branches keep that rare.",
+      "fr": "Si quelqu’un avait commité sur `main` entre-temps, les deux lignes d’historique auraient divergé ; `git merge` créerait alors un **commit de fusion** à deux parents, et si les deux côtés ont changé les mêmes lignes il s’arrête sur un **conflit** à résoudre. De petites branches de courte durée rendent cela rare."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "progit",
+       "section": "Basic Merging"
+      },
+      {
+       "doc": "gitref",
+       "section": "git-merge"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "tag",
+     "text": {
+      "en": "9. Tag the first working version",
+      "fr": "9. Étiqueter la première version qui marche"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "A **tag** is a permanent name for one commit. Unlike a branch, it never moves. An **annotated** tag (`-a`) also stores who tagged, when, and a message:",
+      "fr": "Une **étiquette** (*tag*) est un nom permanent pour un commit. Contrairement à une branche, elle ne bouge jamais. Une étiquette **annotée** (`-a`) garde aussi qui l’a posée, quand, et un message :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "16-tag.txt"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**GitHub Desktop:** **History** tab, right-click the commit > **Create Tag…**, type `v1.0`, **Create tag**.",
+      "fr": "**GitHub Desktop :** onglet **History**, clic droit sur le commit > **Create Tag…**, tapez `v1.0`, **Create tag**."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-create-tag",
+     "caption": {
+      "en": "Right-click a commit in History: Create Tag (GitHub Docs, CC BY 4.0).",
+      "fr": "Clic droit sur un commit dans History : Create Tag (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "h",
+     "id": "history",
+     "text": {
+      "en": "10. Read the history",
+      "fr": "10. Lire l’historique"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`git show` displays a tag or commit and what it changed; `git log --follow -- <file>` lists only the commits that touched one file:",
+      "fr": "`git show` affiche une étiquette ou un commit et ce qu’il a changé ; `git log --follow -- <fichier>` ne liste que les commits qui ont touché un fichier :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "17-show.txt"
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "18-history-file.txt"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**GitHub Desktop:** click any commit in **History** to see its files and diff. To undo the **last** commit before it is pushed, click **Undo** under the commit button: the commit disappears and its changes come back as ticked files (the command equivalent is `git reset --soft HEAD~1`). For a commit that is already pushed, use **Revert** instead: a new commit that cancels it.",
+      "fr": "**GitHub Desktop :** cliquez n’importe quel commit dans **History** pour voir ses fichiers et son diff. Pour annuler le **dernier** commit avant de l’avoir poussé, cliquez **Undo** sous le bouton de commit : le commit disparaît et ses modifications reviennent comme fichiers cochés (l’équivalent en commande est `git reset --soft HEAD~1`). Pour un commit déjà poussé, utilisez plutôt **Revert** : un nouveau commit qui l’annule."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-history-diff",
+     "caption": {
+      "en": "A commit selected in History: its files and the diff of one file (GitHub Docs, CC BY 4.0).",
+      "fr": "Un commit sélectionné dans History : ses fichiers et le diff d’un fichier (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-undo",
+     "caption": {
+      "en": "Undo, just after a commit (GitHub Docs, CC BY 4.0).",
+      "fr": "Undo, juste après un commit (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "progit",
+       "section": "Annotated Tags"
+      },
+      {
+       "doc": "progit",
+       "section": "Viewing the Commit History"
+      },
+      {
+       "doc": "ghdesktop",
+       "section": "Managing tags"
+      },
+      {
+       "doc": "ghdesktop",
+       "section": "Undoing a commit"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "publish",
+     "text": {
+      "en": "11. Publish on GitHub (optional, needs internet)",
+      "fr": "11. Publier sur GitHub (facultatif, demande internet)"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Everything so far was offline. To keep a copy online or share it, the repository needs a **remote**. On github.com create an **empty** repository named `MultiLedBlink` (no README, no .gitignore), then connect and push:",
+      "fr": "Tout jusqu’ici était hors ligne. Pour garder une copie en ligne ou la partager, le dépôt a besoin d’un **dépôt distant** (*remote*). Sur github.com, créez un dépôt **vide** nommé `MultiLedBlink` (sans README ni .gitignore), puis connectez et poussez :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "19-remote.txt"
+    },
+    {
+     "type": "code",
+     "lang": "bash",
+     "caption": {
+      "en": "Then send the history (replace YOUR-NAME; GitHub asks you to sign in the first time)",
+      "fr": "Puis envoyez l’historique (remplacez YOUR-NAME ; GitHub demande de se connecter la première fois)"
+     },
+     "code": "git push -u origin main      # first time: send main and remember origin/main\ngit push origin v1.0         # tags are pushed separately\ngit push                     # afterwards: send the new commits"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**GitHub Desktop** does all of it with one button: **Publish repository** (it creates the GitHub repository and pushes; tick **Keep this code private** if you wish). Afterwards each new commit is sent with **Push origin**, which shows how many commits are waiting.",
+      "fr": "**GitHub Desktop** fait tout cela avec un bouton : **Publish repository** (il crée le dépôt GitHub et pousse ; cochez **Keep this code private** si vous le souhaitez). Ensuite chaque nouveau commit s’envoie avec **Push origin**, qui indique combien de commits attendent."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-publish-repo",
+     "caption": {
+      "en": "Publish repository: create the GitHub copy and push (GitHub Docs, CC BY 4.0).",
+      "fr": "Publish repository : créer la copie sur GitHub et pousser (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-push-origin",
+     "caption": {
+      "en": "Push origin, with the number of commits waiting (GitHub Docs, CC BY 4.0).",
+      "fr": "Push origin, avec le nombre de commits en attente (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "progit",
+       "section": "Adding Remote Repositories"
+      },
+      {
+       "doc": "progit",
+       "section": "Pushing to Your Remotes"
+      },
+      {
+       "doc": "ghdesktop",
+       "section": "Adding an existing project to GitHub using GitHub Desktop"
+      },
+      {
+       "doc": "ghdesktop",
+       "section": "Pushing changes to GitHub"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "cheat",
+     "text": {
+      "en": "12. Commands and GitHub Desktop side by side",
+      "fr": "12. Commandes et GitHub Desktop côte à côte"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Goal",
+       "fr": "But"
+      },
+      {
+       "en": "Command",
+       "fr": "Commande"
+      },
+      {
+       "en": "GitHub Desktop",
+       "fr": "GitHub Desktop"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Who am I",
+        "fr": "Qui je suis"
+       },
+       "`git config --global user.name / user.email`",
+       "File > Options > Git"
+      ],
+      [
+       {
+        "en": "New repository",
+        "fr": "Nouveau dépôt"
+       },
+       "`git init`",
+       "File > Add local repository (create)"
+      ],
+      [
+       {
+        "en": "What changed",
+        "fr": "Ce qui a changé"
+       },
+       "`git status`, `git diff`",
+       {
+        "en": "Changes tab, click a file",
+        "fr": "Onglet Changes, cliquer un fichier"
+       }
+      ],
+      [
+       {
+        "en": "Stage / unstage",
+        "fr": "Préparer / retirer"
+       },
+       "`git add`, `git restore --staged`",
+       {
+        "en": "tick / untick, click lines",
+        "fr": "cocher / décocher, cliquer des lignes"
+       }
+      ],
+      [
+       {
+        "en": "Commit",
+        "fr": "Commiter"
+       },
+       "`git commit -m \"…\"`, `git commit -am`",
+       {
+        "en": "Summary + Commit to …",
+        "fr": "Summary + Commit to …"
+       }
+      ],
+      [
+       {
+        "en": "History",
+        "fr": "Historique"
+       },
+       "`git log --oneline --graph`, `git show`",
+       {
+        "en": "History tab",
+        "fr": "Onglet History"
+       }
+      ],
+      [
+       {
+        "en": "Branch",
+        "fr": "Branche"
+       },
+       "`git switch -c`, `git switch`, `git branch -d`",
+       "Current Branch > New Branch / Delete"
+      ],
+      [
+       {
+        "en": "Merge",
+        "fr": "Fusionner"
+       },
+       "`git merge split-modules`",
+       "Branch > Merge into current branch"
+      ],
+      [
+       {
+        "en": "Tag",
+        "fr": "Étiqueter"
+       },
+       "`git tag -a v1.0 -m \"…\"`",
+       {
+        "en": "History, right-click > Create Tag",
+        "fr": "History, clic droit > Create Tag"
+       }
+      ],
+      [
+       {
+        "en": "Undo last commit (not pushed)",
+        "fr": "Annuler le dernier commit (non poussé)"
+       },
+       "`git reset --soft HEAD~1`",
+       "Undo"
+      ],
+      [
+       {
+        "en": "Publish, send",
+        "fr": "Publier, envoyer"
+       },
+       "`git remote add origin …`, `git push`",
+       "Publish repository, Push origin"
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "pitfalls",
+     "text": {
+      "en": "13. Pitfalls",
+      "fr": "13. Pièges"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Sign",
+       "fr": "Signe"
+      },
+      {
+       "en": "Cause and fix",
+       "fr": "Cause et correction"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "`undefined reference to loopTask1()`",
+        "fr": "`undefined reference to loopTask1()`"
+       },
+       {
+        "en": "`TaskLed1.cpp` is missing from `src/` (or not a tab in Velxio), or the name differs between `.h` and `.cpp`.",
+        "fr": "`TaskLed1.cpp` manque dans `src/` (ou n’est pas un onglet dans Velxio), ou le nom diffère entre `.h` et `.cpp`."
+       }
+      ],
+      [
+       {
+        "en": "`multiple definition of …`",
+        "fr": "`multiple definition of …`"
+       },
+       {
+        "en": "Two files define the same external name: rename it, or make it file-private (page 3).",
+        "fr": "Deux fichiers définissent le même nom externe : renommez-le, ou rendez-le privé au fichier (page 3)."
+       }
+      ],
+      [
+       {
+        "en": "The new files are missing from the commit",
+        "fr": "Les nouveaux fichiers manquent dans le commit"
+       },
+       {
+        "en": "`git commit -a` was used: it skips untracked files. `git add src`, then commit (or amend).",
+        "fr": "`git commit -a` a été utilisé : il saute les fichiers non suivis. `git add src`, puis commitez (ou amendez)."
+       }
+      ],
+      [
+       {
+        "en": "`git switch` refuses: “your local changes would be overwritten”",
+        "fr": "`git switch` refuse : « your local changes would be overwritten »"
+       },
+       {
+        "en": "Commit (or stash) your edits before changing branch.",
+        "fr": "Commitez (ou mettez de côté avec stash) vos modifications avant de changer de branche."
+       }
+      ],
+      [
+       {
+        "en": "`rejected … fetch first` on push",
+        "fr": "`rejected … fetch first` au push"
+       },
+       {
+        "en": "The GitHub repository already has commits (you created it with a README): pull first, or recreate it empty.",
+        "fr": "Le dépôt GitHub a déjà des commits (créé avec un README) : faites d’abord pull, ou recréez-le vide."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "conclusion",
+     "text": {
+      "en": "14. Conclusion",
+      "fr": "14. Conclusion"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "en": "Two LEDs, two rhythms, no blocking: the millis() pattern repeated once per job.",
+       "fr": "Deux LED, deux rythmes, sans blocage : le motif millis() répété une fois par travail."
+      },
+      {
+       "en": "Header declares, source defines, the linker joins; names with external linkage must be unique in the whole program.",
+       "fr": "L’en-tête déclare, la source définit, l’éditeur de liens réunit ; les noms à liaison externe doivent être uniques dans tout le programme."
+      },
+      {
+       "en": "A branch is a movable label: refactor aside, merge back (here a fast-forward), delete the label.",
+       "fr": "Une branche est une étiquette mobile : remanier à part, fusionner (ici en avance rapide), supprimer l’étiquette."
+      },
+      {
+       "en": "A tag names a version for good; the history answers who changed what, when and why.",
+       "fr": "Une étiquette nomme une version pour de bon ; l’historique répond à qui a changé quoi, quand et pourquoi."
+      },
+      {
+       "en": "Every action exists as a command and as a GitHub Desktop button; only publishing needs the internet.",
+       "fr": "Chaque action existe en commande et en bouton de GitHub Desktop ; seule la publication demande internet."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "quiz": {
+  "questions": [
+   {
+    "id": "q1",
+    "type": "single",
+    "diagram": {
+     "name": "mlb-modules",
+     "caption": {
+      "en": "From files to firmware.",
+      "fr": "Des fichiers au firmware."
+     }
+    },
+    "prompt": {
+     "en": "Why do the variables keep their suffixes (previousMillis1, previousMillis2) after the split into modules?",
+     "fr": "Pourquoi les variables gardent-elles leurs suffixes (previousMillis1, previousMillis2) après le découpage en modules ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "They are non-const globals with external linkage: two definitions of the same name would be a link error",
+       "fr": "Ce sont des globales non constantes à liaison externe : deux définitions du même nom feraient une erreur d’édition de liens"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "The compiler cannot read two files at once",
+       "fr": "Le compilateur ne peut pas lire deux fichiers à la fois"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "millis() needs a different variable name per LED",
+       "fr": "millis() a besoin d’un nom de variable différent par LED"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Arduino forbids the same name in two files",
+       "fr": "Arduino interdit le même nom dans deux fichiers"
+      }
+     }
+    ],
+    "explain": {
+     "en": "The linker sees every external name of every file; static or an anonymous namespace would make them private.",
+     "fr": "L’éditeur de liens voit chaque nom externe de chaque fichier ; static ou un espace de noms anonyme les rendrait privés."
+    }
+   },
+   {
+    "id": "q2",
+    "type": "truefalse",
+    "answer": false,
+    "prompt": {
+     "en": "Writing `const int LED_PIN = 4;` in TaskLed1.cpp and `const int LED_PIN = 5;` in TaskLed2.cpp causes a “multiple definition” error.",
+     "fr": "Écrire `const int LED_PIN = 4;` dans TaskLed1.cpp et `const int LED_PIN = 5;` dans TaskLed2.cpp provoque une erreur « multiple definition »."
+    },
+    "explain": {
+     "en": "False. In C++ a const variable at file level has internal linkage: each file has its own private LED_PIN.",
+     "fr": "Faux. En C++, une variable const au niveau du fichier a une liaison interne : chaque fichier a son propre LED_PIN privé."
+    }
+   },
+   {
+    "id": "q3",
+    "type": "order",
+    "diagram": {
+     "name": "mlb-history",
+     "caption": {
+      "en": "The history.",
+      "fr": "L’historique."
+     }
+    },
+    "prompt": {
+     "en": "Put the refactor steps in order.",
+     "fr": "Mettez les étapes du remaniement dans l’ordre."
+    },
+    "items": [
+     {
+      "id": "a",
+      "text": {
+       "en": "git switch -c split-modules",
+       "fr": "git switch -c split-modules"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "Create the TaskLed files and build",
+       "fr": "Créer les fichiers TaskLed et compiler"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "git add src",
+       "fr": "git add src"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "git commit -m \"Move each LED task into its own module\"",
+       "fr": "git commit -m \"Move each LED task into its own module\""
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "git switch main",
+       "fr": "git switch main"
+      }
+     },
+     {
+      "id": "f",
+      "text": {
+       "en": "git merge split-modules",
+       "fr": "git merge split-modules"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Branch, work, stage, commit on the branch, go back to main, merge.",
+     "fr": "Brancher, travailler, préparer, commiter sur la branche, revenir sur main, fusionner."
+    }
+   },
+   {
+    "id": "q4",
+    "type": "multi",
+    "diagram": {
+     "name": "mlb-history",
+     "caption": {
+      "en": "The fast-forward.",
+      "fr": "L’avance rapide."
+     }
+    },
+    "prompt": {
+     "en": "What is true about the fast-forward merge of this lesson? Choose all that apply.",
+     "fr": "Qu’est-ce qui est vrai de la fusion en avance rapide de cette leçon ? Choisissez toutes les bonnes réponses."
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "No new commit is created",
+       "fr": "Aucun nouveau commit n’est créé"
+      }
+     },
+     {
+      "id": "b",
+      "correct": true,
+      "text": {
+       "en": "The main label simply moves forward to 60b6601",
+       "fr": "L’étiquette main avance simplement jusqu’à 60b6601"
+      }
+     },
+     {
+      "id": "c",
+      "correct": true,
+      "text": {
+       "en": "It was possible because main had no new commits since the branch started",
+       "fr": "C’était possible car main n’avait aucun nouveau commit depuis le début de la branche"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "It creates a merge commit with two parents",
+       "fr": "Il crée un commit de fusion à deux parents"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "It deletes the branch split-modules automatically",
+       "fr": "Il supprime automatiquement la branche split-modules"
+      }
+     }
+    ],
+    "explain": {
+     "en": "A fast-forward only moves the label; deleting the branch is a separate git branch -d.",
+     "fr": "Une avance rapide ne fait qu’avancer l’étiquette ; supprimer la branche est un git branch -d séparé."
+    }
+   },
+   {
+    "id": "q5",
+    "type": "code_output",
+    "prompt": {
+     "en": "On the branch, the four TaskLed files were created and main.cpp edited; nothing is staged. What does `git status --short` print?",
+     "fr": "Sur la branche, les quatre fichiers TaskLed ont été créés et main.cpp modifié ; rien n’est préparé. Qu’affiche `git status --short` ?"
+    },
+    "code": {
+     "lang": "bash",
+     "text": "git status --short"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": " M src/main.cpp\n?? src/TaskLed1.cpp\n?? src/TaskLed1.h\n?? src/TaskLed2.cpp\n?? src/TaskLed2.h"
+     },
+     {
+      "id": "b",
+      "text": "M  src/main.cpp\nA  src/TaskLed1.cpp\nA  src/TaskLed1.h\nA  src/TaskLed2.cpp\nA  src/TaskLed2.h"
+     },
+     {
+      "id": "c",
+      "text": " M src/main.cpp"
+     },
+     {
+      "id": "d",
+      "text": "nothing to commit, working tree clean"
+     }
+    ],
+    "explain": {
+     "en": "Modified tracked file: M in the right column; new files: ?? (untracked) until git add.",
+     "fr": "Fichier suivi modifié : M dans la colonne de droite ; fichiers nouveaux : ?? (non suivis) jusqu’au git add."
+    }
+   },
+   {
+    "id": "q6",
+    "type": "fill_blank",
+    "diagram": {
+     "name": "mlb-modules",
+     "caption": {
+      "en": "The build.",
+      "fr": "La compilation."
+     }
+    },
+    "prompt": {
+     "en": "Complete the sentence by tapping a word for each blank.",
+     "fr": "Complétez la phrase en touchant un mot pour chaque trou."
+    },
+    "template": {
+     "en": "{1} declares loopTask1(), {2} defines it, and the {3} joins main.o with TaskLed1.o.",
+     "fr": "{1} déclare loopTask1(), {2} la définit, et l’{3} réunit main.o avec TaskLed1.o."
+    },
+    "choices": [
+     {
+      "id": "h",
+      "text": {
+       "en": "TaskLed1.h",
+       "fr": "TaskLed1.h"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "TaskLed1.cpp",
+       "fr": "TaskLed1.cpp"
+      }
+     },
+     {
+      "id": "l",
+      "text": {
+       "en": "linker",
+       "fr": "éditeur de liens"
+      }
+     },
+     {
+      "id": "x1",
+      "text": {
+       "en": "main.cpp",
+       "fr": "main.cpp"
+      }
+     },
+     {
+      "id": "x2",
+      "text": {
+       "en": "preprocessor",
+       "fr": "préprocesseur"
+      }
+     }
+    ],
+    "blanks": {
+     "1": "h",
+     "2": "c",
+     "3": "l"
+    },
+    "explain": {
+     "en": "Declaration in the header, definition in the source, joined at link time.",
+     "fr": "Déclaration dans l’en-tête, définition dans la source, réunies à l’édition de liens."
+    }
+   },
+   {
+    "id": "q7",
+    "type": "single",
+    "prompt": {
+     "en": "You want a permanent name for the commit of the first working version. Which command?",
+     "fr": "Vous voulez un nom permanent pour le commit de la première version qui marche. Quelle commande ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": "git tag -a v1.0 -m \"MultiLED Blink, first working version\""
+     },
+     {
+      "id": "b",
+      "text": "git branch v1.0"
+     },
+     {
+      "id": "c",
+      "text": "git commit -m \"v1.0\""
+     },
+     {
+      "id": "d",
+      "text": "git switch -c v1.0"
+     }
+    ],
+    "explain": {
+     "en": "A tag never moves; a branch named v1.0 would move with the next commit.",
+     "fr": "Une étiquette ne bouge jamais ; une branche nommée v1.0 avancerait au prochain commit."
+    }
+   },
+   {
+    "id": "q8",
+    "type": "single",
+    "diagram": {
+     "name": "mlb-git-areas",
+     "caption": {
+      "en": "The three areas.",
+      "fr": "Les trois zones."
+     }
+    },
+    "prompt": {
+     "en": "After creating the TaskLed files you run only `git commit -am \"Split modules\"`. What happens?",
+     "fr": "Après avoir créé les fichiers TaskLed, vous lancez seulement `git commit -am \"Split modules\"`. Que se passe-t-il ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "Only the modified main.cpp is committed; the new TaskLed files stay untracked, so the commit does not build",
+       "fr": "Seul main.cpp modifié est commité ; les nouveaux fichiers TaskLed restent non suivis, le commit ne compile donc pas"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "All five files are committed",
+       "fr": "Les cinq fichiers sont commités"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "Git refuses because there are untracked files",
+       "fr": "Git refuse car il y a des fichiers non suivis"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Nothing is committed",
+       "fr": "Rien n’est commité"
+      }
+     }
+    ],
+    "explain": {
+     "en": "-a stages tracked files only; new files need git add first.",
+     "fr": "-a ne prépare que les fichiers suivis ; les nouveaux fichiers demandent d’abord git add."
+    }
+   }
+  ]
+ }
+}

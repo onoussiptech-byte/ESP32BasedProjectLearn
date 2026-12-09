@@ -71,6 +71,25 @@ DOCS = {
     "wiki_notes": ("signals-sensors-buses-wikipedia.pdf", "Signals, sensors and buses: Wikipedia articles (CC BY-SA 4.0, offline copy)",
                    "https://en.wikipedia.org/wiki/Median_filter"),
     "a4988": ("a4988-datasheet.pdf", "A4988 microstepping driver datasheet (Allegro)", None),
+    # MultiLED Blink (1.8.9, 1.8.10): Git, GitHub Desktop, LEDs
+    "progit": ("progit.pdf", "Pro Git, 2nd edition (S. Chacon, B. Straub, CC BY-NC-SA 3.0)", "https://git-scm.com/book/en/v2"),
+    "ghdesktop": ("github-desktop-guide.pdf", "GitHub Desktop and Git basics: GitHub Docs (CC BY 4.0, offline copy)", "https://docs.github.com/en/desktop"),
+    "gitref": ("git-reference-manual.pdf", "Git reference manual (git-scm.com/docs, GPL-2.0, offline copy)", "https://git-scm.com/docs"),
+    "wiki_led_vcs": ("led-and-version-control-wikipedia.pdf", "LED circuit and Version control: Wikipedia articles (CC BY-SA 4.0, offline copy)",
+                     "https://en.wikipedia.org/wiki/LED_circuit"),
+}
+
+# Headings deeper than the bookmarks go (Pro Git stops at sections): each must be a line of its own on exactly one page
+# from page 15 on (after the table of contents). They are added to the bookmark sections with depth 2.
+EXTRA = {
+    "progit": ["Distributed Version Control Systems", "The Three States", "Your Identity", "Your default branch name",
+               "Checking Your Settings", "Initializing a Repository in an Existing Directory", "Checking the Status of Your Files",
+               "Tracking New Files", "Staging Modified Files", "Short Status", "Ignoring Files",
+               "Viewing Your Staged and Unstaged Changes", "Committing Your Changes", "Skipping the Staging Area", "Removing Files",
+               "Moving Files", "Limiting Log Output", "Undoing things with git restore", "Unstaging a Staged File with git restore",
+               "Unmodifying a Modified File with git restore", "Showing Your Remotes", "Adding Remote Repositories",
+               "Pushing to Your Remotes", "Listing Your Tags", "Creating Tags", "Annotated Tags", "Lightweight Tags",
+               "Creating a New Branch", "Switching Branches", "Basic Branching", "Basic Merging", "Basic Merge Conflicts"],
 }
 
 # Documents without usable bookmarks: (section title shown to the learner, page, words that must be on that page).
@@ -212,6 +231,15 @@ def main():
                     elif hit != s["page"]:
                         s["page"] = hit
                         moved += 1
+            for t in EXTRA.get(key, []):
+                raw = [doc[n].get_text() if pymupdf else doc.page_text(n) for n in range(14, len(doc))] if "raw" not in cache else cache["raw"]
+                cache["raw"] = raw
+                hits = [n + 15 for n, page_text in enumerate(raw) if any(line.strip() == t for line in page_text.splitlines())]
+                if len(hits) != 1:
+                    problems.append(f"{key}: heading {t!r} found on {len(hits)} pages {hits[:5]}")
+                    continue
+                sections.append({"title": t, "depth": 2, "page": hits[0]})
+            sections.sort(key=lambda s: s["page"])
             index[key] = {"file": name, "title": title, "url": url, "pages": len(doc), "sections": sections}
             print(f"{key:13} {len(doc):5} pages  {len(sections):5} sections  {moved:3} page numbers corrected  {missing:3} not found in the text")
     if problems:

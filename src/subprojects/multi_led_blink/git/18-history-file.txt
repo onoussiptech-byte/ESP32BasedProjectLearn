@@ -1,0 +1,6 @@
+$ git log --oneline --follow -- src/main.cpp
+60b6601 Move each LED task into its own module
+0ab7b3a Add LED 2 with its own rhythm
+800765f Blink LED 1 without blocking: millis()
+480595e Blink LED 1 with delay()
+be086c8 Create the PlatformIO project

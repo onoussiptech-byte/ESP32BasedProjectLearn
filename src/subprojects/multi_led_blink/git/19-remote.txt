@@ -1,0 +1,5 @@
+$ git remote add origin https://github.com/YOUR-NAME/MultiLedBlink.git
+
+$ git remote -v
+origin	https://github.com/YOUR-NAME/MultiLedBlink.git (fetch)
+origin	https://github.com/YOUR-NAME/MultiLedBlink.git (push)

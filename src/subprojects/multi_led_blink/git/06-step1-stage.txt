@@ -1,0 +1,13 @@
+$ git add platformio.ini src/main.cpp
+
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   platformio.ini
+	modified:   src/main.cpp
+
+$ git diff --staged --stat
+ platformio.ini |  2 ++
+ src/main.cpp   | 20 +++++++++-----------
+ 2 files changed, 11 insertions(+), 11 deletions(-)

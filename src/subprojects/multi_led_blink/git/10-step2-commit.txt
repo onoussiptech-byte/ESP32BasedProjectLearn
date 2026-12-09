@@ -1,0 +1,10 @@
+$ git add src/main.cpp
+
+$ git commit -m "Blink LED 1 without blocking: millis()"
+[main 800765f] Blink LED 1 without blocking: millis()
+ 1 file changed, 18 insertions(+), 5 deletions(-)
+
+$ git log --oneline
+800765f Blink LED 1 without blocking: millis()
+480595e Blink LED 1 with delay()
+be086c8 Create the PlatformIO project

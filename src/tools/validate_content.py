@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
 LANGS = ("en", "fr")
 BLOCKS = {"p", "h", "list", "facts", "table", "callout", "flow", "steps", "code", "figure", "gallery", "refs", "diagram"}
-LOCAL_TABS = ("t3.", "t4.")                              # their document links open the PDFs carried in docs/
+LOCAL_TABS = ("t3.", "t4.", "t1.l08.s09", "t1.l08.s10")    # their document links open the PDFs carried in docs/ (1.8.9 and 1.8.10: offline)
 CODE_LANGS = {"c", "cpp", "bash", "ini", "json", "markup", "powershell", "python", "plain"}
 CALLOUTS = {"tip", "note", "warn"}
 QTYPES = {"single", "multi", "truefalse", "code_output", "fill_blank", "order"}
@@ -144,9 +144,13 @@ def firmware_code(c, where, b, taught):
     """Fill a code block from src/firmware: {"firmware": "src/main.cpp", "start": "text of the first line", "end": "... last line"}.
     The lessons can therefore never show code that differs from the firmware. Returns nothing; b gets code, lang, caption.
     With "project": "basic" the file comes from src/basic_project/ (the basic project of 3.1.9 and 3.1.10) instead, and with
-    "project": "templevel" from src/subprojects/temp_level/ (the subproject of 3.2.10, its own new files only)."""
+    "project": "templevel" from src/subprojects/temp_level/ (the subproject of 3.2.10, its own new files only),
+    and with "project": "multiled" from src/subprojects/multi_led_blink/steps/ (1.8.9 and 1.8.10: "firmware" starts with
+    the step folder, e.g. "step4/src/TaskLed1.cpp"; the caption drops it); "multigit" quotes the real git transcripts in
+    src/subprojects/multi_led_blink/git/ (e.g. "04-first-commit.txt"), shown as plain text."""
     project = b.get("project", "aquanode")
-    folders = {"aquanode": "firmware", "basic": "basic_project", "templevel": "subprojects/temp_level"}
+    folders = {"aquanode": "firmware", "basic": "basic_project", "templevel": "subprojects/temp_level",
+               "multiled": "subprojects/multi_led_blink/steps", "multigit": "subprojects/multi_led_blink/git"}
     if project not in folders:
         c.err(where, f"unknown project {project!r}: use one of {', '.join(folders)}")
         return
@@ -172,12 +176,16 @@ def firmware_code(c, where, b, taught):
     if project == "aquanode":                                # the coverage note counts AquaNode only
         taught.setdefault(b["firmware"], set()).update(range(a, z + 1))
     b["code"] = "\n".join(lines[a:z + 1])
-    b.setdefault("lang", "ini" if f.suffix == ".ini" else "cpp")
-    b["caption"] = ({"en": f"{b['firmware']}, line {a + 1}", "fr": f"{b['firmware']}, ligne {a + 1}"} if a == z else
-                    {"en": f"{b['firmware']}, lines {a + 1} to {z + 1}", "fr": f"{b['firmware']}, lignes {a + 1} à {z + 1}"})
-    prefix = {"basic": "BasicProject/", "templevel": "TempLevelControl/"}.get(project)
+    b.setdefault("lang", "ini" if f.suffix == ".ini" else "cpp" if f.suffix in (".cpp", ".h", ".hpp", ".c") else "plain")
+    shown = b["firmware"].split("/", 1)[1] if project == "multiled" else "git/" + b["firmware"] if project == "multigit" else b["firmware"]
+    b["caption"] = ({"en": f"{shown}, line {a + 1}", "fr": f"{shown}, ligne {a + 1}"} if a == z else
+                    {"en": f"{shown}, lines {a + 1} to {z + 1}", "fr": f"{shown}, lignes {a + 1} à {z + 1}"})
+    prefix = {"basic": "BasicProject/", "templevel": "TempLevelControl/", "multiled": "MultiLedBlink/"}.get(project)
     if prefix:
         b["caption"] = {"en": prefix + b["caption"]["en"], "fr": prefix + b["caption"]["fr"]}
+    if project == "multiled":                                # the same file differs from step to step: name the step
+        step = b["firmware"].split("/", 1)[0].replace("step", "")
+        b["caption"] = {"en": b["caption"]["en"] + f" (step {step})", "fr": b["caption"]["fr"] + f" (étape {step})"}
     for k in ("firmware", "start", "end", "more", "project"):
         b.pop(k, None)
 

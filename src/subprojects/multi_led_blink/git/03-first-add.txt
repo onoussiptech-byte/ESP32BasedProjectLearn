@@ -1,0 +1,15 @@
+$ git add .
+
+$ git status
+On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached <file>..." to unstage)
+	new file:   .gitignore
+	new file:   include/README
+	new file:   lib/README
+	new file:   platformio.ini
+	new file:   src/main.cpp
+	new file:   test/README

@@ -1,0 +1,26 @@
+$ git switch main
+Switched to branch 'main'
+
+$ git merge split-modules
+Updating 0ab7b3a..60b6601
+Fast-forward
+ src/TaskLed1.cpp | 25 +++++++++++++++++++++++++
+ src/TaskLed1.h   |  4 ++++
+ src/TaskLed2.cpp | 26 ++++++++++++++++++++++++++
+ src/TaskLed2.h   |  4 ++++
+ src/main.cpp     | 55 ++++---------------------------------------------------
+ 5 files changed, 63 insertions(+), 51 deletions(-)
+ create mode 100644 src/TaskLed1.cpp
+ create mode 100644 src/TaskLed1.h
+ create mode 100644 src/TaskLed2.cpp
+ create mode 100644 src/TaskLed2.h
+
+$ git log --oneline --graph
+* 60b6601 Move each LED task into its own module
+* 0ab7b3a Add LED 2 with its own rhythm
+* 800765f Blink LED 1 without blocking: millis()
+* 480595e Blink LED 1 with delay()
+* be086c8 Create the PlatformIO project
+
+$ git branch -d split-modules
+Deleted branch split-modules (was 60b6601).
