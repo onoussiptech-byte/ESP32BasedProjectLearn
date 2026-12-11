@@ -10,7 +10,7 @@
  *   makes the browser fetch this sw.js; once it is active it asks every open page "are you current?". A page of 2.1 or
  *   later answers at once (and reloads by itself, waiting for the end of a quiz). A page that does not answer within
  *   10 s runs old code: the worker reloads it with client.navigate(), so it opens the new version. */
-const CACHE = 'esp32tour-v2.1';
+const CACHE = 'esp32tour-v2.2';
 const DOCS = 'esp32tour-docs-1';        // documents and PDF viewer: kept when the app is updated, not downloaded again
 const FILES = [
  "./",
@@ -37,6 +37,8 @@ const FILES = [
  "app/ui.js",
  "content/t1.l01.s01.js",
  "content/t1.l01.s02.js",
+ "content/t1.l08.s07.js",
+ "content/t1.l08.s08.js",
  "content/t1.l08.s09.js",
  "content/t1.l08.s10.js",
  "content/t3.l01.final.js",
@@ -101,6 +103,7 @@ const FILES = [
  "diagrams/mlb-history.js",
  "diagrams/mlb-modules.js",
  "diagrams/mlb-timing.js",
+ "diagrams/mlb-tools.js",
  "diagrams/onewire-circuit.js",
  "diagrams/onewire-timing.js",
  "diagrams/ph-divider.js",
@@ -166,6 +169,12 @@ const FILES = [
  "figures/lm2596-pins.webp",
  "figures/lm2596-typical.webp",
  "figures/ph4502c-pinout.webp",
+ "figures/pio-editor.webp",
+ "figures/pio-home.webp",
+ "figures/pio-install.webp",
+ "figures/pio-tasks.webp",
+ "figures/pio-toolbar.webp",
+ "figures/pio-wizard.webp",
  "figures/pump-drawing.webp",
  "figures/resistor-photo.webp",
  "figures/sqp-photo.webp",
@@ -175,6 +184,14 @@ const FILES = [
  "figures/velxio-component-picker.webp",
  "figures/velxio-esp32-wifi-mqtt.webp",
  "figures/velxio-examples-gallery.webp",
+ "figures/velxio-mlb-error.webp",
+ "figures/velxio-mlb-inspector.webp",
+ "figures/velxio-mlb-interface.webp",
+ "figures/velxio-mlb-modules.webp",
+ "figures/velxio-mlb-new.webp",
+ "figures/velxio-mlb-picker.webp",
+ "figures/velxio-mlb-running.webp",
+ "figures/velxio-mlb-scope.webp",
  "figures/velxio-oscilloscope.webp",
  "figures/velxio-stepper-canvas.webp",
  "figures/waterpump-drawing.webp",
@@ -227,7 +244,7 @@ async function refreshOldPages() {
     try {
       const ch = new MessageChannel();
       ch.port1.onmessage = () => { answered = true; };
-      c.postMessage({ type: 'esp32tour-version', version: '2.1' }, [ch.port2]);
+      c.postMessage({ type: 'esp32tour-version', version: '2.2' }, [ch.port2]);
     } catch (e) { return; }
     await sleepSW(10000);
     for (let waited = 0; !answered; waited += 5000) {
