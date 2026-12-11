@@ -3,7 +3,7 @@
   "short_name": "ESP32 Tour",
   "long_name": {"en": "ESP32 Tutorial Guide: From Beginner to Professional",
                 "fr": "Guide tutoriel ESP32 : du débutant au professionnel"},
-  "version": "2.1",
+  "version": "2.2",
   "languages": ["en", "fr"],
   "arduino_core_taught": "3.3.x (what PlatformIO espressif32 installs); notes where 4.0 differs"
  },
@@ -105,10 +105,10 @@
      ["The I²C bus", "Le bus I²C"],
      ["The SPI bus", "Le bus SPI"],
      ["The UART", "L'UART"],
-     ["The 1-Wire bus", "Le bus 1-Wire"],
-     ["Using a library", "Utiliser une bibliothèque"],
      ["MultiLED Blink Part 1", "Clignotement multi-LED, partie 1"],
-     ["MultiLED Blink Part 2", "Clignotement multi-LED, partie 2"]]}
+     ["MultiLED Blink Part 2", "Clignotement multi-LED, partie 2"],
+     ["MultiLED Blink Part 3", "Clignotement multi-LED, partie 3"],
+     ["MultiLED Blink Part 4", "Clignotement multi-LED, partie 4"]]}
   ]},
   {"id": "t2", "title": {"en": "FreeRTOS · Linking · PlatformIO", "fr": "FreeRTOS · Édition de liens · PlatformIO"}, "lessons": [
    {"id": "l01", "title": {"en": "Install the Tools", "fr": "Installer les outils"}},

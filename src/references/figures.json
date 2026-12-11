@@ -1408,6 +1408,228 @@
    },
    "w": 1100,
    "h": 821
+  },
+  "velxio-mlb-interface": {
+   "image": "velxio-mlb-interface.png",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "The Velxio editor with MultiLED Blink (step 3) open: toolbar at the top, workspace files on the left, code in the middle, the circuit on the right",
+    "fr": "L’éditeur Velxio avec MultiLED Blink (étape 3) ouvert : barre d’outils en haut, fichiers à gauche, code au milieu, circuit à droite"
+   },
+   "w": 1100,
+   "h": 657
+  },
+  "velxio-mlb-running": {
+   "image": "velxio-mlb-running.png",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "MultiLED Blink running in Velxio: Compilation successful in the Output panel, the ESP32 boot log in the Serial monitor, the red LED lit",
+    "fr": "MultiLED Blink en marche dans Velxio : Compilation successful dans le panneau Output, le journal de démarrage de l’ESP32 dans le moniteur série, la LED rouge allumée"
+   },
+   "w": 1100,
+   "h": 657
+  },
+  "velxio-mlb-picker": {
+   "image": "velxio-mlb-picker.png",
+   "box": [
+    0.01,
+    0.04,
+    0.99,
+    0.95
+   ],
+   "alt": {
+    "en": "The Add Component window searched for “led”: the LED card is the first result",
+    "fr": "La fenêtre Add Component avec la recherche « led » : la carte LED est le premier résultat"
+   },
+   "w": 1100,
+   "h": 610
+  },
+  "velxio-mlb-inspector": {
+   "image": "velxio-mlb-inspector.png",
+   "box": [
+    0.25,
+    0.38,
+    0.79,
+    0.995
+   ],
+   "alt": {
+    "en": "The part inspector of a resistor: value 220 (ohms), power rating, Rotate and Delete",
+    "fr": "L’inspecteur d’une résistance : valeur 220 (ohms), puissance, Rotate et Delete"
+   },
+   "w": 777,
+   "h": 529
+  },
+  "velxio-mlb-new": {
+   "image": "velxio-mlb-new.png",
+   "box": [
+    0.2,
+    0.06,
+    0.8,
+    0.93
+   ],
+   "alt": {
+    "en": "Start a new project: a blank workspace or a board with a ready-to-run blink, ESP32 DevKit V1 among them",
+    "fr": "Démarrer un nouveau projet : un espace vide ou une carte avec un clignotement prêt à lancer, dont l’ESP32 DevKit V1"
+   },
+   "w": 864,
+   "h": 748
+  },
+  "velxio-mlb-scope": {
+   "image": "velxio-mlb-scope.png",
+   "box": [
+    0.453,
+    0.33,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "The oscilloscope tracing GPIO 4 (1.2 s high, 0.8 s low) and GPIO 5 (0.5 s, 0.5 s) at 500 ms per division",
+    "fr": "L’oscilloscope qui trace le GPIO 4 (1,2 s haut, 0,8 s bas) et le GPIO 5 (0,5 s, 0,5 s) à 500 ms par division"
+   },
+   "w": 788,
+   "h": 577
+  },
+  "velxio-mlb-modules": {
+   "image": "velxio-mlb-modules.png",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "alt": {
+    "en": "Step 4 in Velxio: sketch.ino, TaskLed1.cpp/.h and TaskLed2.cpp/.h in the file tree, compiled successfully",
+    "fr": "L’étape 4 dans Velxio : sketch.ino, TaskLed1.cpp/.h et TaskLed2.cpp/.h dans l’arborescence, compilés avec succès"
+   },
+   "w": 1100,
+   "h": 657
+  },
+  "velxio-mlb-error": {
+   "image": "velxio-mlb-error.png",
+   "box": [
+    0,
+    0,
+    0.45,
+    1
+   ],
+   "alt": {
+    "en": "A missing semicolon on line 8: Build failed, and the Output panel shows sketch.ino:9:27: error: expected ';' before '}' token",
+    "fr": "Un point-virgule oublié ligne 8 : Build failed, et le panneau Output affiche sketch.ino:9:27: error: expected ';' before '}' token"
+   },
+   "w": 648,
+   "h": 860
+  },
+  "pio-install": {
+   "doc": "pio_docs",
+   "file": "platformio-docs-guide.pdf",
+   "page": 6,
+   "box": [
+    0.084,
+    0.511,
+    0.85,
+    0.738
+   ],
+   "alt": {
+    "en": "VS Code: (1) Extensions, (2) search platformio ide, (3) Install",
+    "fr": "VS Code : (1) Extensions, (2) chercher platformio ide, (3) Install"
+   },
+   "w": 1100,
+   "h": 422
+  },
+  "pio-home": {
+   "doc": "pio_docs",
+   "file": "platformio-docs-guide.pdf",
+   "page": 7,
+   "box": [
+    0.084,
+    0.018,
+    0.866,
+    0.493
+   ],
+   "alt": {
+    "en": "The PlatformIO Home button (the house) in the status bar of VS Code",
+    "fr": "Le bouton PlatformIO Home (la maison) dans la barre d’état de VS Code"
+   },
+   "w": 1100,
+   "h": 865
+  },
+  "pio-wizard": {
+   "doc": "pio_docs",
+   "file": "platformio-docs-guide.pdf",
+   "page": 8,
+   "box": [
+    0.084,
+    0.018,
+    0.867,
+    0.505
+   ],
+   "alt": {
+    "en": "PIO Home > New Project: the Project Wizard with Board, Framework and Location",
+    "fr": "PIO Home > New Project : l’assistant de projet avec Board, Framework et Location"
+   },
+   "w": 1100,
+   "h": 886
+  },
+  "pio-editor": {
+   "doc": "pio_docs",
+   "file": "platformio-docs-guide.pdf",
+   "page": 10,
+   "box": [
+    0.084,
+    0.018,
+    0.867,
+    0.505
+   ],
+   "alt": {
+    "en": "A PlatformIO project in VS Code: the Explorer with src/main.cpp and platformio.ini, the code, and the PlatformIO buttons in the status bar",
+    "fr": "Un projet PlatformIO dans VS Code : l’explorateur avec src/main.cpp et platformio.ini, le code, et les boutons PlatformIO dans la barre d’état"
+   },
+   "w": 1100,
+   "h": 886
+  },
+  "pio-toolbar": {
+   "doc": "pio_docs",
+   "file": "platformio-docs-guide.pdf",
+   "page": 12,
+   "box": [
+    0.113,
+    0.397,
+    0.915,
+    0.451
+   ],
+   "alt": {
+    "en": "The PlatformIO toolbar: Home, Build, Upload, Clean, Serial Monitor, Core CLI terminal, environment",
+    "fr": "La barre PlatformIO : Home, Build, Upload, Clean, Serial Monitor, terminal Core CLI, environnement"
+   },
+   "w": 1100,
+   "h": 96
+  },
+  "pio-tasks": {
+   "doc": "pio_docs",
+   "file": "platformio-docs-guide.pdf",
+   "page": 13,
+   "box": [
+    0.084,
+    0.337,
+    0.915,
+    0.904
+   ],
+   "alt": {
+    "en": "The PlatformIO side bar: Project Tasks (Build, Upload, Monitor, Clean…) for each environment of platformio.ini",
+    "fr": "La barre latérale PlatformIO : Project Tasks (Build, Upload, Monitor, Clean…) pour chaque environnement de platformio.ini"
+   },
+   "w": 1100,
+   "h": 971
   }
  }
 }

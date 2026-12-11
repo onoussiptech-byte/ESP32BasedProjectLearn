@@ -1,0 +1,1285 @@
+{
+ "id": "t1.l08.s07",
+ "summary": {
+  "en": "Part 1 of MultiLED Blink, a small project done the professional way: two LEDs on an ESP32 at two rhythms. What you will build and in which steps, the ESP32 development board for a complete beginner, how code becomes firmware and reaches the chip, the Arduino framework’s setup() and loop(), and installing VS Code with PlatformIO, Velxio (online or offline with Docker), Git and GitHub Desktop, with the first-time Git setup.",
+  "fr": "Partie 1 de MultiLED Blink, un petit projet mené comme le font les professionnels : deux LED sur un ESP32 à deux rythmes. Ce que vous allez construire et en quelles étapes, la carte de développement ESP32 pour un vrai débutant, comment le code devient un firmware et arrive dans la puce, setup() et loop() du framework Arduino, et l’installation de VS Code avec PlatformIO, de Velxio (en ligne ou hors ligne avec Docker), de Git et de GitHub Desktop, avec le réglage initial de Git."
+ },
+ "goals": [
+  {
+   "en": "Describe the parts of an ESP32 development board and the pins to avoid.",
+   "fr": "Décrire les éléments d’une carte de développement ESP32 et les broches à éviter."
+  },
+  {
+   "en": "Explain how source code becomes firmware, is uploaded and runs as setup() then loop().",
+   "fr": "Expliquer comment le code source devient un firmware, est téléversé et s’exécute en setup() puis loop()."
+  },
+  {
+   "en": "Install and check VS Code with PlatformIO, Velxio, Git and GitHub Desktop.",
+   "fr": "Installer et vérifier VS Code avec PlatformIO, Velxio, Git et GitHub Desktop."
+  },
+  {
+   "en": "Set the Git identity with commands and in GitHub Desktop.",
+   "fr": "Régler l’identité Git en commandes et dans GitHub Desktop."
+  }
+ ],
+ "pages": [
+  {
+   "id": "p1",
+   "title": {
+    "en": "The project, the ESP32 board and how code reaches it",
+    "fr": "Le projet, la carte ESP32 et le chemin du code"
+   },
+   "sources": [
+    {
+     "doc": "datasheet",
+     "section": "Product Overview"
+    },
+    {
+     "doc": "datasheet",
+     "section": "2.3 IO Pins"
+    },
+    {
+     "doc": "datasheet",
+     "section": "2.6 Pin Mapping Between Chip and Flash/PSRAM"
+    },
+    {
+     "doc": "datasheet",
+     "section": "3 Boot Configurations"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "Board esp32dev"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "What is PlatformIO?"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Welcome"
+    },
+    {
+     "doc": "arduino_esp32",
+     "section": "Getting Started"
+    },
+    {
+     "doc": "wiki_led_vcs",
+     "section": "Version control"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "why",
+     "text": {
+      "en": "1. What you will build",
+      "fr": "1. Ce que vous allez construire"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Four sub-lessons, one small but complete project: **two LEDs on an ESP32, blinking at two different rhythms**, built step by step the way professionals work. You will learn four things at once, each from zero: the **ESP32 board**, **PlatformIO** (the tool that builds and uploads the program), **Velxio** (a simulator, to test without a board) and **Git with GitHub Desktop** (to keep every step of the work). Nothing is assumed: if you have never written a line of code for a microcontroller, start here.",
+      "fr": "Quatre sous-leçons, un petit projet complet : **deux LED sur un ESP32, qui clignotent à deux rythmes différents**, construit pas à pas comme le font les professionnels. Vous apprendrez quatre choses à la fois, chacune depuis zéro : la **carte ESP32**, **PlatformIO** (l’outil qui compile et téléverse le programme), **Velxio** (un simulateur, pour tester sans carte) et **Git avec GitHub Desktop** (pour garder chaque étape du travail). Rien n’est supposé connu : si vous n’avez jamais écrit une ligne de code pour un microcontrôleur, commencez ici."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "LED",
+       "fr": "LED"
+      },
+      {
+       "en": "Pin",
+       "fr": "Broche"
+      },
+      {
+       "en": "ON",
+       "fr": "Allumée"
+      },
+      {
+       "en": "OFF",
+       "fr": "Éteinte"
+      },
+      {
+       "en": "Period",
+       "fr": "Période"
+      }
+     ],
+     "rows": [
+      [
+       "LED 1",
+       "GPIO 4",
+       "1.2 s",
+       "0.8 s",
+       "2 s"
+      ],
+      [
+       "LED 2",
+       "GPIO 5",
+       "0.5 s",
+       "0.5 s",
+       "1 s"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Blinking one LED is the “hello world” of microcontrollers. Blinking **two at two rhythms** is the first real problem: the board must do two things **at the same time**, and the classic `delay()` cannot. Solving it teaches **non-blocking timing with `millis()`**. The finished project then puts each LED in its own **module** (a `.h` and a `.cpp`), the way larger projects are organised. The work is done in five steps, each saved as a Git **commit**:",
+      "fr": "Faire clignoter une LED est le « hello world » des microcontrôleurs. En faire clignoter **deux à deux rythmes** est le premier vrai problème : la carte doit faire deux choses **en même temps**, et le classique `delay()` n’y arrive pas. Le résoudre enseigne **la temporisation non bloquante avec `millis()`**. Le projet terminé range ensuite chaque LED dans son propre **module** (un `.h` et un `.cpp`), comme on organise les projets plus grands. Le travail se fait en cinq étapes, chacune enregistrée comme un **commit** Git :"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Step",
+       "fr": "Étape"
+      },
+      {
+       "en": "Commit message",
+       "fr": "Message du commit"
+      },
+      {
+       "en": "Where",
+       "fr": "Où"
+      }
+     ],
+     "rows": [
+      [
+       "0",
+       "Create the PlatformIO project",
+       {
+        "en": "Part 2 (1.8.8)",
+        "fr": "Partie 2 (1.8.8)"
+       }
+      ],
+      [
+       "1",
+       "Blink LED 1 with delay()",
+       {
+        "en": "Part 3 (1.8.9), pages 1 to 4",
+        "fr": "Partie 3 (1.8.9), pages 1 à 4"
+       }
+      ],
+      [
+       "2",
+       "Blink LED 1 without blocking: millis()",
+       {
+        "en": "Part 3, page 5",
+        "fr": "Partie 3, page 5"
+       }
+      ],
+      [
+       "3",
+       "Add LED 2 with its own rhythm",
+       {
+        "en": "Part 4 (1.8.10), page 1",
+        "fr": "Partie 4 (1.8.10), page 1"
+       }
+      ],
+      [
+       "4",
+       "Move each LED task into its own module",
+       {
+        "en": "Part 4, pages 2 to 4 (on a branch), merged and tagged v1.0; published on page 5",
+        "fr": "Partie 4, pages 2 à 4 (sur une branche), fusionné et étiqueté v1.0 ; publié page 5"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "esp32",
+     "text": {
+      "en": "2. The ESP32 board, for a complete beginner",
+      "fr": "2. La carte ESP32, pour un vrai débutant"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** A **microcontroller** is a whole small computer on one chip: a processor, memory for data (RAM), memory for the program (flash), and **pins** that can switch voltages or read them. The **ESP32** is Espressif’s microcontroller with two processor cores, Wi-Fi and Bluetooth. You never use the bare chip: you use a **development board** (here a NodeMCU-32S or an ESP32 DevKit V1, which behave the same for this project) that adds what is needed to plug it into a PC. PlatformIO itself describes the board like this:",
+      "fr": "**D’abord les notions.** Un **microcontrôleur** est un petit ordinateur entier sur une seule puce : un processeur, une mémoire pour les données (RAM), une mémoire pour le programme (flash), et des **broches** qui peuvent imposer des tensions ou les lire. L’**ESP32** est le microcontrôleur d’Espressif à deux cœurs, avec Wi-Fi et Bluetooth. On n’utilise jamais la puce nue : on utilise une **carte de développement** (ici une NodeMCU-32S ou une ESP32 DevKit V1, qui se comportent pareil pour ce projet) qui ajoute ce qu’il faut pour la brancher à un PC. PlatformIO décrit lui-même la carte ainsi :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multipio",
+     "firmware": "02-boards.txt"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "On the board",
+       "fr": "Sur la carte"
+      },
+      {
+       "en": "What it is for",
+       "fr": "À quoi ça sert"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "The metal-covered module",
+        "fr": "Le module sous capot métallique"
+       },
+       {
+        "en": "The ESP32 chip, its 4 MB flash memory and the antenna. 240 MHz, 320 KB of RAM.",
+        "fr": "La puce ESP32, sa mémoire flash de 4 Mo et l’antenne. 240 MHz, 320 Ko de RAM."
+       }
+      ],
+      [
+       {
+        "en": "USB connector + USB-serial chip",
+        "fr": "Connecteur USB + puce USB-série"
+       },
+       {
+        "en": "Powers the board and carries the upload and the Serial Monitor text. The chip is usually a CP2102 or a CH340: Windows may need its driver to show a COM port.",
+        "fr": "Alimente la carte et transporte le téléversement et le texte du moniteur série. La puce est en général une CP2102 ou une CH340 : Windows peut avoir besoin de son pilote pour afficher un port COM."
+       }
+      ],
+      [
+       {
+        "en": "3.3 V regulator",
+        "fr": "Régulateur 3,3 V"
+       },
+       {
+        "en": "Turns the 5 V of USB into the 3.3 V of the chip. **The ESP32 pins work at 3.3 V and are not 5 V tolerant.**",
+        "fr": "Transforme les 5 V de l’USB en 3,3 V pour la puce. **Les broches de l’ESP32 travaillent en 3,3 V et ne tolèrent pas 5 V.**"
+       }
+      ],
+      [
+       {
+        "en": "EN button",
+        "fr": "Bouton EN"
+       },
+       {
+        "en": "Reset: the program starts again from the beginning.",
+        "fr": "Reset : le programme redémarre depuis le début."
+       }
+      ],
+      [
+       {
+        "en": "BOOT button",
+        "fr": "Bouton BOOT"
+       },
+       {
+        "en": "Holds GPIO 0 low during a reset, which puts the chip in “download mode”. Needed only if an upload cannot connect by itself.",
+        "fr": "Tient le GPIO 0 à l’état bas pendant un reset, ce qui met la puce en « mode téléchargement ». Utile seulement si un téléversement n’arrive pas à se connecter seul."
+       }
+      ],
+      [
+       {
+        "en": "The pins (GPIO)",
+        "fr": "Les broches (GPIO)"
+       },
+       {
+        "en": "General-Purpose Input/Output: each can be an output (3.3 V = HIGH, 0 V = LOW) or an input. Labels such as D4 mean GPIO 4.",
+        "fr": "General-Purpose Input/Output : chacune peut être une sortie (3,3 V = HIGH, 0 V = LOW) ou une entrée. Les marques comme D4 veulent dire GPIO 4."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": {
+      "en": "Pins to leave alone",
+      "fr": "Broches à laisser tranquilles"
+     },
+     "text": {
+      "en": "GPIO 6 to 11 are wired to the flash memory inside the module: never use them. GPIO 0, 2, 5, 12 and 15 are read at reset to choose how the chip boots (*strapping pins*); they can be used as outputs if nothing pulls them the wrong way at reset. This project uses GPIO 4 and GPIO 5, both fine for LEDs (Part 4 comes back to GPIO 5).",
+      "fr": "Les GPIO 6 à 11 sont reliés à la mémoire flash dans le module : ne les utilisez jamais. Les GPIO 0, 2, 5, 12 et 15 sont lus au reset pour choisir le démarrage de la puce (*broches de configuration*) ; ils servent de sorties si rien ne les tire dans le mauvais sens au reset. Ce projet utilise les GPIO 4 et 5, très bien pour des LED (la partie 4 revient sur le GPIO 5)."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "datasheet",
+       "section": "Product Overview"
+      },
+      {
+       "doc": "datasheet",
+       "section": "2.3 IO Pins"
+      },
+      {
+       "doc": "datasheet",
+       "section": "2.6 Pin Mapping Between Chip and Flash/PSRAM"
+      },
+      {
+       "doc": "datasheet",
+       "section": "3 Boot Configurations"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "path",
+     "text": {
+      "en": "3. How your code reaches the chip",
+      "fr": "3. Comment votre code arrive dans la puce"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The chip cannot read C++. Your text must be **compiled**: a compiler for the ESP32’s processor turns each `.cpp` file into machine code, a **linker** joins the pieces with the Arduino library into one file, `firmware.bin`. **Uploading** writes that file into the flash memory through the USB cable. After a reset, the chip runs it. PlatformIO does the compiling and the uploading; Velxio compiles the same code and runs it on a **simulated** ESP32 instead of a real one. Git records the source files, never the compiled ones.",
+      "fr": "La puce ne lit pas le C++. Votre texte doit être **compilé** : un compilateur pour le processeur de l’ESP32 transforme chaque fichier `.cpp` en code machine, un **éditeur de liens** assemble les morceaux avec la bibliothèque Arduino en un seul fichier, `firmware.bin`. **Téléverser** écrit ce fichier dans la mémoire flash par le câble USB. Après un reset, la puce l’exécute. PlatformIO fait la compilation et le téléversement ; Velxio compile le même code et l’exécute sur un ESP32 **simulé** au lieu d’un vrai. Git enregistre les fichiers sources, jamais les fichiers compilés."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "mlb-tools",
+     "caption": {
+      "en": "The tools of this project and what flows between them. Tap a box or an arrow.",
+      "fr": "Les outils de ce projet et ce qui circule entre eux. Touchez une boîte ou une flèche."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**The Arduino framework.** You will not write the program’s `main()` yourself. The *Arduino core for the ESP32* (the “framework” chosen in PlatformIO) contains it and calls **two functions you write**: `setup()` once after a reset, then `loop()` again and again, forever. In simplified form:",
+      "fr": "**Le framework Arduino.** Vous n’écrirez pas vous-même le `main()` du programme. Le *cœur Arduino pour l’ESP32* (le « framework » choisi dans PlatformIO) le contient et appelle **deux fonctions que vous écrivez** : `setup()` une fois après un reset, puis `loop()` encore et encore, sans fin. En version simplifiée :"
+     }
+    },
+    {
+     "type": "code",
+     "lang": "cpp",
+     "caption": {
+      "en": "The idea of the Arduino core’s main loop (simplified, not the real file)",
+      "fr": "L’idée de la boucle principale du cœur Arduino (simplifiée, pas le vrai fichier)"
+     },
+     "code": "// What the Arduino core for the ESP32 does for you (simplified):\nvoid loopTask(void *) {      // a FreeRTOS task started at power-on\n  setup();                   // YOUR setup(): once\n  for (;;) {                 // forever\n    loop();                  // YOUR loop(): again and again\n  }\n}"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "So every program of this project has the same skeleton: prepare the pins in `setup()`, then make `loop()` **short and quick**, so it can come back very often. Keep this in mind: it is the key to the two rhythms of Part 3.",
+      "fr": "Chaque programme de ce projet a donc le même squelette : préparer les broches dans `setup()`, puis garder `loop()` **courte et rapide**, pour qu’elle revienne très souvent. Retenez-le : c’est la clé des deux rythmes de la partie 3."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "pio_docs",
+       "section": "What is PlatformIO?"
+      },
+      {
+       "doc": "arduino_esp32",
+       "section": "Getting Started"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Welcome"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": {
+    "en": "Install and set up the tools (once per computer)",
+    "fr": "Installer et régler les outils (une fois par ordinateur)"
+   },
+   "sources": [
+    {
+     "doc": "pio_docs",
+     "section": "PlatformIO IDE for VSCode"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Welcome"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Saving and opening projects"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "FAQ"
+    },
+    {
+     "doc": "progit",
+     "section": "Installing Git"
+    },
+    {
+     "doc": "progit",
+     "section": "First-Time Git Setup"
+    },
+    {
+     "doc": "progit",
+     "section": "Your Identity"
+    },
+    {
+     "doc": "progit",
+     "section": "Your default branch name"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Setting up GitHub Desktop"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Configuring Git for GitHub Desktop"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Setting your username in Git"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "vscode",
+     "text": {
+      "en": "4. VS Code and PlatformIO",
+      "fr": "4. VS Code et PlatformIO"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**PlatformIO** is free and open source. In this course it is used as an **extension of VS Code** (Visual Studio Code, Microsoft’s free code editor). The extension brings *PlatformIO Core*, the program that really builds and uploads; you can also type its commands (`pio …`) in a terminal. The installation needs the internet **once**; afterwards everything in this project works offline.",
+      "fr": "**PlatformIO** est libre et gratuit. Dans ce cours il sert d’**extension de VS Code** (Visual Studio Code, l’éditeur de code gratuit de Microsoft). L’extension apporte *PlatformIO Core*, le programme qui compile et téléverse vraiment ; vous pouvez aussi taper ses commandes (`pio …`) dans un terminal. L’installation demande internet **une fois** ; ensuite tout ce projet marche hors ligne."
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Install VS Code",
+        "fr": "Installer VS Code"
+       },
+       "text": {
+        "en": "From code.visualstudio.com (Windows: the *User Installer*). Start it once.",
+        "fr": "Depuis code.visualstudio.com (Windows : le *User Installer*). Lancez-le une fois."
+       }
+      },
+      {
+       "title": {
+        "en": "Install the extension",
+        "fr": "Installer l’extension"
+       },
+       "text": {
+        "en": "Click **Extensions** in the left bar (or Ctrl+Shift+X), type `platformio ide`, click **Install** on *PlatformIO IDE*.",
+        "fr": "Cliquez **Extensions** dans la barre de gauche (ou Ctrl+Shift+X), tapez `platformio ide`, cliquez **Install** sur *PlatformIO IDE*."
+       }
+      },
+      {
+       "title": {
+        "en": "Wait for PlatformIO Core",
+        "fr": "Attendre PlatformIO Core"
+       },
+       "text": {
+        "en": "The extension installs PlatformIO Core and its own Python (a few minutes). When it asks, **reload** VS Code. An ant’s head icon appears in the left bar, and a house icon (**PlatformIO Home**) in the blue status bar at the bottom.",
+        "fr": "L’extension installe PlatformIO Core et son propre Python (quelques minutes). Quand elle le demande, **rechargez** VS Code. Une tête de fourmi apparaît dans la barre de gauche, et une icône maison (**PlatformIO Home**) dans la barre d’état bleue en bas."
+       }
+      },
+      {
+       "title": {
+        "en": "The ESP32 tools",
+        "fr": "Les outils ESP32"
+       },
+       "text": {
+        "en": "Nothing for the ESP32 is downloaded yet. The first project for an ESP32 board (Part 2) downloads the *espressif32* platform, the Arduino framework and the compiler, several hundred megabytes, **once**.",
+        "fr": "Rien pour l’ESP32 n’est encore téléchargé. Le premier projet pour une carte ESP32 (partie 2) télécharge la plateforme *espressif32*, le framework Arduino et le compilateur, plusieurs centaines de mégaoctets, **une fois**."
+       }
+      },
+      {
+       "title": {
+        "en": "Real board only: the USB driver",
+        "fr": "Carte réelle seulement : le pilote USB"
+       },
+       "text": {
+        "en": "Plug the board in. In Windows’ Device Manager, **Ports (COM & LPT)** must show a new COM port (for example *Silicon Labs CP210x … (COM5)*). If not, install the driver of the board’s USB chip (CP210x or CH340) and use a cable that carries data, not a charge-only cable.",
+        "fr": "Branchez la carte. Dans le Gestionnaire de périphériques de Windows, **Ports (COM et LPT)** doit montrer un nouveau port COM (par exemple *Silicon Labs CP210x … (COM5)*). Sinon, installez le pilote de la puce USB de la carte (CP210x ou CH340) et utilisez un câble qui transporte les données, pas un câble de charge seule."
+       }
+      }
+     ]
+    },
+    {
+     "type": "figure",
+     "name": "pio-install",
+     "caption": {
+      "en": "Installing the extension: (1) Extensions, (2) search, (3) Install (PlatformIO docs, Apache-2.0).",
+      "fr": "Installer l’extension : (1) Extensions, (2) recherche, (3) Install (PlatformIO docs, Apache-2.0)."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "pio-home",
+     "caption": {
+      "en": "After the installation: the PlatformIO Home button in the status bar (PlatformIO docs, Apache-2.0).",
+      "fr": "Après l’installation : le bouton PlatformIO Home dans la barre d’état (PlatformIO docs, Apache-2.0)."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Check it in a terminal (**Terminal > New Terminal**, or the terminal button of the PlatformIO toolbar). The version number on your PC may be newer:",
+      "fr": "Vérifiez dans un terminal (**Terminal > New Terminal**, ou le bouton terminal de la barre PlatformIO). Le numéro de version sur votre PC peut être plus récent :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multipio",
+     "firmware": "01-version.txt"
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": {
+      "en": "“pio is not recognized”?",
+      "fr": "« pio n’est pas reconnu » ?"
+     },
+     "text": {
+      "en": "The VS Code terminal opened by the PlatformIO toolbar knows `pio`; a plain Windows terminal may not. Use the PlatformIO terminal, or the **Project Tasks** of the PlatformIO side bar (Part 2), which run the same commands with a click.",
+      "fr": "Le terminal VS Code ouvert par la barre PlatformIO connaît `pio` ; un terminal Windows ordinaire peut ne pas le connaître. Utilisez le terminal PlatformIO, ou les **Project Tasks** de la barre latérale PlatformIO (partie 2), qui lancent les mêmes commandes d’un clic."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "pio_docs",
+       "section": "PlatformIO IDE for VSCode"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "velxio",
+     "text": {
+      "en": "5. Velxio, the simulator",
+      "fr": "5. Velxio, le simulateur"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Velxio** simulates boards and circuits in a web browser: you place an ESP32, LEDs and resistors on a canvas, wire them, and it runs **your real compiled program** on an emulated chip. It is free and open source (AGPL-3.0). Two ways to use it:",
+      "fr": "**Velxio** simule des cartes et des circuits dans un navigateur web : vous posez un ESP32, des LED et des résistances sur un canevas, vous les câblez, et il exécute **votre vrai programme compilé** sur une puce émulée. Il est libre et gratuit (AGPL-3.0). Deux façons de l’utiliser :"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Point",
+       "fr": "Point"
+      },
+      {
+       "en": "velxio.dev (online)",
+       "fr": "velxio.dev (en ligne)"
+      },
+      {
+       "en": "A copy on your PC (Docker)",
+       "fr": "Une copie sur votre PC (Docker)"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Install",
+        "fr": "Installation"
+       },
+       {
+        "en": "nothing: open the site",
+        "fr": "rien : ouvrez le site"
+       },
+       {
+        "en": "Docker Desktop, then once: `docker run -d -p 3080:80 ghcr.io/davidmonterocrespo24/velxio:master` (Velxio’s README lists the options); open `http://localhost:3080`",
+        "fr": "Docker Desktop, puis une fois : `docker run -d -p 3080:80 ghcr.io/davidmonterocrespo24/velxio:master` (le README de Velxio liste les options) ; ouvrez `http://localhost:3080`"
+       }
+      ],
+      [
+       {
+        "en": "Internet",
+        "fr": "Internet"
+       },
+       {
+        "en": "needed all the time",
+        "fr": "nécessaire tout le temps"
+       },
+       {
+        "en": "only to download the image",
+        "fr": "seulement pour télécharger l’image"
+       }
+      ],
+      [
+       {
+        "en": "First ESP32 build",
+        "fr": "Première compilation ESP32"
+       },
+       {
+        "en": "about a minute or two",
+        "fr": "une minute ou deux environ"
+       },
+       {
+        "en": "several minutes the very first time (about 8 on the PC used for this course); then a few seconds to under a minute",
+        "fr": "plusieurs minutes la toute première fois (environ 8 sur le PC de ce cours) ; ensuite de quelques secondes à moins d’une minute"
+       }
+      ],
+      [
+       {
+        "en": "Save a project",
+        "fr": "Enregistrer un projet"
+       },
+       {
+        "en": "in a free account (public projects)",
+        "fr": "dans un compte gratuit (projets publics)"
+       },
+       {
+        "en": "**File > Export project (.vlx)** writes a file on your disk; **File > Open project** reads it back",
+        "fr": "**File > Export project (.vlx)** écrit un fichier sur votre disque ; **File > Open project** le relit"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "figure",
+     "name": "velxio-mlb-new",
+     "caption": {
+      "en": "Velxio’s New project window: a blank workspace, or a board with a ready-to-run blink. ESP32 DevKit V1 is the board of this course (screenshot of Velxio, AGPL-3.0).",
+      "fr": "La fenêtre New project de Velxio : un espace vide, ou une carte avec un clignotement prêt à lancer. L’ESP32 DevKit V1 est la carte de ce cours (capture de Velxio, AGPL-3.0)."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Try it now: open the example **ESP32 Blink LED** (on velxio.dev: Examples; or the address `/example/esp32-blink-led`) and press the green **Run**. The first build takes its time; then the LED on the canvas blinks. Part 3 explains every button.",
+      "fr": "Essayez maintenant : ouvrez l’exemple **ESP32 Blink LED** (sur velxio.dev : Examples ; ou l’adresse `/example/esp32-blink-led`) et appuyez sur le **Run** vert. La première compilation prend son temps ; ensuite la LED du canevas clignote. La partie 3 explique chaque bouton."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "velxio_docs",
+       "section": "Welcome"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Saving and opening projects"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "FAQ"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "git",
+     "text": {
+      "en": "6. Git and GitHub Desktop",
+      "fr": "6. Git et GitHub Desktop"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Install **Git for Windows** (git-scm.com; the default choices are fine) and **GitHub Desktop** (desktop.github.com). Close and reopen VS Code afterwards, so its terminal finds `git`. Check with `git --version`.",
+      "fr": "Installez **Git pour Windows** (git-scm.com ; les choix par défaut conviennent) et **GitHub Desktop** (desktop.github.com). Fermez puis rouvrez VS Code ensuite, pour que son terminal trouve `git`. Vérifiez avec `git --version`."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** A *version control system* records changes to a set of files over time, so that you can recall any earlier version, see **who** changed **what** and **why**, and undo a mistake without fear. **Git** is a *distributed* system: the whole history lives in a hidden `.git` folder **inside your project**, on your own disk. Committing, browsing the history, making branches: all of it works without any network. **GitHub** is a website that can hold a copy of a Git repository; **GitHub Desktop** is a program that shows Git with buttons. Three different things, often confused.",
+      "fr": "**D’abord les notions.** Un *système de gestion de versions* enregistre les modifications d’un ensemble de fichiers au fil du temps, pour pouvoir rappeler n’importe quelle version antérieure, voir **qui** a changé **quoi** et **pourquoi**, et annuler une erreur sans crainte. **Git** est un système *distribué* : tout l’historique vit dans un dossier caché `.git` **à l’intérieur de votre projet**, sur votre propre disque. Commiter, parcourir l’historique, créer des branches : tout cela marche sans aucun réseau. **GitHub** est un site qui peut garder une copie d’un dépôt Git ; **GitHub Desktop** est un programme qui montre Git avec des boutons. Trois choses différentes, souvent confondues."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Every commit carries an **author name and e-mail**. Tell Git who you are once; the settings go into your user’s global file (`C:\\Users\\<you>\\.gitconfig`) and serve every project. Open a terminal (in VS Code: **Terminal > New Terminal**) and type, with your own name:",
+      "fr": "Chaque commit porte un **nom et un e-mail d’auteur**. Dites à Git qui vous êtes une seule fois ; les réglages vont dans le fichier global de votre utilisateur (`C:\\Users\\<vous>\\.gitconfig`) et servent à tous les projets. Ouvrez un terminal (dans VS Code : **Terminal > New Terminal**) et tapez, avec votre propre nom :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "01-config.txt"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Command",
+       "fr": "Commande"
+      },
+      {
+       "en": "Meaning",
+       "fr": "Sens"
+      }
+     ],
+     "rows": [
+      [
+       "`git config --global user.name \"…\"`",
+       {
+        "en": "The name written in every commit you make.",
+        "fr": "Le nom écrit dans chaque commit que vous faites."
+       }
+      ],
+      [
+       "`git config --global user.email …`",
+       {
+        "en": "The e-mail written in every commit. If you will publish on GitHub, use the private *no-reply* address GitHub gives you, so your real e-mail never becomes public.",
+        "fr": "L’e-mail écrit dans chaque commit. Si vous publierez sur GitHub, utilisez l’adresse privée *no-reply* que GitHub vous donne : votre vrai e-mail ne deviendra jamais public."
+       }
+      ],
+      [
+       "`git config --global init.defaultBranch main`",
+       {
+        "en": "New repositories start on a branch called `main` (the name GitHub uses).",
+        "fr": "Les nouveaux dépôts commencent sur une branche nommée `main` (le nom qu’utilise GitHub)."
+       }
+      ],
+      [
+       "`git config --global --list`",
+       {
+        "en": "Shows the settings, to check them. It changes nothing.",
+        "fr": "Affiche les réglages, pour les vérifier. Ne change rien."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**In GitHub Desktop** the same settings are in **File > Options**. The **Accounts** pane signs in to GitHub (needed only to publish later; you can skip it). The **Git** pane holds the **Name** and **Email**: it edits the **same global file**, so the terminal and GitHub Desktop always agree.",
+      "fr": "**Dans GitHub Desktop**, les mêmes réglages sont dans **File > Options**. Le volet **Accounts** connecte à GitHub (utile seulement pour publier plus tard ; vous pouvez le passer). Le volet **Git** contient **Name** et **Email** : il modifie **le même fichier global**, si bien que le terminal et GitHub Desktop sont toujours d’accord."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-file-options",
+     "caption": {
+      "en": "GitHub Desktop: File > Options (GitHub Docs, CC BY 4.0).",
+      "fr": "GitHub Desktop : File > Options (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-options-accounts",
+     "caption": {
+      "en": "Options > Accounts: sign in to GitHub only when you want to publish (GitHub Docs, CC BY 4.0).",
+      "fr": "Options > Accounts : connectez-vous à GitHub seulement pour publier (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-options-git",
+     "caption": {
+      "en": "Options > Git: the name and e-mail written in your commits; they edit your global Git configuration (GitHub Docs, CC BY 4.0).",
+      "fr": "Options > Git : le nom et l’e-mail écrits dans vos commits ; ils modifient votre configuration Git globale (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": {
+      "en": "Check before the first commit",
+      "fr": "Vérifier avant le premier commit"
+     },
+     "text": {
+      "en": "`git config user.name` and `git config user.email` print the values Git will really use. A commit made with a wrong name can be fixed, but it is easier to set the name first.",
+      "fr": "`git config user.name` et `git config user.email` affichent les valeurs que Git utilisera vraiment. Un commit fait avec un mauvais nom se corrige, mais il est plus simple de régler le nom d’abord."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "progit",
+       "section": "Installing Git"
+      },
+      {
+       "doc": "progit",
+       "section": "Your Identity"
+      },
+      {
+       "doc": "progit",
+       "section": "Your default branch name"
+      },
+      {
+       "doc": "ghdesktop",
+       "section": "Setting up GitHub Desktop"
+      },
+      {
+       "doc": "ghdesktop",
+       "section": "Configuring Git for GitHub Desktop"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "check",
+     "text": {
+      "en": "7. Check list before Part 2",
+      "fr": "7. Liste de contrôle avant la partie 2"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Check",
+       "fr": "Vérification"
+      },
+      {
+       "en": "Expected",
+       "fr": "Attendu"
+      }
+     ],
+     "rows": [
+      [
+       "`pio --version`",
+       {
+        "en": "PlatformIO Core, version 6.x",
+        "fr": "PlatformIO Core, version 6.x"
+       }
+      ],
+      [
+       "`git --version`",
+       {
+        "en": "git version 2.40 or newer",
+        "fr": "git version 2.40 ou plus récent"
+       }
+      ],
+      [
+       "`git config --global --list`",
+       {
+        "en": "your user.name, user.email and init.defaultbranch=main",
+        "fr": "vos user.name, user.email et init.defaultbranch=main"
+       }
+      ],
+      [
+       {
+        "en": "Velxio: ESP32 Blink LED, Run",
+        "fr": "Velxio : ESP32 Blink LED, Run"
+       },
+       {
+        "en": "the LED on the canvas blinks",
+        "fr": "la LED du canevas clignote"
+       }
+      ],
+      [
+       {
+        "en": "GitHub Desktop: File > Options > Git",
+        "fr": "GitHub Desktop : File > Options > Git"
+       },
+       {
+        "en": "the same name and e-mail",
+        "fr": "les mêmes nom et e-mail"
+       }
+      ],
+      [
+       {
+        "en": "Real board (optional)",
+        "fr": "Carte réelle (facultatif)"
+       },
+       {
+        "en": "a COM port appears when you plug it in",
+        "fr": "un port COM apparaît quand vous la branchez"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "conclusion",
+     "text": {
+      "en": "8. Conclusion",
+      "fr": "8. Conclusion"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "en": "A development board = the ESP32 chip + USB, a 3.3 V regulator, EN and BOOT buttons and the GPIO pins.",
+       "fr": "Une carte de développement = la puce ESP32 + USB, un régulateur 3,3 V, les boutons EN et BOOT et les broches GPIO."
+      },
+      {
+       "en": "Code is compiled into firmware.bin, uploaded into the flash, and run: setup() once, loop() forever.",
+       "fr": "Le code est compilé en firmware.bin, téléversé dans la flash, puis exécuté : setup() une fois, loop() sans fin."
+      },
+      {
+       "en": "VS Code + PlatformIO build and upload; Velxio simulates; Git records; GitHub Desktop is a window over Git.",
+       "fr": "VS Code + PlatformIO compilent et téléversent ; Velxio simule ; Git enregistre ; GitHub Desktop est une fenêtre sur Git."
+      },
+      {
+       "en": "Git needs your name and e-mail once: `git config --global …`, or File > Options in GitHub Desktop.",
+       "fr": "Git a besoin de votre nom et e-mail une fois : `git config --global …`, ou File > Options dans GitHub Desktop."
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "[[Part 2|t1.l08.s08/p1#tour]] takes a guided tour of PlatformIO, creates the project and turns it into a Git repository.",
+      "fr": "La [[partie 2|t1.l08.s08/p1#tour]] fait la visite guidée de PlatformIO, crée le projet et le transforme en dépôt Git."
+     }
+    }
+   ]
+  }
+ ],
+ "quiz": {
+  "questions": [
+   {
+    "id": "q1",
+    "type": "single",
+    "prompt": {
+     "en": "What does “uploading” do?",
+     "fr": "Que fait le « téléversement » ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "It writes the compiled firmware.bin into the ESP32’s flash memory through the USB cable",
+       "fr": "Il écrit le firmware.bin compilé dans la mémoire flash de l’ESP32 par le câble USB"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "It sends the .cpp files to the ESP32, which compiles them",
+       "fr": "Il envoie les fichiers .cpp à l’ESP32, qui les compile"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "It saves the project on GitHub",
+       "fr": "Il enregistre le projet sur GitHub"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "It copies the project into Velxio",
+       "fr": "Il copie le projet dans Velxio"
+      }
+     }
+    ],
+    "explain": {
+     "en": "The PC compiles; the board only receives the machine code.",
+     "fr": "Le PC compile ; la carte ne reçoit que le code machine."
+    }
+   },
+   {
+    "id": "q2",
+    "type": "truefalse",
+    "answer": false,
+    "prompt": {
+     "en": "An ESP32 pin can safely receive 5 V.",
+     "fr": "Une broche d’ESP32 peut recevoir 5 V sans danger."
+    },
+    "explain": {
+     "en": "False: the pins work at 3.3 V and are not 5 V tolerant.",
+     "fr": "Faux : les broches travaillent en 3,3 V et ne tolèrent pas 5 V."
+    }
+   },
+   {
+    "id": "q3",
+    "type": "order",
+    "prompt": {
+     "en": "Put in order what happens from your code to a blinking LED on the board.",
+     "fr": "Mettez dans l’ordre ce qui se passe entre votre code et une LED qui clignote sur la carte."
+    },
+    "items": [
+     {
+      "id": "a",
+      "text": {
+       "en": "You write main.cpp",
+       "fr": "Vous écrivez main.cpp"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "PlatformIO compiles it into firmware.bin",
+       "fr": "PlatformIO le compile en firmware.bin"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "Upload writes firmware.bin into the flash over USB",
+       "fr": "Upload écrit firmware.bin dans la flash par USB"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "The board resets and runs setup() once",
+       "fr": "La carte redémarre et exécute setup() une fois"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "loop() runs again and again",
+       "fr": "loop() s’exécute encore et encore"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Source → compile → upload → reset → setup → loop.",
+     "fr": "Source → compilation → téléversement → reset → setup → loop."
+    }
+   },
+   {
+    "id": "q4",
+    "type": "multi",
+    "diagram": {
+     "name": "mlb-tools",
+     "caption": {
+      "en": "The tools.",
+      "fr": "Les outils."
+     }
+    },
+    "prompt": {
+     "en": "Which of these work without any internet connection, once installed? Choose all that apply.",
+     "fr": "Lesquels marchent sans aucune connexion internet, une fois installés ? Choisissez toutes les bonnes réponses."
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "git commit",
+       "fr": "git commit"
+      }
+     },
+     {
+      "id": "b",
+      "correct": true,
+      "text": {
+       "en": "Building with PlatformIO after the first ESP32 project",
+       "fr": "Compiler avec PlatformIO après le premier projet ESP32"
+      }
+     },
+     {
+      "id": "c",
+      "correct": true,
+      "text": {
+       "en": "Velxio run with Docker on your PC",
+       "fr": "Velxio lancé avec Docker sur votre PC"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "git push to GitHub",
+       "fr": "git push vers GitHub"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "velxio.dev",
+       "fr": "velxio.dev"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Only talking to a website needs the internet: push and velxio.dev.",
+     "fr": "Seul le dialogue avec un site demande internet : push et velxio.dev."
+    }
+   },
+   {
+    "id": "q5",
+    "type": "fill_blank",
+    "prompt": {
+     "en": "Complete by tapping a word for each blank.",
+     "fr": "Complétez en touchant un mot pour chaque trou."
+    },
+    "template": {
+     "en": "The Arduino core calls {1} once after a reset, then calls {2} forever. Pressing {3} restarts the program.",
+     "fr": "Le cœur Arduino appelle {1} une fois après un reset, puis appelle {2} sans fin. Appuyer sur {3} redémarre le programme."
+    },
+    "choices": [
+     {
+      "id": "s",
+      "text": {
+       "en": "setup()",
+       "fr": "setup()"
+      }
+     },
+     {
+      "id": "l",
+      "text": {
+       "en": "loop()",
+       "fr": "loop()"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "EN",
+       "fr": "EN"
+      }
+     },
+     {
+      "id": "m",
+      "text": {
+       "en": "main()",
+       "fr": "main()"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "BOOT",
+       "fr": "BOOT"
+      }
+     }
+    ],
+    "blanks": {
+     "1": "s",
+     "2": "l",
+     "3": "e"
+    },
+    "explain": {
+     "en": "EN is the reset button; BOOT selects download mode during a reset.",
+     "fr": "EN est le bouton reset ; BOOT choisit le mode téléchargement pendant un reset."
+    }
+   },
+   {
+    "id": "q6",
+    "type": "single",
+    "prompt": {
+     "en": "Which GPIO pins must you never use on an ESP32 module?",
+     "fr": "Quelles broches GPIO ne faut-il jamais utiliser sur un module ESP32 ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "GPIO 6 to 11: they are wired to the flash memory",
+       "fr": "GPIO 6 à 11 : elles sont reliées à la mémoire flash"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "GPIO 4 and 5",
+       "fr": "GPIO 4 et 5"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "GPIO 21 and 22",
+       "fr": "GPIO 21 et 22"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "All the even pins",
+       "fr": "Toutes les broches paires"
+      }
+     }
+    ],
+    "explain": {
+     "en": "The flash pins are taken by the module itself.",
+     "fr": "Les broches de la flash sont prises par le module lui-même."
+    }
+   },
+   {
+    "id": "q7",
+    "type": "code_output",
+    "prompt": {
+     "en": "What kind of line does this command print first?",
+     "fr": "Quel genre de ligne cette commande affiche-t-elle d’abord ?"
+    },
+    "code": {
+     "lang": "bash",
+     "text": "pio --version"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": "PlatformIO Core, version 6.2.0"
+     },
+     {
+      "id": "b",
+      "text": "git version 2.56.1"
+     },
+     {
+      "id": "c",
+      "text": "Compiling .pio\\build\\...\\main.cpp.o"
+     },
+     {
+      "id": "d",
+      "text": "Velxio 1.0"
+     }
+    ],
+    "explain": {
+     "en": "pio is PlatformIO Core’s command; the number on your PC may differ.",
+     "fr": "pio est la commande de PlatformIO Core ; le numéro sur votre PC peut différer."
+    }
+   },
+   {
+    "id": "q8",
+    "type": "single",
+    "prompt": {
+     "en": "You have no ESP32 board yet. How can you still run the project?",
+     "fr": "Vous n’avez pas encore de carte ESP32. Comment lancer quand même le projet ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "In Velxio: it compiles the same code and runs it on a simulated ESP32 with LEDs",
+       "fr": "Dans Velxio : il compile le même code et l’exécute sur un ESP32 simulé avec des LED"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "With git commit",
+       "fr": "Avec git commit"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "With GitHub Desktop",
+       "fr": "Avec GitHub Desktop"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "It is impossible without a board",
+       "fr": "C’est impossible sans carte"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Velxio runs the real firmware on an emulated chip.",
+     "fr": "Velxio exécute le vrai firmware sur une puce émulée."
+    }
+   }
+  ]
+ }
+}

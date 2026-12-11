@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
 LANGS = ("en", "fr")
 BLOCKS = {"p", "h", "list", "facts", "table", "callout", "flow", "steps", "code", "figure", "gallery", "refs", "diagram"}
-LOCAL_TABS = ("t3.", "t4.", "t1.l08.s09", "t1.l08.s10")    # their document links open the PDFs carried in docs/ (1.8.9 and 1.8.10: offline)
+LOCAL_TABS = ("t3.", "t4.", "t1.l08.s07", "t1.l08.s08", "t1.l08.s09", "t1.l08.s10")    # their document links open the PDFs carried in docs/ (1.8.7 to 1.8.10: offline)
 CODE_LANGS = {"c", "cpp", "bash", "ini", "json", "markup", "powershell", "python", "plain"}
 CALLOUTS = {"tip", "note", "warn"}
 QTYPES = {"single", "multi", "truefalse", "code_output", "fill_blank", "order"}
@@ -147,10 +147,12 @@ def firmware_code(c, where, b, taught):
     "project": "templevel" from src/subprojects/temp_level/ (the subproject of 3.2.10, its own new files only),
     and with "project": "multiled" from src/subprojects/multi_led_blink/steps/ (1.8.9 and 1.8.10: "firmware" starts with
     the step folder, e.g. "step4/src/TaskLed1.cpp"; the caption drops it); "multigit" quotes the real git transcripts in
-    src/subprojects/multi_led_blink/git/ (e.g. "04-first-commit.txt"), shown as plain text."""
+    src/subprojects/multi_led_blink/git/ (e.g. "04-first-commit.txt"), shown as plain text; "multipio" the real PlatformIO
+    output in src/subprojects/multi_led_blink/pio/, and "multivlx" the Velxio project files in .../velxio/."""
     project = b.get("project", "aquanode")
     folders = {"aquanode": "firmware", "basic": "basic_project", "templevel": "subprojects/temp_level",
-               "multiled": "subprojects/multi_led_blink/steps", "multigit": "subprojects/multi_led_blink/git"}
+               "multiled": "subprojects/multi_led_blink/steps", "multigit": "subprojects/multi_led_blink/git",
+               "multipio": "subprojects/multi_led_blink/pio", "multivlx": "subprojects/multi_led_blink/velxio"}
     if project not in folders:
         c.err(where, f"unknown project {project!r}: use one of {', '.join(folders)}")
         return
@@ -176,8 +178,8 @@ def firmware_code(c, where, b, taught):
     if project == "aquanode":                                # the coverage note counts AquaNode only
         taught.setdefault(b["firmware"], set()).update(range(a, z + 1))
     b["code"] = "\n".join(lines[a:z + 1])
-    b.setdefault("lang", "ini" if f.suffix == ".ini" else "cpp" if f.suffix in (".cpp", ".h", ".hpp", ".c") else "plain")
-    shown = b["firmware"].split("/", 1)[1] if project == "multiled" else "git/" + b["firmware"] if project == "multigit" else b["firmware"]
+    b.setdefault("lang", "ini" if f.suffix == ".ini" else "cpp" if f.suffix in (".cpp", ".h", ".hpp", ".c") else "json" if f.suffix == ".vlx" else "plain")
+    shown = b["firmware"].split("/", 1)[1] if project == "multiled" else "git/" + b["firmware"] if project == "multigit" else "pio/" + b["firmware"] if project == "multipio" else "velxio/" + b["firmware"] if project == "multivlx" else b["firmware"]
     b["caption"] = ({"en": f"{shown}, line {a + 1}", "fr": f"{shown}, ligne {a + 1}"} if a == z else
                     {"en": f"{shown}, lines {a + 1} to {z + 1}", "fr": f"{shown}, lignes {a + 1} à {z + 1}"})
     prefix = {"basic": "BasicProject/", "templevel": "TempLevelControl/", "multiled": "MultiLedBlink/"}.get(project)

@@ -1,0 +1,8 @@
+$ pio boards nodemcu-32s
+
+Platform: espressif32
+================================================================================
+ID            MCU      Frequency    Flash    RAM    Name
+------------  -------  -----------  -------  -----  ---------------------------------
+nodemcu-32s2  ESP32S2  240MHz       4MB      320KB  Ai-Thinker NodeMCU-32S2 (ESP-12K)
+nodemcu-32s   ESP32    240MHz       4MB      320KB  NodeMCU-32S

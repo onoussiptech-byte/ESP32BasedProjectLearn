@@ -1,0 +1,2051 @@
+{
+ "id": "t1.l08.s08",
+ "summary": {
+  "en": "Part 2 of MultiLED Blink: PlatformIO in detail and the Git repository (step 0). The words PlatformIO uses, the VS Code window, the toolbar and the Project Tasks; creating the project with the wizard and with pio project init; the template read line by line; platformio.ini and the first build read line by line; then version control from zero, git init, .gitignore, the three areas, and the first commit with commands and in GitHub Desktop.",
+  "fr": "Partie 2 de MultiLED Blink : PlatformIO en détail et le dépôt Git (étape 0). Les mots de PlatformIO, la fenêtre de VS Code, la barre et les Project Tasks ; créer le projet avec l’assistant et avec pio project init ; le modèle lu ligne par ligne ; platformio.ini et la première compilation lus ligne par ligne ; puis la gestion de versions depuis zéro, git init, .gitignore, les trois zones, et le premier commit en commandes et dans GitHub Desktop."
+ },
+ "goals": [
+  {
+   "en": "Use the PlatformIO toolbar and Project Tasks, and name the command each one runs.",
+   "fr": "Utiliser la barre PlatformIO et les Project Tasks, et nommer la commande que chacun lance."
+  },
+  {
+   "en": "Create a PlatformIO project for an ESP32 and explain each folder and each line of platformio.ini.",
+   "fr": "Créer un projet PlatformIO pour un ESP32 et expliquer chaque dossier et chaque ligne de platformio.ini."
+  },
+  {
+   "en": "Read a build output: versions, compiled files, RAM and Flash, warnings.",
+   "fr": "Lire une sortie de compilation : versions, fichiers compilés, RAM et Flash, avertissements."
+  },
+  {
+   "en": "Create a repository and make the first commit, with commands and in GitHub Desktop.",
+   "fr": "Créer un dépôt et faire le premier commit, en commandes et dans GitHub Desktop."
+  }
+ ],
+ "pages": [
+  {
+   "id": "p1",
+   "title": {
+    "en": "A guided tour of PlatformIO in VS Code",
+    "fr": "Visite guidée de PlatformIO dans VS Code"
+   },
+   "sources": [
+    {
+     "doc": "pio_docs",
+     "section": "What is PlatformIO?"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "PlatformIO IDE for VSCode"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "Espressif 32"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "Arduino"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "tour",
+     "text": {
+      "en": "1. The words PlatformIO uses",
+      "fr": "1. Les mots de PlatformIO"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** PlatformIO is a **build system**: from one settings file, `platformio.ini`, it knows which compiler to use, which libraries, how to upload and to which board. It downloads what it needs into your user folder (`C:\\Users\\<you>\\.platformio`), shared by all your projects. Six words are enough to read everything it shows:",
+      "fr": "**D’abord les notions.** PlatformIO est un **système de construction** : à partir d’un seul fichier de réglages, `platformio.ini`, il sait quel compilateur utiliser, quelles bibliothèques, comment téléverser et vers quelle carte. Il télécharge ce dont il a besoin dans votre dossier utilisateur (`C:\\Users\\<vous>\\.platformio`), partagé par tous vos projets. Six mots suffisent pour lire tout ce qu’il affiche :"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Word",
+       "fr": "Mot"
+      },
+      {
+       "en": "Meaning",
+       "fr": "Sens"
+      },
+      {
+       "en": "In this project",
+       "fr": "Dans ce projet"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Platform",
+        "fr": "Plateforme"
+       },
+       {
+        "en": "A family of chips with its compilers and tools.",
+        "fr": "Une famille de puces avec ses compilateurs et ses outils."
+       },
+       "`espressif32`"
+      ],
+      [
+       {
+        "en": "Board",
+        "fr": "Carte"
+       },
+       {
+        "en": "One precise board: its chip, flash size, speed and how to upload to it.",
+        "fr": "Une carte précise : sa puce, sa taille de flash, sa vitesse et la manière d’y téléverser."
+       },
+       "`nodemcu-32s`"
+      ],
+      [
+       {
+        "en": "Framework",
+        "fr": "Framework"
+       },
+       {
+        "en": "The library the program is written against: what `setup()`, `loop()`, `digitalWrite()` come from.",
+        "fr": "La bibliothèque sur laquelle le programme est écrit : d’où viennent `setup()`, `loop()`, `digitalWrite()`."
+       },
+       "`arduino`"
+      ],
+      [
+       {
+        "en": "Environment",
+        "fr": "Environnement"
+       },
+       {
+        "en": "A named set of settings in `platformio.ini` (`[env:name]`). A project can have several, for example two boards.",
+        "fr": "Un ensemble nommé de réglages dans `platformio.ini` (`[env:nom]`). Un projet peut en avoir plusieurs, par exemple deux cartes."
+       },
+       "`[env:nodemcu-32s]`"
+      ],
+      [
+       {
+        "en": "Project",
+        "fr": "Projet"
+       },
+       {
+        "en": "A folder with `platformio.ini` at its root and the code in `src/`.",
+        "fr": "Un dossier avec `platformio.ini` à sa racine et le code dans `src/`."
+       },
+       "`MultiLedBlink/`"
+      ],
+      [
+       {
+        "en": "Library",
+        "fr": "Bibliothèque"
+       },
+       {
+        "en": "Reusable code; public ones are listed in `lib_deps`, private ones go in `lib/`.",
+        "fr": "Du code réutilisable ; les publiques sont listées dans `lib_deps`, les privées vont dans `lib/`."
+       },
+       {
+        "en": "none needed here",
+        "fr": "aucune ici"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "window",
+     "text": {
+      "en": "2. The VS Code window",
+      "fr": "2. La fenêtre de VS Code"
+     }
+    },
+    {
+     "type": "figure",
+     "name": "pio-editor",
+     "caption": {
+      "en": "A PlatformIO project open in VS Code: the Explorer on the left, the code in the middle, the PlatformIO buttons in the status bar at the bottom (PlatformIO docs, Apache-2.0).",
+      "fr": "Un projet PlatformIO ouvert dans VS Code : l’explorateur à gauche, le code au milieu, les boutons PlatformIO dans la barre d’état en bas (PlatformIO docs, Apache-2.0)."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Part of the window",
+       "fr": "Partie de la fenêtre"
+      },
+      {
+       "en": "What you do there",
+       "fr": "Ce que vous y faites"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Activity bar (far left icons)",
+        "fr": "Barre d’activité (icônes tout à gauche)"
+       },
+       {
+        "en": "Switch the side bar: **Explorer** (files), Search, **Source Control** (Git, built into VS Code), Extensions, and the **ant’s head** (PlatformIO).",
+        "fr": "Change la barre latérale : **Explorer** (fichiers), Search, **Source Control** (Git, intégré à VS Code), Extensions, et la **tête de fourmi** (PlatformIO)."
+       }
+      ],
+      [
+       {
+        "en": "Side bar",
+        "fr": "Barre latérale"
+       },
+       {
+        "en": "The project’s folders and files. Click a file to open it; right-click a folder for **New File…**.",
+        "fr": "Les dossiers et fichiers du projet. Cliquez un fichier pour l’ouvrir ; clic droit sur un dossier pour **New File…**."
+       }
+      ],
+      [
+       {
+        "en": "Editor",
+        "fr": "Éditeur"
+       },
+       {
+        "en": "The code, coloured, with completion. A dot on a tab = not saved yet (Ctrl+S saves; PlatformIO builds what is saved).",
+        "fr": "Le code, coloré, avec complétion. Un point sur un onglet = pas encore enregistré (Ctrl+S enregistre ; PlatformIO compile ce qui est enregistré)."
+       }
+      ],
+      [
+       {
+        "en": "Panel (bottom)",
+        "fr": "Panneau (en bas)"
+       },
+       {
+        "en": "**Terminal** (commands, build output, Serial Monitor) and **Problems** (the errors and warnings of the last build, click one to jump to the line).",
+        "fr": "**Terminal** (commandes, sortie de compilation, moniteur série) et **Problems** (les erreurs et avertissements de la dernière compilation, cliquez-en un pour aller à la ligne)."
+       }
+      ],
+      [
+       {
+        "en": "Status bar (blue, bottom)",
+        "fr": "Barre d’état (bleue, en bas)"
+       },
+       {
+        "en": "The PlatformIO toolbar, and Git’s current branch on the left.",
+        "fr": "La barre PlatformIO, et la branche Git courante à gauche."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "toolbar",
+     "text": {
+      "en": "3. The PlatformIO toolbar and the Project Tasks",
+      "fr": "3. La barre PlatformIO et les Project Tasks"
+     }
+    },
+    {
+     "type": "figure",
+     "name": "pio-toolbar",
+     "caption": {
+      "en": "The PlatformIO toolbar (PlatformIO docs, Apache-2.0).",
+      "fr": "La barre PlatformIO (PlatformIO docs, Apache-2.0)."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Button",
+       "fr": "Bouton"
+      },
+      {
+       "en": "Action",
+       "fr": "Action"
+      },
+      {
+       "en": "Same command",
+       "fr": "Même commande"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "🏠 Home",
+        "fr": "🏠 Home"
+       },
+       {
+        "en": "PlatformIO Home: New Project, Open Project, boards, libraries, platforms.",
+        "fr": "PlatformIO Home : New Project, Open Project, cartes, bibliothèques, plateformes."
+       },
+       {
+        "en": "(none)",
+        "fr": "(aucune)"
+       }
+      ],
+      [
+       {
+        "en": "✓ Build",
+        "fr": "✓ Build"
+       },
+       {
+        "en": "Compiles the project (also Ctrl+Alt+B).",
+        "fr": "Compile le projet (aussi Ctrl+Alt+B)."
+       },
+       "`pio run`"
+      ],
+      [
+       {
+        "en": "→ Upload",
+        "fr": "→ Upload"
+       },
+       {
+        "en": "Compiles if needed, then writes the firmware into the board.",
+        "fr": "Compile si nécessaire, puis écrit le firmware dans la carte."
+       },
+       "`pio run -t upload`"
+      ],
+      [
+       {
+        "en": "🗑 Clean",
+        "fr": "🗑 Clean"
+       },
+       {
+        "en": "Deletes the compiled files of the environment; the next build starts from zero.",
+        "fr": "Supprime les fichiers compilés de l’environnement ; la prochaine compilation repart de zéro."
+       },
+       "`pio run -t clean`"
+      ],
+      [
+       {
+        "en": "🔌 Serial Monitor",
+        "fr": "🔌 Serial Monitor"
+       },
+       {
+        "en": "Shows what the board prints with `Serial`; Ctrl+C closes it.",
+        "fr": "Affiche ce que la carte imprime avec `Serial` ; Ctrl+C le ferme."
+       },
+       "`pio device monitor`"
+      ],
+      [
+       {
+        "en": ">_ Terminal",
+        "fr": ">_ Terminal"
+       },
+       {
+        "en": "A terminal where `pio` and `git` commands work.",
+        "fr": "Un terminal où les commandes `pio` et `git` marchent."
+       },
+       {
+        "en": "(none)",
+        "fr": "(aucune)"
+       }
+      ],
+      [
+       {
+        "en": "env: …",
+        "fr": "env: …"
+       },
+       {
+        "en": "Chooses the environment the buttons act on.",
+        "fr": "Choisit l’environnement sur lequel agissent les boutons."
+       },
+       "`pio run -e name`"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "The ant’s head in the activity bar opens **Project Tasks**: the same actions, plus more (Upload and Monitor, Erase Flash, Verbose Build…), listed per environment. A task runs in the terminal, so you always see the real command and its output.",
+      "fr": "La tête de fourmi de la barre d’activité ouvre les **Project Tasks** : les mêmes actions, et d’autres (Upload and Monitor, Erase Flash, Verbose Build…), listées par environnement. Une tâche s’exécute dans le terminal : vous voyez toujours la vraie commande et sa sortie."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "pio-tasks",
+     "caption": {
+      "en": "Project Tasks in the PlatformIO side bar, one group per environment (PlatformIO docs, Apache-2.0).",
+      "fr": "Les Project Tasks dans la barre latérale PlatformIO, un groupe par environnement (PlatformIO docs, Apache-2.0)."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "pio_docs",
+       "section": "What is PlatformIO?"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "PlatformIO IDE for VSCode"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "Espressif 32"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": {
+    "en": "Create the project: wizard, command line and the template",
+    "fr": "Créer le projet : assistant, ligne de commande et modèle"
+   },
+   "sources": [
+    {
+     "doc": "pio_docs",
+     "section": "PlatformIO IDE for VSCode"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "pio project init"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "Board esp32dev"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Source file inclusion (#include)"
+    },
+    {
+     "doc": "arduino_esp32",
+     "section": "Getting Started"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "wizard",
+     "text": {
+      "en": "4. The Project Wizard",
+      "fr": "4. L’assistant de projet"
+     }
+    },
+    {
+     "type": "figure",
+     "name": "pio-wizard",
+     "caption": {
+      "en": "PIO Home > New Project opens the Project Wizard (PlatformIO docs, Apache-2.0).",
+      "fr": "PIO Home > New Project ouvre l’assistant de projet (PlatformIO docs, Apache-2.0)."
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Open the wizard",
+        "fr": "Ouvrir l’assistant"
+       },
+       "text": {
+        "en": "Click the house in the status bar (the first opening takes a few seconds), then **+ New Project** under Quick Access.",
+        "fr": "Cliquez la maison dans la barre d’état (la première ouverture prend quelques secondes), puis **+ New Project** sous Quick Access."
+       }
+      },
+      {
+       "title": {
+        "en": "Name",
+        "fr": "Nom"
+       },
+       "text": {
+        "en": "`MultiLedBlink`: letters and digits, no spaces (spaces in paths cause trouble with some tools).",
+        "fr": "`MultiLedBlink` : lettres et chiffres, sans espaces (les espaces dans les chemins gênent certains outils)."
+       }
+      },
+      {
+       "title": {
+        "en": "Board",
+        "fr": "Carte"
+       },
+       "text": {
+        "en": "Type `nodemcu` and choose **NodeMCU-32S**. With an ESP32 DevKit V1, choose **DOIT ESP32 DEVKIT V1**: only the `board =` line differs.",
+        "fr": "Tapez `nodemcu` et choisissez **NodeMCU-32S**. Avec une ESP32 DevKit V1, choisissez **DOIT ESP32 DEVKIT V1** : seule la ligne `board =` change."
+       }
+      },
+      {
+       "title": {
+        "en": "Framework",
+        "fr": "Framework"
+       },
+       "text": {
+        "en": "**Arduino** (the list shows only the frameworks the board supports).",
+        "fr": "**Arduino** (la liste ne montre que les frameworks que la carte accepte)."
+       }
+      },
+      {
+       "title": {
+        "en": "Location",
+        "fr": "Emplacement"
+       },
+       "text": {
+        "en": "Untick *Use default location* and choose a short folder without spaces, for example `C:\\Projects`. The project goes into `C:\\Projects\\MultiLedBlink`.",
+        "fr": "Décochez *Use default location* et choisissez un dossier court sans espaces, par exemple `C:\\Projects`. Le projet va dans `C:\\Projects\\MultiLedBlink`."
+       }
+      },
+      {
+       "title": {
+        "en": "Finish",
+        "fr": "Finish"
+       },
+       "text": {
+        "en": "The first ESP32 project downloads the platform and the toolchain (once, several minutes). Then VS Code opens the folder.",
+        "fr": "Le premier projet ESP32 télécharge la plateforme et la chaîne de compilation (une fois, plusieurs minutes). Puis VS Code ouvre le dossier."
+       }
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "cli",
+     "text": {
+      "en": "The same from the command line",
+      "fr": "La même chose en ligne de commande"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "In an empty folder, `pio project init` makes the same project. The command is handy in scripts, and shows plainly what the wizard does:",
+      "fr": "Dans un dossier vide, `pio project init` fait le même projet. La commande est pratique dans des scripts, et montre clairement ce que fait l’assistant :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multipio",
+     "firmware": "03-init.txt"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "One difference: the command leaves `src/` empty, while the wizard also writes a `src/main.cpp` template. The project of this course was made with the wizard:",
+      "fr": "Une différence : la commande laisse `src/` vide, alors que l’assistant écrit aussi un modèle `src/main.cpp`. Le projet de ce cours a été fait avec l’assistant :"
+     }
+    },
+    {
+     "type": "code",
+     "lang": "plain",
+     "caption": {
+      "en": "The new project (.pio appears after the first build)",
+      "fr": "Le nouveau projet (.pio apparaît après la première compilation)"
+     },
+     "code": "C:\\Projects\\MultiLedBlink\\\n├─ .gitignore          what Git must not record (written by the wizard)\n├─ .pio\\               created by the first build: compiled files (never edit, never commit)\n├─ .vscode\\            VS Code settings written by PlatformIO\n├─ include\\README      for your own header files (.h)\n├─ lib\\README          for private libraries\n├─ src\\main.cpp        the program\n├─ test\\README         for unit tests\n└─ platformio.ini      the project's settings: board, framework, options"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Folder",
+       "fr": "Dossier"
+      },
+      {
+       "en": "Rule",
+       "fr": "Règle"
+      }
+     ],
+     "rows": [
+      [
+       "`src/`",
+       {
+        "en": "Every `.cpp` in it is compiled. Your program lives here.",
+        "fr": "Chaque `.cpp` qu’il contient est compilé. Votre programme vit ici."
+       }
+      ],
+      [
+       "`include/`",
+       {
+        "en": "Headers (`.h`) shared by the files of `src/`; PlatformIO adds it to the search path of `#include`. Headers may also sit next to the `.cpp` in `src/`, as in Part 4.",
+        "fr": "Les en-têtes (`.h`) partagés par les fichiers de `src/` ; PlatformIO l’ajoute au chemin de recherche de `#include`. Les en-têtes peuvent aussi être à côté des `.cpp` dans `src/`, comme dans la partie 4."
+       }
+      ],
+      [
+       "`lib/`",
+       {
+        "en": "Private libraries, one folder each; found automatically by the *Library Dependency Finder*.",
+        "fr": "Bibliothèques privées, un dossier chacune ; trouvées automatiquement par le *Library Dependency Finder*."
+       }
+      ],
+      [
+       "`test/`",
+       {
+        "en": "Unit tests run by `pio test`.",
+        "fr": "Tests unitaires lancés par `pio test`."
+       }
+      ],
+      [
+       "`.pio/`",
+       {
+        "en": "Generated: compiled objects and `firmware.bin`. Safe to delete (Clean does it).",
+        "fr": "Généré : objets compilés et `firmware.bin`. Peut être supprimé sans risque (Clean le fait)."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "template",
+     "text": {
+      "en": "5. Read the template, line by line",
+      "fr": "5. Lire le modèle, ligne par ligne"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multiled",
+     "firmware": "step0/src/main.cpp"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Line",
+       "fr": "Ligne"
+      },
+      {
+       "en": "C/C++ explained from zero",
+       "fr": "Le C/C++ expliqué depuis zéro"
+      }
+     ],
+     "rows": [
+      [
+       "`#include <Arduino.h>`",
+       {
+        "en": "Before compiling, the *preprocessor* pastes the file `Arduino.h` here: the declarations of `pinMode`, `digitalWrite`, `delay`, `Serial`… Without it the compiler would not know these names. In `.cpp` files you must write it; the Arduino IDE adds it silently to `.ino` files.",
+        "fr": "Avant de compiler, le *préprocesseur* colle ici le fichier `Arduino.h` : les déclarations de `pinMode`, `digitalWrite`, `delay`, `Serial`… Sans lui, le compilateur ne connaîtrait pas ces noms. Dans les fichiers `.cpp` vous devez l’écrire ; l’IDE Arduino l’ajoute en silence aux fichiers `.ino`."
+       }
+      ],
+      [
+       "`// put function declarations here:`",
+       {
+        "en": "A **comment**: everything after `//` to the end of the line is ignored by the compiler. Write comments for humans.",
+        "fr": "Un **commentaire** : tout ce qui suit `//` jusqu’à la fin de la ligne est ignoré par le compilateur. Écrivez des commentaires pour les humains."
+       }
+      ],
+      [
+       "`int myFunction(int, int);`",
+       {
+        "en": "A **declaration** (prototype): “a function called `myFunction` exists, takes two `int` (whole numbers) and returns an `int`”. C++ reads top to bottom: a function must be declared before it is called. Its body comes later.",
+        "fr": "Une **déclaration** (prototype) : « une fonction nommée `myFunction` existe, prend deux `int` (entiers) et renvoie un `int` ». Le C++ lit de haut en bas : une fonction doit être déclarée avant d’être appelée. Son corps vient plus loin."
+       }
+      ],
+      [
+       "`void setup() { … }`",
+       {
+        "en": "A **definition**: the name, the type returned (`void` = nothing), the parameters in `( )`, then the body in `{ }`. The Arduino core calls it once.",
+        "fr": "Une **définition** : le nom, le type renvoyé (`void` = rien), les paramètres entre `( )`, puis le corps entre `{ }`. Le cœur Arduino l’appelle une fois."
+       }
+      ],
+      [
+       "`int result = myFunction(2, 3);`",
+       {
+        "en": "Declares a **variable** `result` of type `int` and stores in it the value returned by the call: 5. Every statement ends with `;`.",
+        "fr": "Déclare une **variable** `result` de type `int` et y range la valeur renvoyée par l’appel : 5. Chaque instruction se termine par `;`."
+       }
+      ],
+      [
+       "`void loop() { }`",
+       {
+        "en": "Called again and again. Empty here: the board does nothing visible.",
+        "fr": "Appelée encore et encore. Vide ici : la carte ne fait rien de visible."
+       }
+      ],
+      [
+       "`return x + y;`",
+       {
+        "en": "Ends the function and gives back the sum to the caller.",
+        "fr": "Termine la fonction et rend la somme à l’appelant."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "Why the template is useful even if you delete it",
+      "fr": "Pourquoi le modèle sert même si vous l’effacez"
+     },
+     "text": {
+      "en": "It shows the three things every C++ file of this project has: includes at the top, declarations before use, definitions with a body. Step 1 replaces it; step 4 splits the declarations into header files.",
+      "fr": "Il montre les trois choses que tout fichier C++ de ce projet contient : les inclusions en haut, les déclarations avant usage, les définitions avec un corps. L’étape 1 le remplace ; l’étape 4 range les déclarations dans des fichiers d’en-tête."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "pio_docs",
+       "section": "pio project init"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "PlatformIO IDE for VSCode"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Source file inclusion (#include)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": {
+    "en": "platformio.ini and the first build",
+    "fr": "platformio.ini et la première compilation"
+   },
+   "sources": [
+    {
+     "doc": "pio_docs",
+     "section": "platformio.ini"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "Section [env]"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "pio run"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "monitor_speed"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "upload_port"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "build_flags"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "lib_deps"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "Board esp32dev"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "ini",
+     "text": {
+      "en": "6. platformio.ini, the project’s settings",
+      "fr": "6. platformio.ini, les réglages du projet"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multiled",
+     "firmware": "step0/platformio.ini"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Line",
+       "fr": "Ligne"
+      },
+      {
+       "en": "Meaning",
+       "fr": "Sens"
+      }
+     ],
+     "rows": [
+      [
+       "`; …`",
+       {
+        "en": "Comment lines (a semicolon starts a comment in this file).",
+        "fr": "Lignes de commentaire (un point-virgule commence un commentaire dans ce fichier)."
+       }
+      ],
+      [
+       "`[env:nodemcu-32s]`",
+       {
+        "en": "Starts an **environment** called `nodemcu-32s`. Everything below, until the next `[…]`, belongs to it. The name is free; the wizard uses the board’s name.",
+        "fr": "Commence un **environnement** nommé `nodemcu-32s`. Tout ce qui suit, jusqu’au prochain `[…]`, lui appartient. Le nom est libre ; l’assistant prend le nom de la carte."
+       }
+      ],
+      [
+       "`platform = espressif32`",
+       {
+        "en": "The ESP32 platform (its compiler, esptool for uploading, the board list). A version can be fixed: `espressif32@8.0.0`, so the project builds the same way in a year.",
+        "fr": "La plateforme ESP32 (son compilateur, esptool pour téléverser, la liste des cartes). Une version peut être fixée : `espressif32@8.0.0`, pour que le projet se compile pareil dans un an."
+       }
+      ],
+      [
+       "`board = nodemcu-32s`",
+       {
+        "en": "The board ID, exactly as `pio boards` prints it (Part 1).",
+        "fr": "L’identifiant de la carte, exactement comme l’affiche `pio boards` (partie 1)."
+       }
+      ],
+      [
+       "`framework = arduino`",
+       {
+        "en": "Use the Arduino core for the ESP32.",
+        "fr": "Utiliser le cœur Arduino pour l’ESP32."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Other options are added one per line under the environment when needed. This project adds the first two in step 1:",
+      "fr": "D’autres options s’ajoutent une par ligne sous l’environnement quand il le faut. Ce projet ajoute les deux premières à l’étape 1 :"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Option",
+       "fr": "Option"
+      },
+      {
+       "en": "Example",
+       "fr": "Exemple"
+      },
+      {
+       "en": "Effect",
+       "fr": "Effet"
+      }
+     ],
+     "rows": [
+      [
+       "`monitor_speed`",
+       "`115200`",
+       {
+        "en": "Speed of the Serial Monitor; must equal `Serial.begin()`.",
+        "fr": "Vitesse du moniteur série ; doit égaler `Serial.begin()`."
+       }
+      ],
+      [
+       "`upload_speed`",
+       "`115200`",
+       {
+        "en": "Speed of the upload over USB.",
+        "fr": "Vitesse du téléversement par USB."
+       }
+      ],
+      [
+       "`upload_port`",
+       "`COM5`",
+       {
+        "en": "Forces the port, when PlatformIO picks the wrong one.",
+        "fr": "Impose le port, quand PlatformIO choisit le mauvais."
+       }
+      ],
+      [
+       "`build_flags`",
+       "`-DDEBUG=1`",
+       {
+        "en": "Extra compiler options, for example a `#define`.",
+        "fr": "Options supplémentaires du compilateur, par exemple un `#define`."
+       }
+      ],
+      [
+       "`lib_deps`",
+       "`bblanchon/ArduinoJson`",
+       {
+        "en": "Public libraries to download and use.",
+        "fr": "Bibliothèques publiques à télécharger et utiliser."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "pio_docs",
+       "section": "platformio.ini"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "Section [env]"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "monitor_speed"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "upload_port"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "build_flags"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "lib_deps"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "build",
+     "text": {
+      "en": "7. The first build, read line by line",
+      "fr": "7. La première compilation, lue ligne par ligne"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Click **✓ Build** (or type `pio run`). The terminal shows the whole story of the build. Its beginning describes **what** is built:",
+      "fr": "Cliquez **✓ Build** (ou tapez `pio run`). Le terminal montre toute l’histoire de la compilation. Son début décrit **ce qui** est compilé :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multipio",
+     "firmware": "04-build-step0.txt",
+     "start": "$ pio run",
+     "end": "Building in release mode"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Line",
+       "fr": "Ligne"
+      },
+      {
+       "en": "Meaning",
+       "fr": "Sens"
+      }
+     ],
+     "rows": [
+      [
+       "`Processing nodemcu-32s (…)`",
+       {
+        "en": "The environment being built, with its platform, board and framework.",
+        "fr": "L’environnement en cours de compilation, avec sa plateforme, sa carte et son framework."
+       }
+      ],
+      [
+       "`HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash`",
+       {
+        "en": "What the board offers; used below to compute the percentages.",
+        "fr": "Ce que la carte offre ; sert plus bas à calculer les pourcentages."
+       }
+      ],
+      [
+       "`PACKAGES: …`",
+       {
+        "en": "The exact versions of the Arduino core (3.3.12 here), esptool and the compilers. Write them in a report: they explain differences between PCs.",
+        "fr": "Les versions exactes du cœur Arduino (3.3.12 ici), d’esptool et des compilateurs. Notez-les dans un rapport : elles expliquent les différences entre PC."
+       }
+      ],
+      [
+       "`LDF … No dependencies`",
+       {
+        "en": "The Library Dependency Finder found no external library to add.",
+        "fr": "Le Library Dependency Finder n’a trouvé aucune bibliothèque externe à ajouter."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Then come about 70 `Compiling …` lines (your `main.cpp`, then the Arduino core, which is compiled only on the first build), and the end:",
+      "fr": "Viennent ensuite environ 70 lignes `Compiling …` (votre `main.cpp`, puis le cœur Arduino, compilé seulement à la première compilation), et la fin :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multipio",
+     "firmware": "04-build-step0.txt",
+     "start": "Archiving"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Line",
+       "fr": "Ligne"
+      },
+      {
+       "en": "Meaning",
+       "fr": "Sens"
+      }
+     ],
+     "rows": [
+      [
+       "`Linking …firmware.elf`",
+       {
+        "en": "The linker joins all the compiled pieces into one program.",
+        "fr": "L’éditeur de liens réunit tous les morceaux compilés en un seul programme."
+       }
+      ],
+      [
+       "`RAM: 6.7% (used 22100 bytes…)`",
+       {
+        "en": "Memory taken by global variables, of 320 KB. Your own variables come on top while the program runs.",
+        "fr": "Mémoire prise par les variables globales, sur 320 Ko. Vos propres variables s’y ajoutent pendant l’exécution."
+       }
+      ],
+      [
+       "`Flash: 19.2% (used 251244 bytes…)`",
+       {
+        "en": "Size of the program, of the 1.25 MB application partition. Most of it is the Arduino core and its drivers.",
+        "fr": "Taille du programme, sur la partition d’application de 1,25 Mo. L’essentiel est le cœur Arduino et ses pilotes."
+       }
+      ],
+      [
+       "`Building …firmware.bin`",
+       {
+        "en": "The file that Upload writes into the board, in `.pio\\build\\nodemcu-32s\\`.",
+        "fr": "Le fichier qu’Upload écrit dans la carte, dans `.pio\\build\\nodemcu-32s\\`."
+       }
+      ],
+      [
+       "`[SUCCESS]`",
+       {
+        "en": "Built. A failed build prints `[FAILED]` and the errors (red, and listed in **Problems**).",
+        "fr": "Compilé. Une compilation ratée affiche `[FAILED]` et les erreurs (en rouge, et listées dans **Problems**)."
+       }
+      ],
+      [
+       "`warning: unused variable 'result'`",
+       {
+        "en": "A **warning**, not an error: the template computes `result` and never uses it. Warnings do not stop the build, but read them; they often point at real mistakes.",
+        "fr": "Un **avertissement**, pas une erreur : le modèle calcule `result` sans jamais s’en servir. Les avertissements n’arrêtent pas la compilation, mais lisez-les ; ils montrent souvent de vraies erreurs."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
+     "id": "targets",
+     "text": {
+      "en": "Targets and Clean",
+      "fr": "Les cibles et Clean"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`-t` chooses a **target**, an extra action after the build. The list for this board:",
+      "fr": "`-t` choisit une **cible**, une action en plus après la compilation. La liste pour cette carte :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multipio",
+     "firmware": "07-targets.txt"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Clean** deletes the compiled files. Use it when a build behaves strangely after changing `platformio.ini` or moving files; the next build is a full one again.",
+      "fr": "**Clean** supprime les fichiers compilés. Servez-vous-en quand une compilation se comporte bizarrement après un changement de `platformio.ini` ou un déplacement de fichiers ; la compilation suivante est de nouveau complète."
+     }
+    },
+    {
+     "type": "code",
+     "project": "multipio",
+     "firmware": "08-clean.txt"
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "pio_docs",
+       "section": "pio run"
+      },
+      {
+       "doc": "pio_docs",
+       "section": "Board esp32dev"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "title": {
+    "en": "Version control from zero: the repository",
+    "fr": "La gestion de versions depuis zéro : le dépôt"
+   },
+   "sources": [
+    {
+     "doc": "progit",
+     "section": "About Version Control"
+    },
+    {
+     "doc": "progit",
+     "section": "What is Git?"
+    },
+    {
+     "doc": "progit",
+     "section": "The Three States"
+    },
+    {
+     "doc": "progit",
+     "section": "Getting a Git Repository"
+    },
+    {
+     "doc": "progit",
+     "section": "Initializing a Repository in an Existing Directory"
+    },
+    {
+     "doc": "progit",
+     "section": "Checking the Status of Your Files"
+    },
+    {
+     "doc": "progit",
+     "section": "Ignoring Files"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-init"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-status"
+    },
+    {
+     "doc": "gitref",
+     "section": "gitignore"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Ignoring files"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "vcs",
+     "text": {
+      "en": "8. Why keep a history",
+      "fr": "8. Pourquoi garder un historique"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Without version control, people copy folders: `MultiLedBlink_old`, `MultiLedBlink_final2`… and nobody knows which one works. **Git** replaces this with **commits**: snapshots of the whole project with a message, an author and a date, kept in order. You can compare any two, go back to one, try something on a **branch** and throw it away. Git stores snapshots efficiently (an unchanged file is not copied again), so the history stays small.",
+      "fr": "Sans gestion de versions, on copie des dossiers : `MultiLedBlink_old`, `MultiLedBlink_final2`… et personne ne sait lequel marche. **Git** remplace cela par des **commits** : des instantanés du projet entier avec un message, un auteur et une date, gardés dans l’ordre. On peut en comparer deux, revenir à l’un d’eux, essayer quelque chose sur une **branche** et l’abandonner. Git stocke les instantanés efficacement (un fichier inchangé n’est pas copié à nouveau), si bien que l’historique reste petit."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Word",
+       "fr": "Mot"
+      },
+      {
+       "en": "Meaning",
+       "fr": "Sens"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Repository (repo)",
+        "fr": "Dépôt (repo)"
+       },
+       {
+        "en": "The project folder plus its hidden `.git` folder, which holds the whole history.",
+        "fr": "Le dossier du projet plus son dossier caché `.git`, qui contient tout l’historique."
+       }
+      ],
+      [
+       {
+        "en": "Commit",
+        "fr": "Commit"
+       },
+       {
+        "en": "One snapshot, named by a hash such as `be086c8`, pointing to its parent.",
+        "fr": "Un instantané, nommé par une empreinte comme `be086c8`, qui pointe vers son parent."
+       }
+      ],
+      [
+       {
+        "en": "Branch",
+        "fr": "Branche"
+       },
+       {
+        "en": "A movable name on a commit (`main`); it advances with every new commit.",
+        "fr": "Un nom mobile sur un commit (`main`) ; il avance à chaque nouveau commit."
+       }
+      ],
+      [
+       {
+        "en": "HEAD",
+        "fr": "HEAD"
+       },
+       {
+        "en": "“Where you are”: normally the current branch.",
+        "fr": "« Où vous êtes » : normalement la branche courante."
+       }
+      ],
+      [
+       {
+        "en": "Working tree",
+        "fr": "Répertoire de travail"
+       },
+       {
+        "en": "The files you see and edit.",
+        "fr": "Les fichiers que vous voyez et modifiez."
+       }
+      ],
+      [
+       {
+        "en": "Staging area (index)",
+        "fr": "Zone de préparation (index)"
+       },
+       {
+        "en": "The list of changes that will go into the next commit.",
+        "fr": "La liste des modifications qui iront dans le prochain commit."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "progit",
+       "section": "About Version Control"
+      },
+      {
+       "doc": "progit",
+       "section": "What is Git?"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "init",
+     "text": {
+      "en": "9. Turn the folder into a repository",
+      "fr": "9. Transformer le dossier en dépôt"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "In the VS Code terminal (it opens in the project folder) type `git init`, then `git status`, the command you will type most often: it only **looks** and tells you where every file stands.",
+      "fr": "Dans le terminal de VS Code (il s’ouvre dans le dossier du projet), tapez `git init`, puis `git status`, la commande que vous taperez le plus souvent : elle ne fait que **regarder** et dit où en est chaque fichier."
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "02-init.txt"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`git init` created the hidden **`.git`** folder: an empty history on the branch `main`. Nothing is recorded yet (“No commits yet”), and every file is **untracked**: Git sees it but has never saved it. Before saving anything, look at the `.gitignore` that PlatformIO wrote:",
+      "fr": "`git init` a créé le dossier caché **`.git`** : un historique vide sur la branche `main`. Rien n’est encore enregistré (« No commits yet ») et chaque fichier est **non suivi** (*untracked*) : Git le voit mais ne l’a jamais enregistré. Avant d’enregistrer quoi que ce soit, regardez le `.gitignore` écrit par PlatformIO :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multiled",
+     "firmware": "step0/.gitignore"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Line",
+       "fr": "Ligne"
+      },
+      {
+       "en": "What it keeps out of Git, and why",
+       "fr": "Ce qu’elle garde hors de Git, et pourquoi"
+      }
+     ],
+     "rows": [
+      [
+       "`.pio`",
+       {
+        "en": "The build folder: hundreds of megabytes of compiled files, remade by every build. Recording them would bloat the history for nothing.",
+        "fr": "Le dossier de compilation : des centaines de mégaoctets de fichiers compilés, refaits à chaque compilation. Les enregistrer gonflerait l’historique pour rien."
+       }
+      ],
+      [
+       "`.vscode/.browse.c_cpp.db*`, `.vscode/ipch`",
+       {
+        "en": "VS Code’s code-search caches.",
+        "fr": "Les caches de recherche de code de VS Code."
+       }
+      ],
+      [
+       "`.vscode/c_cpp_properties.json`, `.vscode/launch.json`",
+       {
+        "en": "Files PlatformIO writes with paths of **your** PC: they would be wrong on a teammate’s machine.",
+        "fr": "Des fichiers que PlatformIO écrit avec les chemins de **votre** PC : ils seraient faux sur la machine d’un coéquipier."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Concepts first.** A Git project has **three areas**. You edit files in the **working tree**. `git add` copies a file’s current version into the **staging area** (also called the *index*): the list of what the next commit will contain. `git commit` records everything staged as one snapshot in the **repository**. The staging area is what lets you choose: commit two files out of five, or even some lines of a file.",
+      "fr": "**D’abord les notions.** Un projet Git a **trois zones**. Vous modifiez les fichiers dans le **répertoire de travail**. `git add` copie la version actuelle d’un fichier dans la **zone de préparation** (aussi appelée *index*) : la liste de ce que contiendra le prochain commit. `git commit` enregistre tout ce qui est préparé en un instantané dans le **dépôt**. C’est la zone de préparation qui permet de choisir : commiter deux fichiers sur cinq, ou même quelques lignes d’un fichier."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "mlb-git-areas",
+     "caption": {
+      "en": "The three areas of Git and what moves changes between them, as commands and in GitHub Desktop. Tap an area or an arrow.",
+      "fr": "Les trois zones de Git et ce qui fait passer les modifications de l’une à l’autre, en commandes et dans GitHub Desktop. Touchez une zone ou une flèche."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "mlb-file-states",
+     "caption": {
+      "en": "The life of a file: untracked, staged, unmodified, modified. Tap a state or an arrow.",
+      "fr": "La vie d’un fichier : non suivi, préparé, non modifié, modifié. Touchez un état ou une flèche."
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": {
+      "en": "See the hidden .git folder",
+      "fr": "Voir le dossier caché .git"
+     },
+     "text": {
+      "en": "In Windows Explorer: **View > Show > Hidden items**. Never edit inside `.git` by hand, and never delete it: it *is* the history. Deleting `.git` turns the repository back into an ordinary folder, keeping only the current files.",
+      "fr": "Dans l’Explorateur Windows : **Affichage > Afficher > Éléments masqués**. Ne modifiez jamais `.git` à la main, et ne le supprimez jamais : c’*est* l’historique. Supprimer `.git` refait du dépôt un dossier ordinaire, qui ne garde que les fichiers actuels."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**VS Code also knows Git.** After `git init`, the **Source Control** icon of the activity bar shows a number: the changed files. Its list matches `git status`. This course uses the terminal and GitHub Desktop; VS Code’s view is a third window on the same repository.",
+      "fr": "**VS Code connaît aussi Git.** Après `git init`, l’icône **Source Control** de la barre d’activité montre un nombre : les fichiers modifiés. Sa liste correspond à `git status`. Ce cours utilise le terminal et GitHub Desktop ; la vue de VS Code est une troisième fenêtre sur le même dépôt."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "progit",
+       "section": "Initializing a Repository in an Existing Directory"
+      },
+      {
+       "doc": "progit",
+       "section": "The Three States"
+      },
+      {
+       "doc": "progit",
+       "section": "Ignoring Files"
+      },
+      {
+       "doc": "gitref",
+       "section": "git-init"
+      },
+      {
+       "doc": "gitref",
+       "section": "gitignore"
+      },
+      {
+       "doc": "ghdesktop",
+       "section": "Ignoring files"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "title": {
+    "en": "The first commit, with commands and in GitHub Desktop",
+    "fr": "Le premier commit, en commandes et dans GitHub Desktop"
+   },
+   "sources": [
+    {
+     "doc": "progit",
+     "section": "Tracking New Files"
+    },
+    {
+     "doc": "progit",
+     "section": "Committing Your Changes"
+    },
+    {
+     "doc": "progit",
+     "section": "Viewing the Commit History"
+    },
+    {
+     "doc": "progit",
+     "section": "Limiting Log Output"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-add"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-commit"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-log"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Adding a repository from your local computer"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Committing and reviewing changes"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Viewing the branch history"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "h",
+     "id": "first",
+     "text": {
+      "en": "10. Stage, then commit",
+      "fr": "10. Préparer, puis commiter"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`git add .` stages **everything** in the folder that `.gitignore` does not exclude (the dot means “this folder”). Check with `git status`: the files moved to “Changes to be committed”.",
+      "fr": "`git add .` prépare **tout** ce que le dossier contient et que `.gitignore` n’exclut pas (le point veut dire « ce dossier »). Vérifiez avec `git status` : les fichiers sont passés dans « Changes to be committed »."
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "03-first-add.txt"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Now record the snapshot with a message. `-m` gives the message on the command line; then `git log` lists the history:",
+      "fr": "Enregistrez maintenant l’instantané avec un message. `-m` donne le message sur la ligne de commande ; puis `git log` liste l’historique :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "04-first-commit.txt"
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "In the output",
+       "fr": "Dans la sortie"
+      },
+      {
+       "en": "Meaning",
+       "fr": "Sens"
+      }
+     ],
+     "rows": [
+      [
+       "`root-commit`",
+       {
+        "en": "The first commit of the history: it has no parent.",
+        "fr": "Le premier commit de l’historique : il n’a pas de parent."
+       }
+      ],
+      [
+       "`be086c8…`",
+       {
+        "en": "The commit’s **hash**, a fingerprint of its content, author and date. The first 7 characters are enough to name it. Yours will be different: it depends on your name and the time.",
+        "fr": "L’**empreinte** (*hash*) du commit, calculée sur son contenu, son auteur et sa date. Les 7 premiers caractères suffisent à le nommer. La vôtre sera différente : elle dépend de votre nom et de l’heure."
+       }
+      ],
+      [
+       "`6 files changed, 131 insertions(+)`",
+       {
+        "en": "What the commit added compared with its parent (here: everything).",
+        "fr": "Ce que le commit ajoute par rapport à son parent (ici : tout)."
+       }
+      ],
+      [
+       "`create mode 100644`",
+       {
+        "en": "A new ordinary file (not executable).",
+        "fr": "Un nouveau fichier ordinaire (non exécutable)."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": {
+      "en": "A good commit message",
+      "fr": "Un bon message de commit"
+     },
+     "text": {
+      "en": "One short line (about 50 characters) that completes the sentence “If applied, this commit will…”: *Create the PlatformIO project*, *Blink LED 1 with delay()*. One commit = one idea that builds. Commit often: a small commit is easy to read and easy to undo.",
+      "fr": "Une ligne courte (environ 50 caractères) qui complète la phrase « Appliqué, ce commit va… » : *Create the PlatformIO project*, *Blink LED 1 with delay()*. Un commit = une idée qui compile. Commitez souvent : un petit commit se lit et s’annule facilement."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "`git log` has many forms. `git log --oneline` prints one line per commit (hash and message), the most useful view when the history grows; `git log --stat` adds the list of files of each commit.",
+      "fr": "`git log` a de nombreuses formes. `git log --oneline` affiche une ligne par commit (empreinte et message), la vue la plus utile quand l’historique grandit ; `git log --stat` ajoute la liste des fichiers de chaque commit."
+     }
+    },
+    {
+     "type": "h",
+     "id": "desktop",
+     "text": {
+      "en": "11. The same in GitHub Desktop",
+      "fr": "11. La même chose dans GitHub Desktop"
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Add the folder",
+        "fr": "Ajouter le dossier"
+       },
+       "text": {
+        "en": "**File > Add local repository…**, **Choose…** the `MultiLedBlink` folder, **Add repository**. If you have not run `git init`, Desktop says the folder is not a Git repository and offers to **create a repository** there: accept, and it runs `git init` for you (keep “Git ignore: None”, PlatformIO’s `.gitignore` is already there).",
+        "fr": "**File > Add local repository…**, **Choose…** le dossier `MultiLedBlink`, **Add repository**. Si vous n’avez pas lancé `git init`, Desktop dit que le dossier n’est pas un dépôt Git et propose d’y **créer un dépôt** : acceptez, il lance `git init` pour vous (gardez « Git ignore : None », le `.gitignore` de PlatformIO est déjà là)."
+       }
+      },
+      {
+       "title": {
+        "en": "Look at the Changes tab",
+        "fr": "Regarder l’onglet Changes"
+       },
+       "text": {
+        "en": "Every new or modified file is listed with a **check box**. A ticked box means *staged*: the ticks **are** the staging area. Click a file to see its lines in green.",
+        "fr": "Chaque fichier nouveau ou modifié est listé avec une **case à cocher**. Une case cochée veut dire *préparé* : les coches **sont** la zone de préparation. Cliquez un fichier pour voir ses lignes en vert."
+       }
+      },
+      {
+       "title": {
+        "en": "Commit",
+        "fr": "Commiter"
+       },
+       "text": {
+        "en": "Type the message in **Summary** (`Create the PlatformIO project`), leave Description empty, click **Commit to main**. The **History** tab now shows the commit.",
+        "fr": "Tapez le message dans **Summary** (`Create the PlatformIO project`), laissez Description vide, cliquez **Commit to main**. L’onglet **History** montre maintenant le commit."
+       }
+      }
+     ]
+    },
+    {
+     "type": "figure",
+     "name": "gd-add-local",
+     "caption": {
+      "en": "File > Add local repository: choose the project folder (GitHub Docs, CC BY 4.0).",
+      "fr": "File > Add local repository : choisir le dossier du projet (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-changes-list",
+     "caption": {
+      "en": "The Changes tab: the ticked files are the staging area (GitHub Docs, CC BY 4.0).",
+      "fr": "L’onglet Changes : les fichiers cochés sont la zone de préparation (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "gd-commit-box",
+     "caption": {
+      "en": "Summary, Description and the Commit button, bottom left (GitHub Docs, CC BY 4.0).",
+      "fr": "Summary, Description et le bouton Commit, en bas à gauche (GitHub Docs, CC BY 4.0)."
+     }
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": {
+      "en": "Terminal or Desktop: one repository",
+      "fr": "Terminal ou Desktop : un seul dépôt"
+     },
+     "text": {
+      "en": "Both read and write the same `.git` folder. Commit in the terminal and Desktop shows it at once; tick a box in Desktop and `git status` shows the file as staged. Never copy the project folder around to “save a version”: that is what commits are for.",
+      "fr": "Les deux lisent et écrivent le même dossier `.git`. Commitez dans le terminal et Desktop le montre aussitôt ; cochez une case dans Desktop et `git status` montre le fichier comme préparé. Ne copiez jamais le dossier du projet pour « garder une version » : c’est le rôle des commits."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "progit",
+       "section": "Tracking New Files"
+      },
+      {
+       "doc": "progit",
+       "section": "Committing Your Changes"
+      },
+      {
+       "doc": "progit",
+       "section": "Viewing the Commit History"
+      },
+      {
+       "doc": "gitref",
+       "section": "git-commit"
+      },
+      {
+       "doc": "gitref",
+       "section": "git-log"
+      },
+      {
+       "doc": "ghdesktop",
+       "section": "Adding a repository from your local computer"
+      },
+      {
+       "doc": "ghdesktop",
+       "section": "Committing and reviewing changes"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "routine",
+     "text": {
+      "en": "12. The routine of every step",
+      "fr": "12. La routine de chaque étape"
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Edit",
+        "fr": "Modifier"
+       },
+       "text": {
+        "en": "Change the code, save (Ctrl+S).",
+        "fr": "Changez le code, enregistrez (Ctrl+S)."
+       }
+      },
+      {
+       "title": {
+        "en": "Build and test",
+        "fr": "Compiler et tester"
+       },
+       "text": {
+        "en": "✓ Build; run in Velxio or upload to the board. Commit only what works.",
+        "fr": "✓ Build ; lancez dans Velxio ou téléversez sur la carte. Ne commitez que ce qui marche."
+       }
+      },
+      {
+       "title": {
+        "en": "Look",
+        "fr": "Regarder"
+       },
+       "text": {
+        "en": "`git status`, `git diff` (or the Changes tab).",
+        "fr": "`git status`, `git diff` (ou l’onglet Changes)."
+       }
+      },
+      {
+       "title": {
+        "en": "Stage",
+        "fr": "Préparer"
+       },
+       "text": {
+        "en": "`git add <files>` (or tick the boxes).",
+        "fr": "`git add <fichiers>` (ou cochez les cases)."
+       }
+      },
+      {
+       "title": {
+        "en": "Commit",
+        "fr": "Commiter"
+       },
+       "text": {
+        "en": "`git commit -m \"…\"` (or Summary + Commit to main).",
+        "fr": "`git commit -m \"…\"` (ou Summary + Commit to main)."
+       }
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "conclusion",
+     "text": {
+      "en": "13. Conclusion",
+      "fr": "13. Conclusion"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "en": "PlatformIO = platform + board + framework, set in one `[env:…]` of `platformio.ini`; its toolbar and Project Tasks run `pio` commands.",
+       "fr": "PlatformIO = plateforme + carte + framework, réglés dans un `[env:…]` de `platformio.ini` ; sa barre et ses Project Tasks lancent des commandes `pio`."
+      },
+      {
+       "en": "The wizard (or `pio project init`) creates src, include, lib, test and platformio.ini; the first build adds .pio.",
+       "fr": "L’assistant (ou `pio project init`) crée src, include, lib, test et platformio.ini ; la première compilation ajoute .pio."
+      },
+      {
+       "en": "A build prints the versions used, compiles each file, links, and reports RAM and Flash; warnings are worth reading.",
+       "fr": "Une compilation affiche les versions utilisées, compile chaque fichier, fait l’édition de liens, et donne la RAM et la Flash ; les avertissements valent d’être lus."
+      },
+      {
+       "en": "`git init`, `.gitignore`, `git add`, `git commit`: the project is now under version control (commit be086c8; your hash differs).",
+       "fr": "`git init`, `.gitignore`, `git add`, `git commit` : le projet est maintenant sous gestion de versions (commit be086c8 ; votre empreinte diffère)."
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "[[Part 3|t1.l08.s09/p1#circuit]] wires the LEDs, builds the circuit in Velxio, blinks LED 1 and makes it non-blocking.",
+      "fr": "La [[partie 3|t1.l08.s09/p1#circuit]] câble les LED, construit le circuit dans Velxio, fait clignoter la LED 1 et la rend non bloquante."
+     }
+    }
+   ]
+  }
+ ],
+ "quiz": {
+  "questions": [
+   {
+    "id": "q1",
+    "type": "order",
+    "prompt": {
+     "en": "Put the steps of page 2 in order, from an empty computer to the first commit.",
+     "fr": "Mettez les étapes de la page 2 dans l’ordre, d’un ordinateur vierge au premier commit."
+    },
+    "items": [
+     {
+      "id": "a",
+      "text": {
+       "en": "git config --global user.name / user.email",
+       "fr": "git config --global user.name / user.email"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "Create the PlatformIO project",
+       "fr": "Créer le projet PlatformIO"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "git init in the project folder",
+       "fr": "git init dans le dossier du projet"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "git add .",
+       "fr": "git add ."
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "git commit -m \"Create the PlatformIO project\"",
+       "fr": "git commit -m \"Create the PlatformIO project\""
+      }
+     }
+    ],
+    "explain": {
+     "en": "Identity first (every commit needs it), then the files, then the repository, then stage, then commit.",
+     "fr": "L’identité d’abord (chaque commit en a besoin), puis les fichiers, puis le dépôt, puis préparer, puis commiter."
+    }
+   },
+   {
+    "id": "q2",
+    "type": "multi",
+    "prompt": {
+     "en": "Which of these should NOT be recorded in Git for this project? Choose all that apply.",
+     "fr": "Lesquels de ces éléments ne doivent PAS être enregistrés dans Git pour ce projet ? Choisissez toutes les bonnes réponses."
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "the .pio build folder",
+       "fr": "le dossier de compilation .pio"
+      }
+     },
+     {
+      "id": "b",
+      "correct": true,
+      "text": {
+       "en": ".vscode/c_cpp_properties.json, with paths of your PC",
+       "fr": ".vscode/c_cpp_properties.json, avec les chemins de votre PC"
+      }
+     },
+     {
+      "id": "c",
+      "text": "src/main.cpp"
+     },
+     {
+      "id": "d",
+      "text": "platformio.ini"
+     },
+     {
+      "id": "e",
+      "text": ".gitignore"
+     }
+    ],
+    "explain": {
+     "en": "Generated or machine-specific files stay out; the sources, the settings and the .gitignore itself belong in the history.",
+     "fr": "Les fichiers générés ou propres à la machine restent dehors ; les sources, les réglages et le .gitignore lui-même vont dans l’historique."
+    }
+   },
+   {
+    "id": "q3",
+    "type": "truefalse",
+    "answer": false,
+    "prompt": {
+     "en": "`git commit` needs an internet connection, because the history is kept on GitHub.",
+     "fr": "`git commit` a besoin d’une connexion internet, car l’historique est gardé sur GitHub."
+    },
+    "explain": {
+     "en": "False. The whole history is in the .git folder on your disk; only push and pull talk to a remote.",
+     "fr": "Faux. Tout l’historique est dans le dossier .git sur votre disque ; seuls push et pull parlent à un dépôt distant."
+    }
+   },
+   {
+    "id": "q4",
+    "type": "single",
+    "diagram": {
+     "name": "mlb-git-areas",
+     "caption": {
+      "en": "The three areas.",
+      "fr": "Les trois zones."
+     }
+    },
+    "prompt": {
+     "en": "What does `git add src/main.cpp` do?",
+     "fr": "Que fait `git add src/main.cpp` ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "It copies the current version of main.cpp into the staging area, for the next commit",
+       "fr": "Il copie la version actuelle de main.cpp dans la zone de préparation, pour le prochain commit"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "It records a new commit containing main.cpp",
+       "fr": "Il enregistre un nouveau commit contenant main.cpp"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "It sends main.cpp to GitHub",
+       "fr": "Il envoie main.cpp sur GitHub"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "It creates the file main.cpp",
+       "fr": "Il crée le fichier main.cpp"
+      }
+     }
+    ],
+    "explain": {
+     "en": "add stages; commit records what is staged; push (Part 4) sends commits to a remote.",
+     "fr": "add prépare ; commit enregistre ce qui est préparé ; push (partie 4) envoie les commits vers un dépôt distant."
+    }
+   },
+   {
+    "id": "q5",
+    "type": "fill_blank",
+    "prompt": {
+     "en": "Complete the environment of platformio.ini by tapping a word for each blank.",
+     "fr": "Complétez l’environnement de platformio.ini en touchant un mot pour chaque trou."
+    },
+    "template": {
+     "en": "[env:nodemcu-32s] · platform = {1} · board = {2} · framework = {3}",
+     "fr": "[env:nodemcu-32s] · platform = {1} · board = {2} · framework = {3}"
+    },
+    "choices": [
+     {
+      "id": "p",
+      "text": {
+       "en": "espressif32",
+       "fr": "espressif32"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "nodemcu-32s",
+       "fr": "nodemcu-32s"
+      }
+     },
+     {
+      "id": "f",
+      "text": {
+       "en": "arduino",
+       "fr": "arduino"
+      }
+     },
+     {
+      "id": "x",
+      "text": {
+       "en": "115200",
+       "fr": "115200"
+      }
+     },
+     {
+      "id": "y",
+      "text": {
+       "en": "esptool",
+       "fr": "esptool"
+      }
+     }
+    ],
+    "blanks": {
+     "1": "p",
+     "2": "b",
+     "3": "f"
+    },
+    "explain": {
+     "en": "Platform = chip family and tools; board = the exact board; framework = the library the code is written against.",
+     "fr": "Plateforme = famille de puces et outils ; carte = la carte exacte ; framework = la bibliothèque sur laquelle le code est écrit."
+    }
+   },
+   {
+    "id": "q6",
+    "type": "code_output",
+    "prompt": {
+     "en": "The build ends with this line. What does it tell you?",
+     "fr": "La compilation se termine par cette ligne. Que vous dit-elle ?"
+    },
+    "code": {
+     "lang": "plain",
+     "text": "src\\main.cpp:8:7: warning: unused variable 'result' [-Wunused-variable]"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "The build succeeded, but line 8 of main.cpp computes a variable that is never used",
+       "fr": "La compilation a réussi, mais la ligne 8 de main.cpp calcule une variable jamais utilisée"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "The build failed at line 8",
+       "fr": "La compilation a échoué à la ligne 8"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "The board is not connected",
+       "fr": "La carte n’est pas branchée"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "A library is missing",
+       "fr": "Une bibliothèque manque"
+      }
+     }
+    ],
+    "explain": {
+     "en": "A warning does not stop the build; file:line:column says where to look.",
+     "fr": "Un avertissement n’arrête pas la compilation ; fichier:ligne:colonne dit où regarder."
+    }
+   },
+   {
+    "id": "q7",
+    "type": "single",
+    "prompt": {
+     "en": "Which folder of a PlatformIO project must never be committed?",
+     "fr": "Quel dossier d’un projet PlatformIO ne doit jamais être commité ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": ".pio"
+     },
+     {
+      "id": "b",
+      "text": "src"
+     },
+     {
+      "id": "c",
+      "text": "include"
+     },
+     {
+      "id": "d",
+      "text": "lib"
+     }
+    ],
+    "explain": {
+     "en": ".pio holds generated files, remade by every build; .gitignore keeps it out.",
+     "fr": ".pio contient des fichiers générés, refaits à chaque compilation ; .gitignore le garde dehors."
+    }
+   },
+   {
+    "id": "q8",
+    "type": "single",
+    "prompt": {
+     "en": "What does the toolbar’s ✓ button run?",
+     "fr": "Que lance le bouton ✓ de la barre ?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": "pio run"
+     },
+     {
+      "id": "b",
+      "text": "pio run -t upload"
+     },
+     {
+      "id": "c",
+      "text": "pio device monitor"
+     },
+     {
+      "id": "d",
+      "text": "git commit"
+     }
+    ],
+    "explain": {
+     "en": "✓ = Build = pio run; → = Upload = pio run -t upload.",
+     "fr": "✓ = Build = pio run ; → = Upload = pio run -t upload."
+    }
+   }
+  ]
+ }
+}

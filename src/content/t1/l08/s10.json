@@ -1,8 +1,8 @@
 {
  "id": "t1.l08.s10",
  "summary": {
-  "en": "Part 2 of MultiLED Blink: LED 2 joins with its own rhythm, committed with git commit -a; on a branch, each LED moves into its own module (.h and .cpp); the C/C++ of the finished project (declarations, definitions, linkage, const and constexpr, improvements); then the branch is merged (fast-forward), the version tagged v1.0, the history read, and the repository published on GitHub, each action shown as a command and in GitHub Desktop.",
-  "fr": "Partie 2 de MultiLED Blink : la LED 2 arrive avec son propre rythme, commitée avec git commit -a ; sur une branche, chaque LED passe dans son propre module (.h et .cpp) ; le C/C++ du projet terminé (déclarations, définitions, liaison, const et constexpr, améliorations) ; puis la branche est fusionnée (avance rapide), la version étiquetée v1.0, l’historique lu, et le dépôt publié sur GitHub, chaque action montrée en commande et dans GitHub Desktop."
+  "en": "Part 4 of MultiLED Blink: two rhythms, modules and a full Git workflow. Step 3 adds LED 2, checked on Velxio’s oscilloscope, and is committed with git commit -a; a branch holds step 4, which moves each LED into a .h/.cpp module created in VS Code and in Velxio; PlatformIO’s build shows one compile per file and one link; linkage and names; then commit on the branch, merge, tag v1.0, read the history, publish on GitHub, a command/GitHub Desktop cheat sheet and professional habits.",
+  "fr": "Partie 4 de MultiLED Blink : deux rythmes, des modules et un flux Git complet. L’étape 3 ajoute la LED 2, vérifiée à l’oscilloscope de Velxio, et se commite avec git commit -a ; une branche porte l’étape 4, qui range chaque LED dans un module .h/.cpp créé dans VS Code et dans Velxio ; la compilation PlatformIO montre une compilation par fichier et une édition de liens ; liaison et noms ; puis commit sur la branche, fusion, étiquette v1.0, lecture de l’historique, publication sur GitHub, aide-mémoire commandes/GitHub Desktop et habitudes professionnelles."
  },
  "goals": [
   {
@@ -20,14 +20,18 @@
   {
    "en": "Publish a local repository on GitHub and push new commits.",
    "fr": "Publier un dépôt local sur GitHub et pousser de nouveaux commits."
+  },
+  {
+   "en": "Check timings on Velxio’s oscilloscope and read PlatformIO’s per-file compile lines.",
+   "fr": "Vérifier les temps à l’oscilloscope de Velxio et lire les lignes de compilation par fichier de PlatformIO."
   }
  ],
  "pages": [
   {
    "id": "p1",
    "title": {
-    "en": "LED 2 with its own rhythm",
-    "fr": "La LED 2 à son propre rythme"
+    "en": "Step 3: LED 2 with its own rhythm",
+    "fr": "Étape 3 : la LED 2 à son propre rythme"
    },
    "sources": [
     {
@@ -61,6 +65,14 @@
     {
      "doc": "ghdesktop",
      "section": "Committing and reviewing changes"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Oscilloscope"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Instruments overview"
     }
    ],
    "blocks": [
@@ -75,8 +87,8 @@
     {
      "type": "p",
      "text": {
-      "en": "[[Part 1|t1.l08.s09/p4#millis]] left LED 1 blinking without blocking, with three commits in the history. Now LED 2 joins with its own rhythm, 0.5 s on and 0.5 s off. Because nothing waits, adding a second job is just **repeating the pattern**: its own pin, its own times, its own memory of the last switch, its own check in `loop()`.",
-      "fr": "La [[partie 1|t1.l08.s09/p4#millis]] a laissé la LED 1 clignoter sans bloquer, avec trois commits dans l’historique. Maintenant la LED 2 arrive avec son propre rythme, 0,5 s allumée et 0,5 s éteinte. Comme rien n’attend, ajouter un deuxième travail, c’est simplement **répéter le motif** : sa propre broche, ses propres durées, sa propre mémoire de la dernière bascule, son propre test dans `loop()`."
+      "en": "[[Part 3|t1.l08.s09/p5#millis]] left LED 1 blinking without blocking, with three commits in the history. Now LED 2 joins with its own rhythm, 0.5 s on and 0.5 s off. Because nothing waits, adding a second job is just **repeating the pattern**: its own pin, its own times, its own memory of the last switch, its own check in `loop()`.",
+      "fr": "La [[partie 3|t1.l08.s09/p5#millis]] a laissé la LED 1 clignoter sans bloquer, avec trois commits dans l’historique. Maintenant la LED 2 arrive avec son propre rythme, 0,5 s allumée et 0,5 s éteinte. Comme rien n’attend, ajouter un deuxième travail, c’est simplement **répéter le motif** : sa propre broche, ses propres durées, sa propre mémoire de la dernière bascule, son propre test dans `loop()`."
      }
     },
     {
@@ -167,8 +179,8 @@
     {
      "type": "p",
      "text": {
-      "en": "**Velxio:** the second LED and resistor are already wired on D5 from Part 1; paste the new code into `sketch.ino`, **Compile**, **Run**: two LEDs, two rhythms. **Board:** upload and watch the same.",
-      "fr": "**Velxio :** la deuxième LED et sa résistance sont déjà câblées sur D5 depuis la partie 1 ; collez le nouveau code dans `sketch.ino`, **Compile**, **Run** : deux LED, deux rythmes. **Carte :** téléversez et observez la même chose."
+      "en": "**Velxio:** the second LED and resistor are already wired on D5 from Part 3; paste the new code into `sketch.ino`, **Compile**, **Run**: two LEDs, two rhythms. **Board:** upload and watch the same.",
+      "fr": "**Velxio :** la deuxième LED et sa résistance sont déjà câblées sur D5 depuis la partie 3 ; collez le nouveau code dans `sketch.ino`, **Compile**, **Run** : deux LED, deux rythmes. **Carte :** téléversez et observez la même chose."
      }
     },
     {
@@ -185,6 +197,42 @@
       {
        "doc": "velxio_docs",
        "section": "Wiring"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "scope2",
+     "text": {
+      "en": "Check both rhythms on the oscilloscope",
+      "fr": "Vérifier les deux rythmes à l’oscilloscope"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "A blinking LED looks right to the eye even when the timing is wrong. The oscilloscope measures it. In Velxio, open **Scope**, **+ Add Channel** twice (pins **4** and **5**), set **Time/div** to **500 ms** and **Run**. Each division is half a second: GPIO 4 must stay high 2.4 divisions and low 1.6; GPIO 5 one division each. Change a wait in the code, run again, and watch only that trace change: the two tasks really are independent.",
+      "fr": "Une LED qui clignote paraît juste à l’œil même quand le temps est faux. L’oscilloscope le mesure. Dans Velxio, ouvrez **Scope**, **+ Add Channel** deux fois (broches **4** et **5**), réglez **Time/div** sur **500 ms** et **Run**. Chaque division vaut une demi-seconde : le GPIO 4 doit rester haut 2,4 divisions et bas 1,6 ; le GPIO 5 une division chacun. Changez une attente dans le code, relancez, et seule cette courbe change : les deux tâches sont vraiment indépendantes."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "velxio-mlb-scope",
+     "caption": {
+      "en": "Velxio’s Scope at 500 ms/div: GPIO 4 (1.2 s high, 0.8 s low) and GPIO 5 (0.5 s, 0.5 s) (screenshot of Velxio, AGPL-3.0).",
+      "fr": "Le Scope de Velxio à 500 ms/div : GPIO 4 (1,2 s haut, 0,8 s bas) et GPIO 5 (0,5 s, 0,5 s) (capture de Velxio, AGPL-3.0)."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "velxio_docs",
+       "section": "Oscilloscope"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Instruments overview"
       }
      ]
     },
@@ -238,8 +286,8 @@
   {
    "id": "p2",
    "title": {
-    "en": "A branch for the refactor: one module per LED",
-    "fr": "Une branche pour le remaniement : un module par LED"
+    "en": "A branch, and step 4: one module per LED",
+    "fr": "Une branche, et l’étape 4 : un module par LED"
    },
    "sources": [
     {
@@ -293,6 +341,14 @@
     {
      "doc": "velxio_docs",
      "section": "Compile and run"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Code & run overview"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "Library Dependency Finder (LDF)"
     }
    ],
    "blocks": [
@@ -364,12 +420,62 @@
      ]
     },
     {
+     "type": "p",
+     "text": {
+      "en": "Look at the blue status bar of VS Code: on its left it now shows **split-modules**. VS Code, the terminal and GitHub Desktop all read the same `.git` folder, so a branch made in one appears in the others.",
+      "fr": "Regardez la barre d’état bleue de VS Code : à gauche, elle indique maintenant **split-modules**. VS Code, le terminal et GitHub Desktop lisent tous le même dossier `.git`, si bien qu’une branche créée dans l’un apparaît dans les autres."
+     }
+    },
+    {
      "type": "h",
      "id": "split",
      "text": {
       "en": "5. Step 4: one module per LED",
       "fr": "5. Étape 4 : un module par LED"
      }
+    },
+    {
+     "type": "h",
+     "id": "newfiles",
+     "text": {
+      "en": "Creating the four files",
+      "fr": "Créer les quatre fichiers"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Tool",
+       "fr": "Outil"
+      },
+      {
+       "en": "How",
+       "fr": "Comment"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "VS Code",
+        "fr": "VS Code"
+       },
+       {
+        "en": "In the Explorer, right-click `src` > **New File…**, type `TaskLed1.h`, Enter. Repeat for `TaskLed1.cpp`, `TaskLed2.h`, `TaskLed2.cpp`. Every `.cpp` in `src` is compiled automatically: no list of files to keep up to date.",
+        "fr": "Dans l’explorateur, clic droit sur `src` > **New File…**, tapez `TaskLed1.h`, Entrée. Recommencez pour `TaskLed1.cpp`, `TaskLed2.h`, `TaskLed2.cpp`. Chaque `.cpp` de `src` est compilé automatiquement : aucune liste de fichiers à tenir à jour."
+       }
+      ],
+      [
+       {
+        "en": "Velxio",
+        "fr": "Velxio"
+       },
+       {
+        "en": "In the workspace, the **New file in this board** icon, type the name, Enter. The files sit next to `sketch.ino` and are compiled with it.",
+        "fr": "Dans l’espace de travail, l’icône **New file in this board**, tapez le nom, Entrée. Les fichiers se placent à côté de `sketch.ino` et sont compilés avec lui."
+       }
+      ]
+     ]
     },
     {
      "type": "p",
@@ -460,43 +566,19 @@
      }
     },
     {
-     "type": "diagram",
-     "name": "mlb-modules",
+     "type": "figure",
+     "name": "velxio-mlb-modules",
      "caption": {
-      "en": "From five source files to one firmware: #include, the compiler, the linker. Tap a box.",
-      "fr": "De cinq fichiers source à un firmware : #include, le compilateur, l’éditeur de liens. Touchez une boîte."
+      "en": "Step 4 in Velxio: sketch.ino and the four module files in the workspace, compiled together (screenshot of Velxio, AGPL-3.0).",
+      "fr": "L’étape 4 dans Velxio : sketch.ino et les quatre fichiers de module dans l’espace de travail, compilés ensemble (capture de Velxio, AGPL-3.0)."
      }
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "Build and run: the behaviour must be **exactly** the same as step 3 (a refactor changes the shape, not the behaviour). Then `git status`: `main.cpp` is modified and the four new files are **untracked**.",
-      "fr": "Compilez et lancez : le comportement doit être **exactement** celui de l’étape 3 (un remaniement change la forme, pas le comportement). Puis `git status` : `main.cpp` est modifié et les quatre nouveaux fichiers sont **non suivis**."
-     }
-    },
-    {
-     "type": "code",
-     "project": "multigit",
-     "firmware": "13-step4-status.txt"
     },
     {
      "type": "refs",
      "items": [
       {
-       "doc": "cpp_ref",
-       "section": "Header Files"
-      },
-      {
-       "doc": "cpp_ref",
-       "section": "Once-Only Headers"
-      },
-      {
-       "doc": "beej_c",
-       "section": "Multifile Projects"
-      },
-      {
-       "doc": "beej_c",
-       "section": "Includes and Function Prototypes"
+       "doc": "velxio_docs",
+       "section": "Code & run overview"
       }
      ]
     }
@@ -505,8 +587,8 @@
   {
    "id": "p3",
    "title": {
-    "en": "The C/C++ of the finished project, and the commit on the branch",
-    "fr": "Le C/C++ du projet terminé, et le commit sur la branche"
+    "en": "How the modules are built and linked",
+    "fr": "Comment les modules sont compilés et liés"
    },
    "sources": [
     {
@@ -544,9 +626,86 @@
     {
      "doc": "gitref",
      "section": "git-log"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "pio run"
+    },
+    {
+     "doc": "cpp_ref",
+     "section": "Phases of translation"
     }
    ],
    "blocks": [
+    {
+     "type": "h",
+     "id": "buildmodel",
+     "text": {
+      "en": "6. One compile per .cpp, one link",
+      "fr": "6. Une compilation par .cpp, une édition de liens"
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "mlb-modules",
+     "caption": {
+      "en": "From five source files to one firmware: #include, the compiler, the linker. Tap a box.",
+      "fr": "De cinq fichiers source à un firmware : #include, le compilateur, l’éditeur de liens. Touchez une boîte."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "PlatformIO shows exactly this. Build step 4 and read the lines about your own files: each `.cpp` becomes its own object file (`.o`), then a single link makes `firmware.elf`:",
+      "fr": "PlatformIO montre exactement cela. Compilez l’étape 4 et lisez les lignes sur vos propres fichiers : chaque `.cpp` devient son propre fichier objet (`.o`), puis une seule édition de liens fait `firmware.elf` :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multipio",
+     "firmware": "06-build-step4.txt",
+     "start": "TaskLed1.cpp.o",
+     "end": "main.cpp.o"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "After the Arduino core’s own files comes the one line that joins everything: `Linking .pio\\build\\nodemcu-32s\\firmware.elf`. A name used in one `.cpp` and defined in another is resolved there; a name defined twice, or never, is a **linker** error, not a compiler error.",
+      "fr": "Après les fichiers du cœur Arduino vient la seule ligne qui réunit tout : `Linking .pio\\build\\nodemcu-32s\\firmware.elf`. Un nom utilisé dans un `.cpp` et défini dans un autre est résolu là ; un nom défini deux fois, ou jamais, est une erreur de l’**éditeur de liens**, pas du compilateur."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Change only `TaskLed2.cpp` and build again: only that file is recompiled, then the link runs. In large projects this is why splitting into modules also makes builds faster. Flash grew from 251 244 to 267 952 bytes between step 0 and step 4, mostly because `Serial` and `millis()` pull more of the Arduino core in.",
+      "fr": "Modifiez seulement `TaskLed2.cpp` et recompilez : seul ce fichier est recompilé, puis l’édition de liens s’exécute. Dans les grands projets, c’est aussi pour cela que découper en modules accélère les compilations. La Flash est passée de 251 244 à 267 952 octets entre l’étape 0 et l’étape 4, surtout parce que `Serial` et `millis()` font entrer davantage du cœur Arduino."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Build and run: the behaviour must be **exactly** the same as step 3 (a refactor changes the shape, not the behaviour). Then `git status`: `main.cpp` is modified and the four new files are **untracked**.",
+      "fr": "Compilez et lancez : le comportement doit être **exactement** celui de l’étape 3 (un remaniement change la forme, pas le comportement). Puis `git status` : `main.cpp` est modifié et les quatre nouveaux fichiers sont **non suivis**."
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "13-step4-status.txt"
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "pio_docs",
+       "section": "pio run"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "Phases of translation"
+      }
+     ]
+    },
     {
      "type": "h",
      "id": "linkage",
@@ -734,54 +893,14 @@
        "section": "static and extern"
       }
      ]
-    },
-    {
-     "type": "h",
-     "id": "commitb",
-     "text": {
-      "en": "7. Commit on the branch",
-      "fr": "7. Commiter sur la branche"
-     }
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "New files must be added (`-a` would miss them). `git add src` stages the whole folder: four new files (`A`) and the modified `main.cpp` (`M`). The graph shows the new commit on `split-modules`:",
-      "fr": "Les fichiers nouveaux doivent être ajoutés (`-a` les manquerait). `git add src` prépare tout le dossier : quatre fichiers nouveaux (`A`) et `main.cpp` modifié (`M`). Le graphe montre le nouveau commit sur `split-modules` :"
-     }
-    },
-    {
-     "type": "code",
-     "project": "multigit",
-     "firmware": "14-step4-commit.txt"
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "**GitHub Desktop:** the five files appear ticked in Changes (new files with a green **+**); Summary `Move each LED task into its own module`; the button now reads **Commit to split-modules**.",
-      "fr": "**GitHub Desktop :** les cinq fichiers apparaissent cochés dans Changes (les nouveaux avec un **+** vert) ; Summary `Move each LED task into its own module` ; le bouton indique maintenant **Commit to split-modules**."
-     }
-    },
-    {
-     "type": "refs",
-     "items": [
-      {
-       "doc": "progit",
-       "section": "Tracking New Files"
-      },
-      {
-       "doc": "gitref",
-       "section": "git-log"
-      }
-     ]
     }
    ]
   },
   {
    "id": "p4",
    "title": {
-    "en": "Merge, tag, read the history, publish",
-    "fr": "Fusionner, étiqueter, lire l’historique, publier"
+    "en": "Commit on the branch, merge, tag v1.0",
+    "fr": "Commiter sur la branche, fusionner, étiqueter v1.0"
    },
    "sources": [
     {
@@ -846,6 +965,46 @@
     }
    ],
    "blocks": [
+    {
+     "type": "h",
+     "id": "commitb",
+     "text": {
+      "en": "7. Commit on the branch",
+      "fr": "7. Commiter sur la branche"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "New files must be added (`-a` would miss them). `git add src` stages the whole folder: four new files (`A`) and the modified `main.cpp` (`M`). The graph shows the new commit on `split-modules`:",
+      "fr": "Les fichiers nouveaux doivent être ajoutés (`-a` les manquerait). `git add src` prépare tout le dossier : quatre fichiers nouveaux (`A`) et `main.cpp` modifié (`M`). Le graphe montre le nouveau commit sur `split-modules` :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multigit",
+     "firmware": "14-step4-commit.txt"
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**GitHub Desktop:** the five files appear ticked in Changes (new files with a green **+**); Summary `Move each LED task into its own module`; the button now reads **Commit to split-modules**.",
+      "fr": "**GitHub Desktop :** les cinq fichiers apparaissent cochés dans Changes (les nouveaux avec un **+** vert) ; Summary `Move each LED task into its own module` ; le bouton indique maintenant **Commit to split-modules**."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "progit",
+       "section": "Tracking New Files"
+      },
+      {
+       "doc": "gitref",
+       "section": "git-log"
+      }
+     ]
+    },
     {
      "type": "h",
      "id": "merge",
@@ -968,7 +1127,86 @@
       "en": "Right-click a commit in History: Create Tag (GitHub Docs, CC BY 4.0).",
       "fr": "Clic droit sur un commit dans History : Create Tag (GitHub Docs, CC BY 4.0)."
      }
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "title": {
+    "en": "History, publishing, and working like a professional",
+    "fr": "L’historique, la publication, et travailler en professionnel"
+   },
+   "sources": [
+    {
+     "doc": "progit",
+     "section": "Basic Merging"
     },
+    {
+     "doc": "progit",
+     "section": "Creating Tags"
+    },
+    {
+     "doc": "progit",
+     "section": "Annotated Tags"
+    },
+    {
+     "doc": "progit",
+     "section": "Viewing the Commit History"
+    },
+    {
+     "doc": "progit",
+     "section": "Adding Remote Repositories"
+    },
+    {
+     "doc": "progit",
+     "section": "Pushing to Your Remotes"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-merge"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-tag"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-push"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Managing tags"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Viewing the branch history"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Undoing a commit"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Adding an existing project to GitHub using GitHub Desktop"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Pushing changes to GitHub"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Adding locally hosted code to GitHub"
+    },
+    {
+     "doc": "pio_docs",
+     "section": "platformio.ini"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Saving and opening projects"
+    }
+   ],
+   "blocks": [
     {
      "type": "h",
      "id": "history",
@@ -1316,10 +1554,123 @@
     },
     {
      "type": "h",
+     "id": "habits",
+     "text": {
+      "en": "14. Professional habits, one page",
+      "fr": "14. Les habitudes professionnelles, en une page"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Habit",
+       "fr": "Habitude"
+      },
+      {
+       "en": "Why",
+       "fr": "Pourquoi"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "Build and test before every commit",
+        "fr": "Compiler et tester avant chaque commit"
+       },
+       {
+        "en": "Each commit of `main` then works: you can always go back to a good state.",
+        "fr": "Chaque commit de `main` fonctionne alors : vous pouvez toujours revenir à un bon état."
+       }
+      ],
+      [
+       {
+        "en": "Small commits, one idea each, message in the imperative",
+        "fr": "Petits commits, une idée chacun, message à l’impératif"
+       },
+       {
+        "en": "“Add LED 2 with its own rhythm” reads like a list of changes and is easy to undo.",
+        "fr": "« Add LED 2 with its own rhythm » se lit comme une liste de changements et s’annule facilement."
+       }
+      ],
+      [
+       {
+        "en": "A branch for every change that might fail",
+        "fr": "Une branche pour chaque changement qui peut échouer"
+       },
+       {
+        "en": "`main` stays working; a failed experiment is a branch you delete.",
+        "fr": "`main` reste fonctionnelle ; une expérience ratée est une branche qu’on supprime."
+       }
+      ],
+      [
+       {
+        "en": "Fix versions in platformio.ini",
+        "fr": "Figer les versions dans platformio.ini"
+       },
+       {
+        "en": "`platform = espressif32@8.0.0`: the same build in a year, on another PC.",
+        "fr": "`platform = espressif32@8.0.0` : la même compilation dans un an, sur un autre PC."
+       }
+      ],
+      [
+       {
+        "en": "Pins and timings as named constants",
+        "fr": "Broches et temps en constantes nommées"
+       },
+       {
+        "en": "`LED1_PIN`, `LED1_ON_MS`: one place to change, no magic numbers.",
+        "fr": "`LED1_PIN`, `LED1_ON_MS` : un seul endroit à modifier, pas de nombres magiques."
+       }
+      ],
+      [
+       {
+        "en": "Never block in loop()",
+        "fr": "Ne jamais bloquer dans loop()"
+       },
+       {
+        "en": "With `millis()` every task keeps its rhythm, and adding a task does not break the others.",
+        "fr": "Avec `millis()` chaque tâche garde son rythme, et ajouter une tâche ne casse pas les autres."
+       }
+      ],
+      [
+       {
+        "en": "Commit the .vlx with the code",
+        "fr": "Commiter le .vlx avec le code"
+       },
+       {
+        "en": "Circuit and program of the same step stay together; anyone can re-run it in Velxio.",
+        "fr": "Le circuit et le programme d’une même étape restent ensemble ; n’importe qui peut le relancer dans Velxio."
+       }
+      ],
+      [
+       {
+        "en": "Simulate first, then the real board",
+        "fr": "Simuler d’abord, puis la vraie carte"
+       },
+       {
+        "en": "Logic errors show in Velxio; the board then only checks wiring and real parts.",
+        "fr": "Les erreurs de logique se voient dans Velxio ; la carte ne vérifie plus que le câblage et les vrais composants."
+       }
+      ],
+      [
+       {
+        "en": "Tag each version that works",
+        "fr": "Étiqueter chaque version qui marche"
+       },
+       {
+        "en": "`v1.0` names what you demonstrated or delivered.",
+        "fr": "`v1.0` nomme ce que vous avez montré ou livré."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h",
      "id": "conclusion",
      "text": {
-      "en": "14. Conclusion",
-      "fr": "14. Conclusion"
+      "en": "15. Conclusion",
+      "fr": "15. Conclusion"
      }
     },
     {
@@ -1346,6 +1697,13 @@
        "fr": "Chaque action existe en commande et en bouton de GitHub Desktop ; seule la publication demande internet."
       }
      ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "You have built a small project the way larger ones are built: specified, simulated in Velxio, built and uploaded with PlatformIO, split into modules, and recorded step by step with Git. The same method carries every later project of this course.",
+      "fr": "Vous avez construit un petit projet comme on construit les grands : spécifié, simulé dans Velxio, compilé et téléversé avec PlatformIO, découpé en modules, et enregistré pas à pas avec Git. La même méthode porte tous les projets suivants de ce cours."
+     }
     }
    ]
   }

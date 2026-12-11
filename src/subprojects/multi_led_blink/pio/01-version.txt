@@ -1,0 +1,2 @@
+$ pio --version
+PlatformIO Core, version 6.2.0

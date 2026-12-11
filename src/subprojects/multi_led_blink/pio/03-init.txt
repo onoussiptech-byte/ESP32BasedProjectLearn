@@ -1,0 +1,9 @@
+$ pio project init --board nodemcu-32s --project-option "framework=arduino"
+The following files/directories have been created in C:\Projects\MultiLedBlink
+include - Put project header files here
+lib - Put project specific (private) libraries here
+src - Put project source files here
+platformio.ini - Project Configuration File
+Resolving nodemcu-32s dependencies...
+Already up-to-date.
+Project has been successfully initialized!

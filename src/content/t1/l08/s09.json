@@ -1,444 +1,190 @@
 {
  "id": "t1.l08.s09",
  "summary": {
-  "en": "Part 1 of a small project kept under Git from the first minute: two LEDs on an ESP32, blinking at two different rhythms. Git and GitHub Desktop set up, the PlatformIO project turned into a repository, the three areas of Git and the staging area, the first commits, the LED circuit, a blocking blink with delay(), then non-blocking timing with millis(), each step committed both with commands and in GitHub Desktop.",
-  "fr": "Partie 1 d’un petit projet tenu sous Git dès la première minute : deux LED sur un ESP32, qui clignotent à deux rythmes différents. Git et GitHub Desktop réglés, le projet PlatformIO transformé en dépôt, les trois zones de Git et la zone de préparation, les premiers commits, le circuit des LED, un clignotement bloquant avec delay(), puis la temporisation non bloquante avec millis(), chaque étape commitée en commandes et dans GitHub Desktop."
+  "en": "Part 3 of MultiLED Blink: LED 1 from the circuit to non-blocking timing. The LED circuit and the breadboard explained from zero; Velxio in detail (the window, adding parts, the inspector, wiring, saving as .vlx); step 1 with delay() run in Velxio and uploaded with PlatformIO, with compile errors and upload problems; the second commit; why delay() blocks; step 2 with millis() checked on Velxio’s oscilloscope, and a staging mistake repaired.",
+  "fr": "Partie 3 de MultiLED Blink : la LED 1, du circuit à la temporisation non bloquante. Le circuit des LED et la plaque d’essai expliqués depuis zéro ; Velxio en détail (la fenêtre, ajouter des composants, l’inspecteur, le câblage, l’enregistrement en .vlx) ; l’étape 1 avec delay() lancée dans Velxio et téléversée avec PlatformIO, avec les erreurs de compilation et les problèmes de téléversement ; le deuxième commit ; pourquoi delay() bloque ; l’étape 2 avec millis() vérifiée à l’oscilloscope de Velxio, et une erreur de préparation réparée."
  },
  "goals": [
   {
-   "en": "Set up Git and GitHub Desktop, create a repository for a PlatformIO project and explain what .gitignore keeps out.",
-   "fr": "Régler Git et GitHub Desktop, créer un dépôt pour un projet PlatformIO et expliquer ce que .gitignore garde dehors."
+   "en": "Wire two LEDs with their resistors on a breadboard and in Velxio.",
+   "fr": "Câbler deux LED avec leurs résistances sur plaque d’essai et dans Velxio."
   },
   {
-   "en": "Explain the working tree, the staging area and the repository, and move changes between them with commands and in GitHub Desktop.",
-   "fr": "Expliquer le répertoire de travail, la zone de préparation et le dépôt, et y faire passer les modifications en commandes et dans GitHub Desktop."
+   "en": "Use Velxio’s toolbar, component picker, inspector, Output, Serial and Scope.",
+   "fr": "Utiliser la barre de Velxio, le sélecteur de composants, l’inspecteur, Output, Serial et Scope."
   },
   {
-   "en": "Wire two LEDs with their resistors and run the blink in PlatformIO and in Velxio.",
-   "fr": "Câbler deux LED avec leurs résistances et lancer le clignotement dans PlatformIO et dans Velxio."
+   "en": "Build, upload and monitor with PlatformIO, and solve the usual compile and upload problems.",
+   "fr": "Compiler, téléverser et surveiller avec PlatformIO, et résoudre les problèmes habituels de compilation et de téléversement."
   },
   {
-   "en": "Read the C/C++ of a delay() blink and of a millis() blink, and say why millis() is needed for two rhythms.",
-   "fr": "Lire le C/C++ d’un clignotement avec delay() et avec millis(), et dire pourquoi millis() est nécessaire pour deux rythmes."
+   "en": "Explain the millis() pattern and commit each step, repairing a staging mistake.",
+   "fr": "Expliquer le motif millis() et commiter chaque étape, en réparant une erreur de préparation."
   }
  ],
  "pages": [
   {
    "id": "p1",
    "title": {
-    "en": "The project, Git and the tools",
-    "fr": "Le projet, Git et les outils"
+    "en": "The LED circuit, explained from zero",
+    "fr": "Le circuit des LED, expliqué depuis zéro"
    },
    "sources": [
     {
-     "doc": "progit",
-     "section": "About Version Control"
-    },
-    {
-     "doc": "progit",
-     "section": "Distributed Version Control Systems"
-    },
-    {
-     "doc": "progit",
-     "section": "Your Identity"
-    },
-    {
-     "doc": "progit",
-     "section": "Your default branch name"
-    },
-    {
-     "doc": "progit",
-     "section": "Checking Your Settings"
-    },
-    {
-     "doc": "ghdesktop",
-     "section": "Configuring Git for GitHub Desktop"
-    },
-    {
-     "doc": "ghdesktop",
-     "section": "Setting your username in Git"
-    },
-    {
      "doc": "wiki_led_vcs",
-     "section": "Version control"
+     "section": "LED circuit"
+    },
+    {
+     "doc": "datasheet",
+     "section": "2.3 IO Pins"
+    },
+    {
+     "doc": "datasheet",
+     "section": "3 Boot Configurations"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "LED"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Resistor 220 Ω"
     }
    ],
    "blocks": [
     {
      "type": "h",
-     "id": "why",
+     "id": "circuit",
      "text": {
-      "en": "1. Why this project",
-      "fr": "1. Pourquoi ce projet"
+      "en": "1. The circuit",
+      "fr": "1. Le circuit"
      }
     },
     {
      "type": "p",
      "text": {
-      "en": "Blinking one LED is the “hello world” of microcontrollers. Blinking **two LEDs at two different rhythms** is the first real problem: the board must do two things **at the same time**, and the classic `delay()` cannot do that. Solving it teaches the most useful pattern of small embedded programs: **non-blocking timing with `millis()`**. The finished project then splits each LED into its own **module** (a `.h` and a `.cpp`), the way larger projects are organised.",
-      "fr": "Faire clignoter une LED est le « hello world » des microcontrôleurs. Faire clignoter **deux LED à deux rythmes différents** est le premier vrai problème : la carte doit faire deux choses **en même temps**, et le classique `delay()` n’y arrive pas. Le résoudre enseigne le motif le plus utile des petits programmes embarqués : **la temporisation non bloquante avec `millis()`**. Le projet terminé range ensuite chaque LED dans son propre **module** (un `.h` et un `.cpp`), comme on organise les projets plus grands."
+      "en": "**Concepts first.** An LED conducts in one direction only, from the **anode** (long leg) to the **cathode** (short leg, flat side), and once it conducts its voltage stays almost fixed (about 2 V for red). So the current must be limited by a **series resistor**: (3.3 V − 2 V) / 220 Ω ≈ 6 mA, bright enough and well within what an ESP32 pin may give. Build both LEDs now, even though LED 2 is used only in Part 4.",
+      "fr": "**D’abord les notions.** Une LED ne conduit que dans un sens, de l’**anode** (patte longue) vers la **cathode** (patte courte, côté plat), et quand elle conduit sa tension reste presque fixe (environ 2 V pour une rouge). Il faut donc limiter le courant par une **résistance en série** : (3,3 V − 2 V) / 220 Ω ≈ 6 mA, assez lumineux et bien dans ce qu’une broche d’ESP32 peut fournir. Câblez les deux LED maintenant, même si la LED 2 ne sert qu’à la partie 4."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "mlb-circuit",
+     "caption": {
+      "en": "The circuit of MultiLED Blink, the same in Velxio and on a breadboard. Tap a part or a pin.",
+      "fr": "Le circuit de MultiLED Blink, le même dans Velxio et sur plaque d’essai. Touchez un composant ou une broche."
      }
     },
     {
      "type": "table",
      "head": [
       {
-       "en": "LED",
-       "fr": "LED"
+       "en": "Part",
+       "fr": "Composant"
       },
       {
-       "en": "Pin",
-       "fr": "Broche"
+       "en": "Qty",
+       "fr": "Qté"
       },
       {
-       "en": "ON",
-       "fr": "Allumée"
-      },
-      {
-       "en": "OFF",
-       "fr": "Éteinte"
-      },
-      {
-       "en": "Period",
-       "fr": "Période"
+       "en": "Notes",
+       "fr": "Remarques"
       }
      ],
      "rows": [
       [
-       "LED 1",
-       "GPIO 4",
-       "1.2 s",
-       "0.8 s",
-       "2 s"
-      ],
-      [
-       "LED 2",
-       "GPIO 5",
-       "0.5 s",
-       "0.5 s",
-       "1 s"
-      ]
-     ]
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "This project is also the first one kept under **version control** from the very first minute. Every step of the work ends with a **commit**: a saved, named snapshot you can return to. Each Git action is shown **twice**: as a command typed in the terminal, and as the same action in **GitHub Desktop**. Use whichever you prefer; both work on the same repository, and you can switch at any moment.",
-      "fr": "Ce projet est aussi le premier tenu sous **gestion de versions** dès la première minute. Chaque étape du travail se termine par un **commit** : un instantané enregistré et nommé auquel on peut revenir. Chaque action Git est montrée **deux fois** : comme une commande tapée dans le terminal, et comme la même action dans **GitHub Desktop**. Utilisez ce que vous préférez ; les deux travaillent sur le même dépôt, et vous pouvez changer à tout moment."
-     }
-    },
-    {
-     "type": "table",
-     "head": [
-      {
-       "en": "Step",
-       "fr": "Étape"
-      },
-      {
-       "en": "Commit message",
-       "fr": "Message du commit"
-      },
-      {
-       "en": "Page",
-       "fr": "Page"
-      }
-     ],
-     "rows": [
-      [
-       "0",
-       "Create the PlatformIO project",
        {
-        "en": "this lesson, page 2",
-        "fr": "cette leçon, page 2"
-       }
-      ],
-      [
+        "en": "ESP32 board (NodeMCU-32S or DevKit V1)",
+        "fr": "Carte ESP32 (NodeMCU-32S ou DevKit V1)"
+       },
        "1",
-       "Blink LED 1 with delay()",
        {
-        "en": "this lesson, page 3",
-        "fr": "cette leçon, page 3"
+        "en": "with a USB cable that carries data",
+        "fr": "avec un câble USB qui transporte les données"
        }
       ],
       [
+       {
+        "en": "LED, 5 mm (red and green)",
+        "fr": "LED 5 mm (rouge et verte)"
+       },
        "2",
-       "Blink LED 1 without blocking: millis()",
        {
-        "en": "this lesson, page 4",
-        "fr": "cette leçon, page 4"
+        "en": "long leg = anode (+)",
+        "fr": "patte longue = anode (+)"
        }
       ],
       [
-       "3",
-       "Add LED 2 with its own rhythm",
        {
-        "en": "Part 2, page 1",
-        "fr": "Partie 2, page 1"
+        "en": "Resistor 220 Ω, ¼ W",
+        "fr": "Résistance 220 Ω, ¼ W"
+       },
+       "2",
+       {
+        "en": "colour bands red, red, brown (then gold = 5 %)",
+        "fr": "anneaux rouge, rouge, marron (puis or = 5 %)"
        }
       ],
       [
-       "4",
-       "Move each LED task into its own module",
        {
-        "en": "Part 2, pages 2 and 3 (on a branch), then merged and tagged v1.0",
-        "fr": "Partie 2, pages 2 et 3 (sur une branche), puis fusionné et étiqueté v1.0"
+        "en": "Breadboard and jumper wires",
+        "fr": "Plaque d’essai et fils"
+       },
+       {
+        "en": "1 + 5",
+        "fr": "1 + 5"
+       },
+       {
+        "en": "not needed in Velxio",
+        "fr": "inutiles dans Velxio"
        }
       ]
      ]
     },
     {
      "type": "h",
-     "id": "tools",
+     "id": "breadboard",
      "text": {
-      "en": "The tools",
-      "fr": "Les outils"
-     }
-    },
-    {
-     "type": "table",
-     "head": [
-      {
-       "en": "Tool",
-       "fr": "Outil"
-      },
-      {
-       "en": "What it does here",
-       "fr": "Ce qu’il fait ici"
-      },
-      {
-       "en": "Offline?",
-       "fr": "Hors ligne ?"
-      }
-     ],
-     "rows": [
-      [
-       {
-        "en": "Git (2.40 or newer)",
-        "fr": "Git (2.40 ou plus récent)"
-       },
-       {
-        "en": "Records the history of the project folder: the commands `git init`, `add`, `commit`, `log`…",
-        "fr": "Enregistre l’historique du dossier du projet : les commandes `git init`, `add`, `commit`, `log`…"
-       },
-       {
-        "en": "yes, completely",
-        "fr": "oui, entièrement"
-       }
-      ],
-      [
-       {
-        "en": "GitHub Desktop",
-        "fr": "GitHub Desktop"
-       },
-       {
-        "en": "A window over the same Git: check boxes, buttons, coloured diffs and the history. It installs its own copy of Git.",
-        "fr": "Une fenêtre sur le même Git : cases à cocher, boutons, diffs en couleur et historique. Il installe sa propre copie de Git."
-       },
-       {
-        "en": "yes, except Publish and Push",
-        "fr": "oui, sauf Publish et Push"
-       }
-      ],
-      [
-       {
-        "en": "VS Code + PlatformIO",
-        "fr": "VS Code + PlatformIO"
-       },
-       {
-        "en": "Edits, builds and uploads the program (2.1).",
-        "fr": "Modifie, compile et téléverse le programme (2.1)."
-       },
-       {
-        "en": "yes, once the ESP32 platform is installed",
-        "fr": "oui, une fois la plateforme ESP32 installée"
-       }
-      ],
-      [
-       {
-        "en": "Velxio",
-        "fr": "Velxio"
-       },
-       {
-        "en": "Simulates the ESP32 and the LEDs in a browser: velxio.dev, or a copy run on your own PC with Docker (`http://localhost:3080`).",
-        "fr": "Simule l’ESP32 et les LED dans un navigateur : velxio.dev, ou une copie lancée sur votre PC avec Docker (`http://localhost:3080`)."
-       },
-       {
-        "en": "with the local copy",
-        "fr": "avec la copie locale"
-       }
-      ],
-      [
-       {
-        "en": "GitHub (the website)",
-        "fr": "GitHub (le site)"
-       },
-       {
-        "en": "Optional: keeps a copy of the repository online (Part 2, page 4).",
-        "fr": "Facultatif : garde une copie du dépôt en ligne (Partie 2, page 4)."
-       },
-       {
-        "en": "no",
-        "fr": "non"
-       }
-      ]
-     ]
-    },
-    {
-     "type": "h",
-     "id": "vcs",
-     "text": {
-      "en": "2. What version control does",
-      "fr": "2. Ce que fait la gestion de versions"
+      "en": "2. On a breadboard",
+      "fr": "2. Sur une plaque d’essai"
      }
     },
     {
      "type": "p",
      "text": {
-      "en": "**Concepts first.** A *version control system* records changes to a set of files over time, so that you can recall any earlier version, see **who** changed **what** and **why**, and undo a mistake without fear. **Git** is a *distributed* system: the whole history lives in a hidden `.git` folder **inside your project**, on your own disk. Committing, browsing the history, making branches: all of it works without any network. **GitHub** is a website that can hold a copy of a Git repository; **GitHub Desktop** is a program that shows Git with buttons. Three different things, often confused.",
-      "fr": "**D’abord les notions.** Un *système de gestion de versions* enregistre les modifications d’un ensemble de fichiers au fil du temps, pour pouvoir rappeler n’importe quelle version antérieure, voir **qui** a changé **quoi** et **pourquoi**, et annuler une erreur sans crainte. **Git** est un système *distribué* : tout l’historique vit dans un dossier caché `.git` **à l’intérieur de votre projet**, sur votre propre disque. Commiter, parcourir l’historique, créer des branches : tout cela marche sans aucun réseau. **GitHub** est un site qui peut garder une copie d’un dépôt Git ; **GitHub Desktop** est un programme qui montre Git avec des boutons. Trois choses différentes, souvent confondues."
-     }
-    },
-    {
-     "type": "refs",
-     "items": [
-      {
-       "doc": "progit",
-       "section": "About Version Control"
-      },
-      {
-       "doc": "progit",
-       "section": "Distributed Version Control Systems"
-      },
-      {
-       "doc": "wiki_led_vcs",
-       "section": "Version control"
-      }
-     ]
-    },
-    {
-     "type": "h",
-     "id": "setup",
-     "text": {
-      "en": "3. First-time setup (once per computer)",
-      "fr": "3. Réglage initial (une fois par ordinateur)"
-     }
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "Every commit carries an **author name and e-mail**. Tell Git who you are once; the settings go into your user’s global file (`C:\\Users\\<you>\\.gitconfig`) and serve every project. Open a terminal (in VS Code: **Terminal > New Terminal**) and type, with your own name:",
-      "fr": "Chaque commit porte un **nom et un e-mail d’auteur**. Dites à Git qui vous êtes une seule fois ; les réglages vont dans le fichier global de votre utilisateur (`C:\\Users\\<vous>\\.gitconfig`) et servent à tous les projets. Ouvrez un terminal (dans VS Code : **Terminal > New Terminal**) et tapez, avec votre propre nom :"
-     }
-    },
-    {
-     "type": "code",
-     "project": "multigit",
-     "firmware": "01-config.txt"
-    },
-    {
-     "type": "table",
-     "head": [
-      {
-       "en": "Command",
-       "fr": "Commande"
-      },
-      {
-       "en": "Meaning",
-       "fr": "Sens"
-      }
-     ],
-     "rows": [
-      [
-       "`git config --global user.name \"…\"`",
-       {
-        "en": "The name written in every commit you make.",
-        "fr": "Le nom écrit dans chaque commit que vous faites."
-       }
-      ],
-      [
-       "`git config --global user.email …`",
-       {
-        "en": "The e-mail written in every commit. If you will publish on GitHub, use the private *no-reply* address GitHub gives you, so your real e-mail never becomes public.",
-        "fr": "L’e-mail écrit dans chaque commit. Si vous publierez sur GitHub, utilisez l’adresse privée *no-reply* que GitHub vous donne : votre vrai e-mail ne deviendra jamais public."
-       }
-      ],
-      [
-       "`git config --global init.defaultBranch main`",
-       {
-        "en": "New repositories start on a branch called `main` (the name GitHub uses).",
-        "fr": "Les nouveaux dépôts commencent sur une branche nommée `main` (le nom qu’utilise GitHub)."
-       }
-      ],
-      [
-       "`git config --global --list`",
-       {
-        "en": "Shows the settings, to check them. It changes nothing.",
-        "fr": "Affiche les réglages, pour les vérifier. Ne change rien."
-       }
-      ]
-     ]
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "**In GitHub Desktop** the same settings are in **File > Options**. The **Accounts** pane signs in to GitHub (needed only to publish later; you can skip it). The **Git** pane holds the **Name** and **Email**: it edits the **same global file**, so the terminal and GitHub Desktop always agree.",
-      "fr": "**Dans GitHub Desktop**, les mêmes réglages sont dans **File > Options**. Le volet **Accounts** connecte à GitHub (utile seulement pour publier plus tard ; vous pouvez le passer). Le volet **Git** contient **Name** et **Email** : il modifie **le même fichier global**, si bien que le terminal et GitHub Desktop sont toujours d’accord."
-     }
-    },
-    {
-     "type": "figure",
-     "name": "gd-file-options",
-     "caption": {
-      "en": "GitHub Desktop: File > Options (GitHub Docs, CC BY 4.0).",
-      "fr": "GitHub Desktop : File > Options (GitHub Docs, CC BY 4.0)."
-     }
-    },
-    {
-     "type": "figure",
-     "name": "gd-options-accounts",
-     "caption": {
-      "en": "Options > Accounts: sign in to GitHub only when you want to publish (GitHub Docs, CC BY 4.0).",
-      "fr": "Options > Accounts : connectez-vous à GitHub seulement pour publier (GitHub Docs, CC BY 4.0)."
-     }
-    },
-    {
-     "type": "figure",
-     "name": "gd-options-git",
-     "caption": {
-      "en": "Options > Git: the name and e-mail written in your commits; they edit your global Git configuration (GitHub Docs, CC BY 4.0).",
-      "fr": "Options > Git : le nom et l’e-mail écrits dans vos commits ; ils modifient votre configuration Git globale (GitHub Docs, CC BY 4.0)."
+      "en": "A breadboard connects parts without soldering. In the middle, each **row of five holes** is one conductor (a–e together, f–j together); the long **rails** on the sides carry GND and supply along the whole board. The ESP32 board sits across the central gap, so each of its pins has its own row. Then, for each LED: a jumper from the pin’s row (D4, then D5) to a free row; the resistor from that row to another row; the LED’s **long leg** in the resistor’s row, its **short leg** in a row wired to a **GND** pin of the board.",
+      "fr": "Une plaque d’essai relie des composants sans soudure. Au milieu, chaque **rangée de cinq trous** forme un seul conducteur (a–e ensemble, f–j ensemble) ; les longs **rails** sur les côtés portent la masse et l’alimentation sur toute la plaque. La carte ESP32 se place à cheval sur la rainure centrale, si bien que chacune de ses broches a sa propre rangée. Puis, pour chaque LED : un fil de la rangée de la broche (D4, puis D5) vers une rangée libre ; la résistance de cette rangée vers une autre ; la **patte longue** de la LED dans la rangée de la résistance, sa **patte courte** dans une rangée reliée à une broche **GND** de la carte."
      }
     },
     {
      "type": "callout",
-     "kind": "tip",
+     "kind": "warn",
      "title": {
-      "en": "Check before the first commit",
-      "fr": "Vérifier avant le premier commit"
+      "en": "Unplug while wiring",
+      "fr": "Débranchez pendant le câblage"
      },
      "text": {
-      "en": "`git config user.name` and `git config user.email` print the values Git will really use. A commit made with a wrong name can be fixed, but it is easier to set the name first.",
-      "fr": "`git config user.name` et `git config user.email` affichent les valeurs que Git utilisera vraiment. Un commit fait avec un mauvais nom se corrige, mais il est plus simple de régler le nom d’abord."
+      "en": "Change wires with the USB cable unplugged. Never connect a pin straight to GND or 3.3 V through an LED **without** its resistor: the current is no longer limited and can damage the LED or the pin.",
+      "fr": "Changez les fils câble USB débranché. Ne reliez jamais une broche directement à GND ou au 3,3 V à travers une LED **sans** sa résistance : le courant n’est plus limité et peut abîmer la LED ou la broche."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Why GPIO 4 and 5? Both can drive an output, and neither is wired to the flash. GPIO 5 is a strapping pin read at reset (Part 1); an LED with its resistor does not disturb it. The **on-board LED** of many boards is on GPIO 2: free for your own tests.",
+      "fr": "Pourquoi les GPIO 4 et 5 ? Les deux peuvent commander une sortie, et aucun n’est relié à la flash. Le GPIO 5 est une broche de configuration lue au reset (partie 1) ; une LED avec sa résistance ne la dérange pas. La **LED intégrée** de beaucoup de cartes est sur le GPIO 2 : libre pour vos propres essais."
      }
     },
     {
      "type": "refs",
      "items": [
       {
-       "doc": "progit",
-       "section": "Your Identity"
+       "doc": "wiki_led_vcs",
+       "section": "LED circuit"
       },
       {
-       "doc": "progit",
-       "section": "Your default branch name"
-      },
-      {
-       "doc": "ghdesktop",
-       "section": "Configuring Git for GitHub Desktop"
-      },
-      {
-       "doc": "ghdesktop",
-       "section": "Setting your username in Git"
+       "doc": "datasheet",
+       "section": "2.3 IO Pins"
       }
      ]
     }
@@ -447,70 +193,178 @@
   {
    "id": "p2",
    "title": {
-    "en": "Create the project and its repository",
-    "fr": "Créer le projet et son dépôt"
+    "en": "Velxio in detail: build the circuit on screen",
+    "fr": "Velxio en détail : construire le circuit à l’écran"
    },
    "sources": [
     {
-     "doc": "pio_docs",
-     "section": "PlatformIO IDE for VSCode"
+     "doc": "velxio_docs",
+     "section": "Interface tour"
     },
     {
-     "doc": "pio_docs",
-     "section": "platformio.ini"
+     "doc": "velxio_docs",
+     "section": "Circuit editor overview"
     },
     {
-     "doc": "progit",
-     "section": "Initializing a Repository in an Existing Directory"
+     "doc": "velxio_docs",
+     "section": "Placing components"
     },
     {
-     "doc": "progit",
-     "section": "The Three States"
+     "doc": "velxio_docs",
+     "section": "Wiring"
     },
     {
-     "doc": "progit",
-     "section": "Checking the Status of Your Files"
+     "doc": "velxio_docs",
+     "section": "Part inspector"
     },
     {
-     "doc": "progit",
-     "section": "Tracking New Files"
+     "doc": "velxio_docs",
+     "section": "Keyboard shortcuts"
     },
     {
-     "doc": "progit",
-     "section": "Ignoring Files"
+     "doc": "velxio_docs",
+     "section": "Saving and opening projects"
     },
     {
-     "doc": "progit",
-     "section": "Committing Your Changes"
-    },
-    {
-     "doc": "progit",
-     "section": "Viewing the Commit History"
-    },
-    {
-     "doc": "gitref",
-     "section": "git-init"
-    },
-    {
-     "doc": "gitref",
-     "section": "gitignore"
-    },
-    {
-     "doc": "ghdesktop",
-     "section": "Adding a repository from your local computer"
-    },
-    {
-     "doc": "ghdesktop",
-     "section": "Committing and reviewing changes"
+     "doc": "velxio_docs",
+     "section": "ESP32 DevKit V1"
     }
    ],
    "blocks": [
     {
      "type": "h",
-     "id": "create",
+     "id": "velxio",
      "text": {
-      "en": "4. Create the PlatformIO project",
-      "fr": "4. Créer le projet PlatformIO"
+      "en": "3. The Velxio window",
+      "fr": "3. La fenêtre de Velxio"
+     }
+    },
+    {
+     "type": "figure",
+     "name": "velxio-mlb-interface",
+     "caption": {
+      "en": "MultiLED Blink in Velxio: toolbar at the top, the workspace files on the left, the code in the middle, the circuit on the right (screenshot of Velxio, AGPL-3.0).",
+      "fr": "MultiLED Blink dans Velxio : barre d’outils en haut, les fichiers à gauche, le code au milieu, le circuit à droite (capture de Velxio, AGPL-3.0)."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Toolbar, left to right",
+       "fr": "Barre d’outils, de gauche à droite"
+      },
+      {
+       "en": "What it does",
+       "fr": "Ce qu’elle fait"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "File · Edit · View · Account · Help",
+        "fr": "File · Edit · View · Account · Help"
+       },
+       {
+        "en": "Menus: new, open, export (.vlx or .zip), undo, panels…",
+        "fr": "Menus : nouveau, ouvrir, exporter (.vlx ou .zip), annuler, panneaux…"
+       }
+      ],
+      [
+       {
+        "en": "Layout: Code / Both / Circuit",
+        "fr": "Disposition : Code / Both / Circuit"
+       },
+       {
+        "en": "Show the editor, the canvas or both.",
+        "fr": "Montre l’éditeur, le canevas ou les deux."
+       }
+      ],
+      [
+       {
+        "en": "Language: Arduino C++",
+        "fr": "Langage : Arduino C++"
+       },
+       {
+        "en": "Keep **Arduino C++** for this course (MicroPython and ESP-IDF also exist).",
+        "fr": "Gardez **Arduino C++** pour ce cours (MicroPython et ESP-IDF existent aussi)."
+       }
+      ],
+      [
+       {
+        "en": "🔧 Compile (Ctrl+B)",
+        "fr": "🔧 Compile (Ctrl+B)"
+       },
+       {
+        "en": "Builds without running: a quick way to see errors.",
+        "fr": "Compile sans lancer : un moyen rapide de voir les erreurs."
+       }
+      ],
+      [
+       {
+        "en": "▶ Run · ■ Stop · ↻ Reset",
+        "fr": "▶ Run · ■ Stop · ↻ Reset"
+       },
+       {
+        "en": "Run compiles if needed and starts the emulated board; Stop halts it; Reset restarts the program, like the EN button.",
+        "fr": "Run compile si nécessaire et démarre la carte émulée ; Stop l’arrête ; Reset redémarre le programme, comme le bouton EN."
+       }
+      ],
+      [
+       {
+        "en": "Libraries",
+        "fr": "Libraries"
+       },
+       {
+        "en": "Search and add Arduino libraries (none needed here).",
+        "fr": "Chercher et ajouter des bibliothèques Arduino (aucune ici)."
+       }
+      ],
+      [
+       {
+        "en": ">_ Output",
+        "fr": ">_ Output"
+       },
+       {
+        "en": "Shows or hides the compiler messages.",
+        "fr": "Montre ou cache les messages du compilateur."
+       }
+      ],
+      [
+       {
+        "en": "Board selector",
+        "fr": "Sélecteur de carte"
+       },
+       {
+        "en": "Which board the editor and Run act on (a project may hold several).",
+        "fr": "La carte sur laquelle agissent l’éditeur et Run (un projet peut en contenir plusieurs)."
+       }
+      ],
+      [
+       {
+        "en": "Serial · Scope · + Add",
+        "fr": "Serial · Scope · + Add"
+       },
+       {
+        "en": "The Serial monitor, the oscilloscope, and the component picker.",
+        "fr": "Le moniteur série, l’oscilloscope, et le sélecteur de composants."
+       }
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "On the left, the **workspace** lists the board’s files: `sketch.ino` (the program; Velxio uses the Arduino IDE’s layout) and `libraries.json` (the libraries it declares). The icons above it start a **new workspace**, **open** a project file and **save**. In the middle, the code editor (the same editor engine as VS Code). On the right, the **canvas**: scroll to move, zoom with the buttons at the bottom right. The yellow **SPICE** badge shows that the electrical part of the circuit (the current through the resistor and the LED) is really computed.",
+      "fr": "À gauche, l’**espace de travail** liste les fichiers de la carte : `sketch.ino` (le programme ; Velxio utilise la disposition de l’IDE Arduino) et `libraries.json` (les bibliothèques qu’il déclare). Les icônes au-dessus démarrent un **nouvel espace**, **ouvrent** un fichier de projet et **enregistrent**. Au milieu, l’éditeur de code (le même moteur d’édition que VS Code). À droite, le **canevas** : faites défiler pour vous déplacer, zoomez avec les boutons en bas à droite. Le badge jaune **SPICE** montre que la partie électrique du circuit (le courant dans la résistance et la LED) est vraiment calculée."
+     }
+    },
+    {
+     "type": "h",
+     "id": "build",
+     "text": {
+      "en": "4. Build the MultiLED circuit, step by step",
+      "fr": "4. Construire le circuit MultiLED, pas à pas"
      }
     },
     {
@@ -522,341 +376,116 @@
         "fr": "Nouveau projet"
        },
        "text": {
-        "en": "In VS Code, open **PlatformIO Home** (the house icon) > **New Project**.",
-        "fr": "Dans VS Code, ouvrez **PlatformIO Home** (l’icône maison) > **New Project**."
+        "en": "Click the **New workspace** icon (or File > New workspace) and pick **ESP32 DevKit V1**. You get the board with a blink example: an LED on GPIO 4 through a resistor. Delete those two parts (click, then Delete) to start clean, or keep them as LED 1.",
+        "fr": "Cliquez l’icône **New workspace** (ou File > New workspace) et choisissez **ESP32 DevKit V1**. Vous obtenez la carte avec un exemple de clignotement : une LED sur le GPIO 4 à travers une résistance. Supprimez ces deux composants (clic, puis Suppr) pour partir de zéro, ou gardez-les comme LED 1."
        }
       },
       {
        "title": {
-        "en": "Name and board",
-        "fr": "Nom et carte"
+        "en": "Add the parts",
+        "fr": "Ajouter les composants"
        },
        "text": {
-        "en": "Name `MultiLedBlink`; Board **NodeMCU-32S** (type “nodemcu” to find it); Framework **Arduino**. A DevKit V1 board works the same: choose **DOIT ESP32 DEVKIT V1** instead.",
-        "fr": "Nom `MultiLedBlink` ; carte **NodeMCU-32S** (tapez « nodemcu » pour la trouver) ; framework **Arduino**. Une carte DevKit V1 marche de la même façon : choisissez alors **DOIT ESP32 DEVKIT V1**."
+        "en": "**+ Add**, type `led`, click the **LED** card: it lands on the canvas. Again for the second LED. Then search `resistor` and add two resistors. Drag each part to its place.",
+        "fr": "**+ Add**, tapez `led`, cliquez la carte **LED** : elle arrive sur le canevas. Encore pour la deuxième LED. Puis cherchez `resistor` et ajoutez deux résistances. Faites glisser chaque composant à sa place."
        }
       },
       {
        "title": {
-        "en": "Location",
-        "fr": "Emplacement"
+        "en": "Set the values",
+        "fr": "Régler les valeurs"
        },
        "text": {
-        "en": "Untick “Use default location” and pick a short folder such as `C:\\Projects`. Click **Finish**: PlatformIO creates the files and downloads nothing more if the ESP32 platform is already installed.",
-        "fr": "Décochez « Use default location » et choisissez un dossier court comme `C:\\Projects`. Cliquez **Finish** : PlatformIO crée les fichiers et ne télécharge rien de plus si la plateforme ESP32 est déjà installée."
+        "en": "Right-click a resistor: the **part inspector** opens. Type `220` in *value*. Right-click an LED to choose its colour. Changes apply at once, even while running.",
+        "fr": "Clic droit sur une résistance : l’**inspecteur** s’ouvre. Tapez `220` dans *value*. Clic droit sur une LED pour choisir sa couleur. Les changements s’appliquent aussitôt, même en marche."
        }
       },
       {
        "title": {
-        "en": "Build once",
-        "fr": "Compiler une fois"
+        "en": "Wire",
+        "fr": "Câbler"
        },
        "text": {
-        "en": "Click the ✓ (Build) in the status bar. It succeeds, with one warning: `unused variable 'result'`. It comes from the template below, which computes a result and never uses it. The compiler warns you; read warnings, they often point at real mistakes.",
-        "fr": "Cliquez le ✓ (Build) de la barre d’état. Cela réussit, avec un avertissement : `unused variable 'result'`. Il vient du modèle ci-dessous, qui calcule un résultat sans jamais s’en servir. Le compilateur vous prévient ; lisez les avertissements, ils montrent souvent de vraies erreurs."
-       }
-      }
-     ]
-    },
-    {
-     "type": "code",
-     "lang": "plain",
-     "caption": {
-      "en": "The new project",
-      "fr": "Le nouveau projet"
-     },
-     "code": "MultiLedBlink/\n├─ .gitignore          what Git must not record (made by PlatformIO)\n├─ platformio.ini      the board, the framework, the settings\n├─ include/README      for your own header files (empty for now)\n├─ lib/README          for private libraries (empty)\n├─ src/main.cpp        the program\n└─ test/README         for unit tests (empty)"
-    },
-    {
-     "type": "code",
-     "project": "multiled",
-     "firmware": "step0/src/main.cpp"
-    },
-    {
-     "type": "code",
-     "project": "multiled",
-     "firmware": "step0/platformio.ini",
-     "start": "[env"
-    },
-    {
-     "type": "h",
-     "id": "init",
-     "text": {
-      "en": "5. Turn the folder into a repository",
-      "fr": "5. Transformer le dossier en dépôt"
-     }
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "In the VS Code terminal (it opens in the project folder) type `git init`, then `git status`, the command you will type most often: it only **looks** and tells you where every file stands.",
-      "fr": "Dans le terminal de VS Code (il s’ouvre dans le dossier du projet), tapez `git init`, puis `git status`, la commande que vous taperez le plus souvent : elle ne fait que **regarder** et dit où en est chaque fichier."
-     }
-    },
-    {
-     "type": "code",
-     "project": "multigit",
-     "firmware": "02-init.txt"
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "`git init` created the hidden **`.git`** folder: an empty history on the branch `main`. Nothing is recorded yet (“No commits yet”), and every file is **untracked**: Git sees it but has never saved it. Before saving anything, look at the `.gitignore` that PlatformIO wrote:",
-      "fr": "`git init` a créé le dossier caché **`.git`** : un historique vide sur la branche `main`. Rien n’est encore enregistré (« No commits yet ») et chaque fichier est **non suivi** (*untracked*) : Git le voit mais ne l’a jamais enregistré. Avant d’enregistrer quoi que ce soit, regardez le `.gitignore` écrit par PlatformIO :"
-     }
-    },
-    {
-     "type": "code",
-     "project": "multiled",
-     "firmware": "step0/.gitignore"
-    },
-    {
-     "type": "table",
-     "head": [
-      {
-       "en": "Line",
-       "fr": "Ligne"
-      },
-      {
-       "en": "What it keeps out of Git, and why",
-       "fr": "Ce qu’elle garde hors de Git, et pourquoi"
-      }
-     ],
-     "rows": [
-      [
-       "`.pio`",
-       {
-        "en": "The build folder: hundreds of megabytes of compiled files, remade by every build. Recording them would bloat the history for nothing.",
-        "fr": "Le dossier de compilation : des centaines de mégaoctets de fichiers compilés, refaits à chaque compilation. Les enregistrer gonflerait l’historique pour rien."
-       }
-      ],
-      [
-       "`.vscode/.browse.c_cpp.db*`, `.vscode/ipch`",
-       {
-        "en": "VS Code’s code-search caches.",
-        "fr": "Les caches de recherche de code de VS Code."
-       }
-      ],
-      [
-       "`.vscode/c_cpp_properties.json`, `.vscode/launch.json`",
-       {
-        "en": "Files PlatformIO writes with paths of **your** PC: they would be wrong on a teammate’s machine.",
-        "fr": "Des fichiers que PlatformIO écrit avec les chemins de **votre** PC : ils seraient faux sur la machine d’un coéquipier."
-       }
-      ]
-     ]
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "**Concepts first.** A Git project has **three areas**. You edit files in the **working tree**. `git add` copies a file’s current version into the **staging area** (also called the *index*): the list of what the next commit will contain. `git commit` records everything staged as one snapshot in the **repository**. The staging area is what lets you choose: commit two files out of five, or even some lines of a file.",
-      "fr": "**D’abord les notions.** Un projet Git a **trois zones**. Vous modifiez les fichiers dans le **répertoire de travail**. `git add` copie la version actuelle d’un fichier dans la **zone de préparation** (aussi appelée *index*) : la liste de ce que contiendra le prochain commit. `git commit` enregistre tout ce qui est préparé en un instantané dans le **dépôt**. C’est la zone de préparation qui permet de choisir : commiter deux fichiers sur cinq, ou même quelques lignes d’un fichier."
-     }
-    },
-    {
-     "type": "diagram",
-     "name": "mlb-git-areas",
-     "caption": {
-      "en": "The three areas of Git and what moves changes between them, as commands and in GitHub Desktop. Tap an area or an arrow.",
-      "fr": "Les trois zones de Git et ce qui fait passer les modifications de l’une à l’autre, en commandes et dans GitHub Desktop. Touchez une zone ou une flèche."
-     }
-    },
-    {
-     "type": "diagram",
-     "name": "mlb-file-states",
-     "caption": {
-      "en": "The life of a file: untracked, staged, unmodified, modified. Tap a state or an arrow.",
-      "fr": "La vie d’un fichier : non suivi, préparé, non modifié, modifié. Touchez un état ou une flèche."
-     }
-    },
-    {
-     "type": "h",
-     "id": "first",
-     "text": {
-      "en": "6. Stage, then the first commit",
-      "fr": "6. Préparer, puis le premier commit"
-     }
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "`git add .` stages **everything** in the folder that `.gitignore` does not exclude (the dot means “this folder”). Check with `git status`: the files moved to “Changes to be committed”.",
-      "fr": "`git add .` prépare **tout** ce que le dossier contient et que `.gitignore` n’exclut pas (le point veut dire « ce dossier »). Vérifiez avec `git status` : les fichiers sont passés dans « Changes to be committed »."
-     }
-    },
-    {
-     "type": "code",
-     "project": "multigit",
-     "firmware": "03-first-add.txt"
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "Now record the snapshot with a message. `-m` gives the message on the command line; then `git log` lists the history:",
-      "fr": "Enregistrez maintenant l’instantané avec un message. `-m` donne le message sur la ligne de commande ; puis `git log` liste l’historique :"
-     }
-    },
-    {
-     "type": "code",
-     "project": "multigit",
-     "firmware": "04-first-commit.txt"
-    },
-    {
-     "type": "table",
-     "head": [
-      {
-       "en": "In the output",
-       "fr": "Dans la sortie"
-      },
-      {
-       "en": "Meaning",
-       "fr": "Sens"
-      }
-     ],
-     "rows": [
-      [
-       "`root-commit`",
-       {
-        "en": "The first commit of the history: it has no parent.",
-        "fr": "Le premier commit de l’historique : il n’a pas de parent."
-       }
-      ],
-      [
-       "`be086c8…`",
-       {
-        "en": "The commit’s **hash**, a fingerprint of its content, author and date. The first 7 characters are enough to name it. Yours will be different: it depends on your name and the time.",
-        "fr": "L’**empreinte** (*hash*) du commit, calculée sur son contenu, son auteur et sa date. Les 7 premiers caractères suffisent à le nommer. La vôtre sera différente : elle dépend de votre nom et de l’heure."
-       }
-      ],
-      [
-       "`6 files changed, 131 insertions(+)`",
-       {
-        "en": "What the commit added compared with its parent (here: everything).",
-        "fr": "Ce que le commit ajoute par rapport à son parent (ici : tout)."
-       }
-      ],
-      [
-       "`create mode 100644`",
-       {
-        "en": "A new ordinary file (not executable).",
-        "fr": "Un nouveau fichier ordinaire (non exécutable)."
-       }
-      ]
-     ]
-    },
-    {
-     "type": "callout",
-     "kind": "tip",
-     "title": {
-      "en": "A good commit message",
-      "fr": "Un bon message de commit"
-     },
-     "text": {
-      "en": "One short line (about 50 characters) that completes the sentence “If applied, this commit will…”: *Create the PlatformIO project*, *Blink LED 1 with delay()*. One commit = one idea that builds. Commit often: a small commit is easy to read and easy to undo.",
-      "fr": "Une ligne courte (environ 50 caractères) qui complète la phrase « Appliqué, ce commit va… » : *Create the PlatformIO project*, *Blink LED 1 with delay()*. Un commit = une idée qui compile. Commitez souvent : un petit commit se lit et s’annule facilement."
-     }
-    },
-    {
-     "type": "h",
-     "id": "desktop",
-     "text": {
-      "en": "The same in GitHub Desktop",
-      "fr": "La même chose dans GitHub Desktop"
-     }
-    },
-    {
-     "type": "steps",
-     "items": [
-      {
-       "title": {
-        "en": "Add the folder",
-        "fr": "Ajouter le dossier"
-       },
-       "text": {
-        "en": "**File > Add local repository…**, **Choose…** the `MultiLedBlink` folder, **Add repository**. If you have not run `git init`, Desktop says the folder is not a Git repository and offers to **create a repository** there: accept, and it runs `git init` for you (keep “Git ignore: None”, PlatformIO’s `.gitignore` is already there).",
-        "fr": "**File > Add local repository…**, **Choose…** le dossier `MultiLedBlink`, **Add repository**. Si vous n’avez pas lancé `git init`, Desktop dit que le dossier n’est pas un dépôt Git et propose d’y **créer un dépôt** : acceptez, il lance `git init` pour vous (gardez « Git ignore : None », le `.gitignore` de PlatformIO est déjà là)."
+        "en": "Click a pin, then the destination pin: the wire follows right angles. D4 → resistor 1 → LED 1 **A** (anode); LED 1 **C** (cathode) → **GND**. The same from D5 for LED 2. Escape cancels a wire in progress; a selected wire is removed with Delete.",
+        "fr": "Cliquez une broche, puis la broche d’arrivée : le fil suit des angles droits. D4 → résistance 1 → **A** (anode) de la LED 1 ; **C** (cathode) de la LED 1 → **GND**. La même chose depuis D5 pour la LED 2. Échap annule un fil en cours ; un fil sélectionné s’efface avec Suppr."
        }
       },
       {
        "title": {
-        "en": "Look at the Changes tab",
-        "fr": "Regarder l’onglet Changes"
+        "en": "Colours",
+        "fr": "Couleurs"
        },
        "text": {
-        "en": "Every new or modified file is listed with a **check box**. A ticked box means *staged*: the ticks **are** the staging area. Click a file to see its lines in green.",
-        "fr": "Chaque fichier nouveau ou modifié est listé avec une **case à cocher**. Une case cochée veut dire *préparé* : les coches **sont** la zone de préparation. Cliquez un fichier pour voir ses lignes en vert."
+        "en": "While drawing a wire (or with it selected) press a key to colour it: 0 black, 2 red, 3 orange, 5 green, 6 blue… Black for GND makes the drawing readable.",
+        "fr": "Pendant qu’un fil est tracé (ou quand il est sélectionné), appuyez sur une touche pour le colorer : 0 noir, 2 rouge, 3 orange, 5 vert, 6 bleu… Du noir pour GND rend le dessin lisible."
        }
       },
       {
        "title": {
-        "en": "Commit",
-        "fr": "Commiter"
+        "en": "Save",
+        "fr": "Enregistrer"
        },
        "text": {
-        "en": "Type the message in **Summary** (`Create the PlatformIO project`), leave Description empty, click **Commit to main**. The **History** tab now shows the commit.",
-        "fr": "Tapez le message dans **Summary** (`Create the PlatformIO project`), laissez Description vide, cliquez **Commit to main**. L’onglet **History** montre maintenant le commit."
+        "en": "**File > Export project (.vlx)** writes the whole project (circuit and code) into one file on your disk; **Open project** loads it again. Keep it next to the PlatformIO project.",
+        "fr": "**File > Export project (.vlx)** écrit tout le projet (circuit et code) dans un seul fichier sur votre disque ; **Open project** le recharge. Gardez-le à côté du projet PlatformIO."
        }
       }
      ]
     },
     {
      "type": "figure",
-     "name": "gd-add-local",
+     "name": "velxio-mlb-picker",
      "caption": {
-      "en": "File > Add local repository: choose the project folder (GitHub Docs, CC BY 4.0).",
-      "fr": "File > Add local repository : choisir le dossier du projet (GitHub Docs, CC BY 4.0)."
+      "en": "+ Add opens the component picker; searching “led” finds the LED card first (screenshot of Velxio, AGPL-3.0).",
+      "fr": "+ Add ouvre le sélecteur de composants ; chercher « led » donne d’abord la carte LED (capture de Velxio, AGPL-3.0)."
      }
     },
     {
      "type": "figure",
-     "name": "gd-changes-list",
+     "name": "velxio-mlb-inspector",
      "caption": {
-      "en": "The Changes tab: the ticked files are the staging area (GitHub Docs, CC BY 4.0).",
-      "fr": "L’onglet Changes : les fichiers cochés sont la zone de préparation (GitHub Docs, CC BY 4.0)."
-     }
-    },
-    {
-     "type": "figure",
-     "name": "gd-commit-box",
-     "caption": {
-      "en": "Summary, Description and the Commit button, bottom left (GitHub Docs, CC BY 4.0).",
-      "fr": "Summary, Description et le bouton Commit, en bas à gauche (GitHub Docs, CC BY 4.0)."
+      "en": "Right-click a part: the inspector, here a resistor set to 220 (ohms), with Rotate and Delete (screenshot of Velxio, AGPL-3.0).",
+      "fr": "Clic droit sur un composant : l’inspecteur, ici une résistance réglée à 220 (ohms), avec Rotate et Delete (capture de Velxio, AGPL-3.0)."
      }
     },
     {
      "type": "callout",
      "kind": "note",
      "title": {
-      "en": "Terminal or Desktop: one repository",
-      "fr": "Terminal ou Desktop : un seul dépôt"
+      "en": "A .vlx file is plain text",
+      "fr": "Un fichier .vlx est du texte"
      },
      "text": {
-      "en": "Both read and write the same `.git` folder. Commit in the terminal and Desktop shows it at once; tick a box in Desktop and `git status` shows the file as staged. Never copy the project folder around to “save a version”: that is what commits are for.",
-      "fr": "Les deux lisent et écrivent le même dossier `.git`. Commitez dans le terminal et Desktop le montre aussitôt ; cochez une case dans Desktop et `git status` montre le fichier comme préparé. Ne copiez jamais le dossier du projet pour « garder une version » : c’est le rôle des commits."
+      "en": "It lists the boards, the files with their code, the parts with their position and values, and the wires from pin to pin. Being text, it can be committed with Git like the code. The four steps of this project exist as .vlx files in the course’s sources (`src/subprojects/multi_led_blink/velxio/`).",
+      "fr": "Il liste les cartes, les fichiers avec leur code, les composants avec leur position et leurs valeurs, et les fils de broche à broche. Comme c’est du texte, il se commite avec Git comme le code. Les quatre étapes de ce projet existent en fichiers .vlx dans les sources du cours (`src/subprojects/multi_led_blink/velxio/`)."
      }
     },
     {
      "type": "refs",
      "items": [
       {
-       "doc": "progit",
-       "section": "The Three States"
+       "doc": "velxio_docs",
+       "section": "Interface tour"
       },
       {
-       "doc": "progit",
-       "section": "Tracking New Files"
+       "doc": "velxio_docs",
+       "section": "Placing components"
       },
       {
-       "doc": "progit",
-       "section": "Ignoring Files"
+       "doc": "velxio_docs",
+       "section": "Wiring"
       },
       {
-       "doc": "progit",
-       "section": "Committing Your Changes"
+       "doc": "velxio_docs",
+       "section": "Part inspector"
       },
       {
-       "doc": "ghdesktop",
-       "section": "Committing and reviewing changes"
+       "doc": "velxio_docs",
+       "section": "Keyboard shortcuts"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Saving and opening projects"
       }
      ]
     }
@@ -865,14 +494,10 @@
   {
    "id": "p3",
    "title": {
-    "en": "LED 1: circuit, a blocking blink and the second commit",
-    "fr": "LED 1 : circuit, clignotement bloquant et deuxième commit"
+    "en": "Step 1: blink LED 1 with delay(), in Velxio and on the board",
+    "fr": "Étape 1 : faire clignoter la LED 1 avec delay(), dans Velxio et sur la carte"
    },
    "sources": [
-    {
-     "doc": "wiki_led_vcs",
-     "section": "LED circuit"
-    },
     {
      "doc": "arduino_ref",
      "section": "pinMode()"
@@ -894,81 +519,41 @@
      "section": "constexpr"
     },
     {
+     "doc": "velxio_docs",
+     "section": "Compile and run"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Controlling the simulation"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Serial monitor"
+    },
+    {
      "doc": "pio_docs",
      "section": "monitor_speed"
     },
     {
      "doc": "pio_docs",
-     "section": "pio run"
+     "section": "upload_port"
     },
     {
-     "doc": "velxio_docs",
-     "section": "Your first project"
+     "doc": "pio_docs",
+     "section": "pio device monitor"
     },
     {
-     "doc": "velxio_docs",
-     "section": "ESP32 DevKit V1"
-    },
-    {
-     "doc": "velxio_docs",
-     "section": "LED"
-    },
-    {
-     "doc": "velxio_docs",
-     "section": "Compile and run"
-    },
-    {
-     "doc": "progit",
-     "section": "Viewing Your Staged and Unstaged Changes"
-    },
-    {
-     "doc": "progit",
-     "section": "Staging Modified Files"
-    },
-    {
-     "doc": "gitref",
-     "section": "git-diff"
+     "doc": "arduino_esp32",
+     "section": "Troubleshooting"
     }
    ],
    "blocks": [
     {
      "type": "h",
-     "id": "circuit",
-     "text": {
-      "en": "7. The circuit",
-      "fr": "7. Le circuit"
-     }
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "**Concepts first.** An LED conducts in one direction only, from the **anode** (long leg) to the **cathode** (short leg, flat side), and once it conducts its voltage stays almost fixed (about 2 V for red). So the current must be limited by a **series resistor**: (3.3 V − 2 V) / 220 Ω ≈ 6 mA, bright enough and well within what an ESP32 pin may give. Build both LEDs now, even though LED 2 is used only in Part 2.",
-      "fr": "**D’abord les notions.** Une LED ne conduit que dans un sens, de l’**anode** (patte longue) vers la **cathode** (patte courte, côté plat), et quand elle conduit sa tension reste presque fixe (environ 2 V pour une rouge). Il faut donc limiter le courant par une **résistance en série** : (3,3 V − 2 V) / 220 Ω ≈ 6 mA, assez lumineux et bien dans ce qu’une broche d’ESP32 peut fournir. Câblez les deux LED maintenant, même si la LED 2 ne sert qu’à la partie 2."
-     }
-    },
-    {
-     "type": "diagram",
-     "name": "mlb-circuit",
-     "caption": {
-      "en": "The circuit of MultiLED Blink, the same in Velxio and on a breadboard. Tap a part or a pin.",
-      "fr": "Le circuit de MultiLED Blink, le même dans Velxio et sur plaque d’essai. Touchez un composant ou une broche."
-     }
-    },
-    {
-     "type": "refs",
-     "items": [
-      {
-       "doc": "wiki_led_vcs",
-       "section": "LED circuit"
-      }
-     ]
-    },
-    {
-     "type": "h",
      "id": "code1",
      "text": {
-      "en": "8. Blink with delay()",
-      "fr": "8. Clignoter avec delay()"
+      "en": "5. The code of step 1",
+      "fr": "5. Le code de l’étape 1"
      }
     },
     {
@@ -1082,53 +667,55 @@
      }
     },
     {
-     "type": "h",
-     "id": "run",
-     "text": {
-      "en": "Build, upload, simulate",
-      "fr": "Compiler, téléverser, simuler"
-     }
+     "type": "refs",
+     "items": [
+      {
+       "doc": "arduino_ref",
+       "section": "pinMode()"
+      },
+      {
+       "doc": "arduino_ref",
+       "section": "digitalWrite()"
+      },
+      {
+       "doc": "arduino_ref",
+       "section": "delay()"
+      },
+      {
+       "doc": "cpp_ref",
+       "section": "constexpr"
+      }
+     ]
     },
     {
-     "type": "code",
-     "lang": "bash",
-     "caption": {
-      "en": "The same as the ✓, → and plug buttons of the status bar",
-      "fr": "La même chose que les boutons ✓, → et prise de la barre d’état"
-     },
-     "code": "pio run                  # build\npio run -t upload        # build and upload to the board\npio device monitor       # open the Serial Monitor (Ctrl+C to quit)"
+     "type": "h",
+     "id": "runvx",
+     "text": {
+      "en": "6. Run it in Velxio",
+      "fr": "6. Le lancer dans Velxio"
+     }
     },
     {
      "type": "steps",
      "items": [
       {
        "title": {
-        "en": "Open Velxio",
-        "fr": "Ouvrir Velxio"
+        "en": "Paste the code",
+        "fr": "Coller le code"
        },
        "text": {
-        "en": "velxio.dev, or your local copy at `http://localhost:3080`. New project, board **ESP32 DevKit V1**.",
-        "fr": "velxio.dev, ou votre copie locale à `http://localhost:3080`. Nouveau projet, carte **ESP32 DevKit V1**."
+        "en": "Open `sketch.ino` in the workspace, select all (Ctrl+A) and paste the code of `main.cpp`. The same code works in both tools; only the file name differs.",
+        "fr": "Ouvrez `sketch.ino` dans l’espace de travail, sélectionnez tout (Ctrl+A) et collez le code de `main.cpp`. Le même code marche dans les deux outils ; seul le nom du fichier change."
        }
       },
       {
        "title": {
-        "en": "Code",
-        "fr": "Code"
+        "en": "Compile",
+        "fr": "Compiler"
        },
        "text": {
-        "en": "Paste `main.cpp` into the `sketch.ino` tab (Velxio uses the Arduino layout; the code is the same).",
-        "fr": "Collez `main.cpp` dans l’onglet `sketch.ino` (Velxio utilise la disposition Arduino ; le code est le même)."
-       }
-      },
-      {
-       "title": {
-        "en": "Parts",
-        "fr": "Composants"
-       },
-       "text": {
-        "en": "Add two **Resistor 220 Ω** and two **LED** parts; wire D4 → resistor → LED A, LED C → GND, and the same on D5.",
-        "fr": "Ajoutez deux **Resistor 220 Ω** et deux **LED** ; câblez D4 → résistance → A de la LED, C de la LED → GND, et la même chose sur D5."
+        "en": "**Compile** (Ctrl+B). The **Output** panel streams the build and ends with *✓ Compilation successful*. Unchanged code is served from a cache in a second.",
+        "fr": "**Compile** (Ctrl+B). Le panneau **Output** déroule la compilation et finit par *✓ Compilation successful*. Un code inchangé est servi depuis un cache en une seconde."
        }
       },
       {
@@ -1137,39 +724,240 @@
         "fr": "Lancer"
        },
        "text": {
-        "en": "**Compile**, then **Run**: LED 1 blinks, on and off for 0.5 s each. On the board: Upload, and the real LED does the same.",
-        "fr": "**Compile**, puis **Run** : la LED 1 clignote, 0,5 s allumée et 0,5 s éteinte. Sur la carte : Upload, et la vraie LED fait pareil."
+        "en": "**▶ Run**. The board boots: the **Serial** panel shows the ESP32’s own boot messages (the real start-up of the chip), then LED 1 blinks, 0.5 s on and 0.5 s off.",
+        "fr": "**▶ Run**. La carte démarre : le panneau **Serial** montre les messages de démarrage de l’ESP32 (le vrai démarrage de la puce), puis la LED 1 clignote, 0,5 s allumée et 0,5 s éteinte."
+       }
+      },
+      {
+       "title": {
+        "en": "Stop or Reset",
+        "fr": "Stop ou Reset"
+       },
+       "text": {
+        "en": "**Stop** before editing; **Reset** restarts the program from `setup()`.",
+        "fr": "**Stop** avant de modifier ; **Reset** redémarre le programme depuis `setup()`."
        }
       }
+     ]
+    },
+    {
+     "type": "figure",
+     "name": "velxio-mlb-running",
+     "caption": {
+      "en": "Running: Compilation successful in Output, the boot log in the Serial panel (115200 baud, as in Serial.begin), the red LED lit (screenshot of Velxio, AGPL-3.0).",
+      "fr": "En marche : Compilation successful dans Output, le journal de démarrage dans le panneau Serial (115200 bauds, comme dans Serial.begin), la LED rouge allumée (capture de Velxio, AGPL-3.0)."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "**Reading a compile error.** Forget the `;` at the end of `pinMode(LED_PIN, OUTPUT)` and compile: the build fails and Output prints `sketch.ino:9:27: error: expected ';' before '}' token`. Read it as **file : line : column : message**. The compiler noticed the problem at line 9, column 27, where it met the `}`; the mistake is just before, at the end of line 8. The first error is the one to fix; later ones are often consequences.",
+      "fr": "**Lire une erreur de compilation.** Oubliez le `;` à la fin de `pinMode(LED_PIN, OUTPUT)` et compilez : la compilation échoue et Output affiche `sketch.ino:9:27: error: expected ';' before '}' token`. Lisez-la comme **fichier : ligne : colonne : message**. Le compilateur a vu le problème ligne 9, colonne 27, où il a rencontré la `}` ; l’erreur est juste avant, à la fin de la ligne 8. C’est la première erreur qu’il faut corriger ; les suivantes en sont souvent des conséquences."
+     }
+    },
+    {
+     "type": "figure",
+     "name": "velxio-mlb-error",
+     "caption": {
+      "en": "A real compile error in Velxio: Build failed, and the line of the error in red in Output (screenshot of Velxio, AGPL-3.0).",
+      "fr": "Une vraie erreur de compilation dans Velxio : Build failed, et la ligne de l’erreur en rouge dans Output (capture de Velxio, AGPL-3.0)."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "velxio_docs",
+       "section": "Compile and run"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Controlling the simulation"
+      },
+      {
+       "doc": "velxio_docs",
+       "section": "Serial monitor"
+      }
+     ]
+    },
+    {
+     "type": "h",
+     "id": "runpio",
+     "text": {
+      "en": "7. Build, upload and monitor with PlatformIO",
+      "fr": "7. Compiler, téléverser et surveiller avec PlatformIO"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Back in VS Code, save and **✓ Build**. The end of the output now reads:",
+      "fr": "De retour dans VS Code, enregistrez et **✓ Build**. La fin de la sortie indique maintenant :"
+     }
+    },
+    {
+     "type": "code",
+     "project": "multipio",
+     "firmware": "05-build-step1.txt",
+     "start": "RAM:",
+     "end": "Flash:"
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Plug in the board",
+        "fr": "Brancher la carte"
+       },
+       "text": {
+        "en": "With a data USB cable. A COM port appears (Part 1).",
+        "fr": "Avec un câble USB de données. Un port COM apparaît (partie 1)."
+       }
+      },
+      {
+       "title": {
+        "en": "→ Upload",
+        "fr": "→ Upload"
+       },
+       "text": {
+        "en": "PlatformIO finds the port, then esptool connects, erases and writes the flash, and resets the board. The terminal ends with `[SUCCESS]`.",
+        "fr": "PlatformIO trouve le port, puis esptool se connecte, efface et écrit la flash, et redémarre la carte. Le terminal finit par `[SUCCESS]`."
+       }
+      },
+      {
+       "title": {
+        "en": "🔌 Serial Monitor",
+        "fr": "🔌 Serial Monitor"
+       },
+       "text": {
+        "en": "Opens the port at `monitor_speed` (115200). Ctrl+C closes it. Close it before the next upload: one port, one program at a time.",
+        "fr": "Ouvre le port à `monitor_speed` (115200). Ctrl+C le ferme. Fermez-le avant le téléversement suivant : un port, un programme à la fois."
+       }
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "en": "Upload problem",
+       "fr": "Problème de téléversement"
+      },
+      {
+       "en": "What to do",
+       "fr": "Que faire"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "en": "No COM port / “could not open port”",
+        "fr": "Pas de port COM / « could not open port »"
+       },
+       {
+        "en": "Data cable, USB driver (CP210x or CH340); close the Serial Monitor or any other program holding the port.",
+        "fr": "Câble de données, pilote USB (CP210x ou CH340) ; fermez le moniteur série ou tout programme qui tient le port."
+       }
+      ],
+      [
+       {
+        "en": "“Failed to connect to ESP32”",
+        "fr": "« Failed to connect to ESP32 »"
+       },
+       {
+        "en": "Hold **BOOT** while the upload says *Connecting…*, release when writing starts. Some boards need it every time.",
+        "fr": "Maintenez **BOOT** pendant que le téléversement affiche *Connecting…*, relâchez quand l’écriture commence. Certaines cartes le demandent à chaque fois."
+       }
+      ],
+      [
+       {
+        "en": "Wrong port chosen",
+        "fr": "Mauvais port choisi"
+       },
+       {
+        "en": "Add `upload_port = COM5` (your number) to the environment.",
+        "fr": "Ajoutez `upload_port = COM5` (votre numéro) à l’environnement."
+       }
+      ],
+      [
+       {
+        "en": "Monitor shows garbage",
+        "fr": "Le moniteur affiche du charabia"
+       },
+       {
+        "en": "`monitor_speed` differs from `Serial.begin()`.",
+        "fr": "`monitor_speed` diffère de `Serial.begin()`."
+       }
+      ]
      ]
     },
     {
      "type": "refs",
      "items": [
       {
-       "doc": "arduino_ref",
-       "section": "delay()"
-      },
-      {
-       "doc": "cpp_ref",
-       "section": "constexpr"
+       "doc": "pio_docs",
+       "section": "upload_port"
       },
       {
        "doc": "pio_docs",
        "section": "monitor_speed"
       },
       {
-       "doc": "velxio_docs",
-       "section": "Compile and run"
+       "doc": "pio_docs",
+       "section": "pio device monitor"
+      },
+      {
+       "doc": "arduino_esp32",
+       "section": "Troubleshooting"
       }
      ]
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "title": {
+    "en": "Commit step 1, then see why delay() blocks",
+    "fr": "Commiter l’étape 1, puis voir pourquoi delay() bloque"
+   },
+   "sources": [
+    {
+     "doc": "progit",
+     "section": "Viewing Your Staged and Unstaged Changes"
     },
+    {
+     "doc": "progit",
+     "section": "Staging Modified Files"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-diff"
+    },
+    {
+     "doc": "gitref",
+     "section": "git-add"
+    },
+    {
+     "doc": "ghdesktop",
+     "section": "Committing and reviewing changes"
+    },
+    {
+     "doc": "arduino_ref",
+     "section": "delay()"
+    },
+    {
+     "doc": "arduino_ref",
+     "section": "millis()"
+    }
+   ],
+   "blocks": [
     {
      "type": "h",
      "id": "commit2",
      "text": {
-      "en": "9. See what changed, then commit",
-      "fr": "9. Voir ce qui a changé, puis commiter"
+      "en": "8. See what changed, then commit",
+      "fr": "8. Voir ce qui a changé, puis commiter"
      }
     },
     {
@@ -1224,23 +1012,74 @@
        "section": "git-diff"
       }
      ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": {
+      "en": "Commit the Velxio project too",
+      "fr": "Commitez aussi le projet Velxio"
+     },
+     "text": {
+      "en": "If you exported `MultiLedBlink.vlx` into the project folder, `git status` lists it as untracked. Add it with the code of the same step: the circuit and the program then stay together in the history.",
+      "fr": "Si vous avez exporté `MultiLedBlink.vlx` dans le dossier du projet, `git status` le liste comme non suivi. Ajoutez-le avec le code de la même étape : le circuit et le programme restent alors ensemble dans l’historique."
+     }
+    },
+    {
+     "type": "h",
+     "id": "problem",
+     "text": {
+      "en": "9. Why delay() is a dead end",
+      "fr": "9. Pourquoi delay() est une impasse"
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "During `delay(500)` the processor only counts time. With one LED that does not matter. With two LEDs at **1.2 s / 0.8 s** and **0.5 s / 0.5 s**, any `delay()` written for one LED freezes the other one. The fix is to **never wait**: `loop()` runs very fast, and on each pass every LED asks one question, *“has enough time passed since I last switched?”*. If yes, it switches and notes the time; if not, it returns at once.",
+      "fr": "Pendant `delay(500)`, le processeur ne fait que compter le temps. Avec une LED, peu importe. Avec deux LED à **1,2 s / 0,8 s** et **0,5 s / 0,5 s**, tout `delay()` écrit pour une LED gèle l’autre. La solution est de **ne jamais attendre** : `loop()` tourne très vite, et à chaque passage chaque LED pose une seule question, *« s’est-il écoulé assez de temps depuis ma dernière bascule ? »*. Si oui, elle bascule et note l’heure ; sinon, elle rend la main tout de suite."
+     }
+    },
+    {
+     "type": "diagram",
+     "name": "mlb-timing",
+     "caption": {
+      "en": "Four seconds of the finished project: two independent rhythms, and loop() passing constantly. Tap a line.",
+      "fr": "Quatre secondes du projet terminé : deux rythmes indépendants, et loop() qui passe sans arrêt. Touchez une ligne."
+     }
+    },
+    {
+     "type": "p",
+     "text": {
+      "en": "Try it to be sure: in step 1, add a second LED with its own `digitalWrite()` and `delay()` lines inside the same `loop()`. The two LEDs can only take turns; the waits add up, and neither keeps its own rhythm. The next page fixes this for good.",
+      "fr": "Essayez pour en être sûr : à l’étape 1, ajoutez une deuxième LED avec ses propres lignes `digitalWrite()` et `delay()` dans la même `loop()`. Les deux LED ne peuvent que se relayer ; les attentes s’additionnent, et aucune ne garde son propre rythme. La page suivante règle cela pour de bon."
+     }
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "arduino_ref",
+       "section": "delay()"
+      },
+      {
+       "doc": "arduino_ref",
+       "section": "millis()"
+      }
+     ]
     }
    ]
   },
   {
-   "id": "p4",
+   "id": "p5",
    "title": {
-    "en": "Non-blocking blink with millis(), and fixing a staging mistake",
-    "fr": "Clignoter sans bloquer avec millis(), et réparer une erreur de préparation"
+    "en": "Step 2: non-blocking blink with millis(), and fixing a staging mistake",
+    "fr": "Étape 2 : clignoter sans bloquer avec millis(), et réparer une erreur de préparation"
    },
    "sources": [
     {
      "doc": "arduino_ref",
      "section": "millis()"
-    },
-    {
-     "doc": "arduino_ref",
-     "section": "delay()"
     },
     {
      "doc": "beej_c",
@@ -1249,6 +1088,10 @@
     {
      "doc": "cpp_ref",
      "section": "const and volatile"
+    },
+    {
+     "doc": "velxio_docs",
+     "section": "Oscilloscope"
     },
     {
      "doc": "progit",
@@ -1273,42 +1116,15 @@
     {
      "doc": "ghdesktop",
      "section": "Viewing the branch history"
-    },
-    {
-     "doc": "progit",
-     "section": "Viewing the Commit History"
     }
    ],
    "blocks": [
     {
      "type": "h",
-     "id": "problem",
-     "text": {
-      "en": "10. Why delay() is a dead end",
-      "fr": "10. Pourquoi delay() est une impasse"
-     }
-    },
-    {
-     "type": "p",
-     "text": {
-      "en": "During `delay(500)` the processor only counts time. With one LED that does not matter. With two LEDs at **1.2 s / 0.8 s** and **0.5 s / 0.5 s**, any `delay()` written for one LED freezes the other one. The fix is to **never wait**: `loop()` runs very fast, and on each pass every LED asks one question, *“has enough time passed since I last switched?”*. If yes, it switches and notes the time; if not, it returns at once.",
-      "fr": "Pendant `delay(500)`, le processeur ne fait que compter le temps. Avec une LED, peu importe. Avec deux LED à **1,2 s / 0,8 s** et **0,5 s / 0,5 s**, tout `delay()` écrit pour une LED gèle l’autre. La solution est de **ne jamais attendre** : `loop()` tourne très vite, et à chaque passage chaque LED pose une seule question, *« s’est-il écoulé assez de temps depuis ma dernière bascule ? »*. Si oui, elle bascule et note l’heure ; sinon, elle rend la main tout de suite."
-     }
-    },
-    {
-     "type": "diagram",
-     "name": "mlb-timing",
-     "caption": {
-      "en": "Four seconds of the finished project: two independent rhythms, and loop() passing constantly. Tap a line.",
-      "fr": "Quatre secondes du projet terminé : deux rythmes indépendants, et loop() qui passe sans arrêt. Touchez une ligne."
-     }
-    },
-    {
-     "type": "h",
      "id": "millis",
      "text": {
-      "en": "11. The millis() pattern",
-      "fr": "11. Le motif millis()"
+      "en": "10. The millis() pattern",
+      "fr": "10. Le motif millis()"
      }
     },
     {
@@ -1410,8 +1226,8 @@
     {
      "type": "p",
      "text": {
-      "en": "Two lines remain from step 1: `LED_PIN` and `Dl_MS` are no longer used. Unused `constexpr` constants cost nothing in the firmware, and the original project keeps them; Part 2 discusses tidying them up.",
-      "fr": "Deux lignes restent de l’étape 1 : `LED_PIN` et `Dl_MS` ne servent plus. Des constantes `constexpr` inutilisées ne coûtent rien dans le firmware, et le projet d’origine les garde ; la partie 2 parle de les ranger."
+      "en": "Two lines remain from step 1: `LED_PIN` and `Dl_MS` are no longer used. Unused `constexpr` constants cost nothing in the firmware, and the original project keeps them; Part 4 discusses tidying them up.",
+      "fr": "Deux lignes restent de l’étape 1 : `LED_PIN` et `Dl_MS` ne servent plus. Des constantes `constexpr` inutilisées ne coûtent rien dans le firmware, et le projet d’origine les garde ; la partie 4 parle de les ranger."
      }
     },
     {
@@ -1433,10 +1249,62 @@
     },
     {
      "type": "h",
+     "id": "scope",
+     "text": {
+      "en": "Check the rhythm with Velxio’s oscilloscope",
+      "fr": "Vérifier le rythme avec l’oscilloscope de Velxio"
+     }
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "title": {
+        "en": "Open the Scope",
+        "fr": "Ouvrir le Scope"
+       },
+       "text": {
+        "en": "Click **Scope** in the toolbar: a panel opens at the bottom.",
+        "fr": "Cliquez **Scope** dans la barre : un panneau s’ouvre en bas."
+       }
+      },
+      {
+       "title": {
+        "en": "Add a channel",
+        "fr": "Ajouter une voie"
+       },
+       "text": {
+        "en": "**+ Add Channel**, then click **4** in the list of the board’s pins.",
+        "fr": "**+ Add Channel**, puis cliquez **4** dans la liste des broches de la carte."
+       }
+      },
+      {
+       "title": {
+        "en": "Time scale",
+        "fr": "Échelle de temps"
+       },
+       "text": {
+        "en": "Set **Time/div** to **500 ms** and press **Run**: GPIO 4 stays high for 2.4 divisions (1.2 s) and low for 1.6 (0.8 s).",
+        "fr": "Réglez **Time/div** sur **500 ms** et appuyez sur **Run** : le GPIO 4 reste haut 2,4 divisions (1,2 s) et bas 1,6 (0,8 s)."
+       }
+      }
+     ]
+    },
+    {
+     "type": "refs",
+     "items": [
+      {
+       "doc": "velxio_docs",
+       "section": "Oscilloscope"
+      }
+     ]
+    },
+    {
+     "type": "h",
      "id": "mistake",
      "text": {
-      "en": "12. A staging mistake and its repair",
-      "fr": "12. Une erreur de préparation et sa réparation"
+      "en": "11. A staging mistake and its repair",
+      "fr": "11. Une erreur de préparation et sa réparation"
      }
     },
     {
@@ -1525,8 +1393,8 @@
      "type": "h",
      "id": "pitfalls",
      "text": {
-      "en": "13. Pitfalls",
-      "fr": "13. Pièges"
+      "en": "12. Pitfalls",
+      "fr": "12. Pièges"
      }
     },
     {
@@ -1558,8 +1426,8 @@
         "fr": "`Author identity unknown`"
        },
        {
-        "en": "No name or e-mail set: run the two `git config --global` lines of page 1.",
-        "fr": "Pas de nom ni d’e-mail : lancez les deux lignes `git config --global` de la page 1."
+        "en": "No name or e-mail set: run the two `git config --global` lines of Part 1, page 2.",
+        "fr": "Pas de nom ni d’e-mail : lancez les deux lignes `git config --global` de la partie 1, page 2."
        }
       ],
       [
@@ -1608,28 +1476,32 @@
      "type": "h",
      "id": "conclusion",
      "text": {
-      "en": "14. Conclusion",
-      "fr": "14. Conclusion"
+      "en": "13. Conclusion",
+      "fr": "13. Conclusion"
      }
     },
     {
      "type": "list",
      "items": [
       {
-       "en": "Git records the project in a hidden `.git` folder, fully offline; GitHub Desktop is a window over the same repository.",
-       "fr": "Git enregistre le projet dans un dossier caché `.git`, entièrement hors ligne ; GitHub Desktop est une fenêtre sur le même dépôt."
+       "en": "An LED needs its series resistor: (3.3 − 2) V / 220 Ω ≈ 6 mA.",
+       "fr": "Une LED a besoin de sa résistance série : (3,3 − 2) V / 220 Ω ≈ 6 mA."
       },
       {
-       "en": "Working tree → `git add` (tick) → staging area → `git commit` → repository; `git status` and `git diff` only look.",
-       "fr": "Répertoire de travail → `git add` (cocher) → zone de préparation → `git commit` → dépôt ; `git status` et `git diff` ne font que regarder."
+       "en": "Velxio: + Add the parts, wire pin to pin, set values in the inspector, Compile, Run, read Output and Serial, export the project as .vlx.",
+       "fr": "Velxio : + Add les composants, câbler de broche à broche, régler les valeurs dans l’inspecteur, Compile, Run, lire Output et Serial, exporter le projet en .vlx."
       },
       {
-       "en": "`.gitignore` keeps the build folder and machine-specific files out of the history.",
-       "fr": "`.gitignore` garde le dossier de compilation et les fichiers propres à la machine hors de l’historique."
+       "en": "PlatformIO: Build, Upload, Serial Monitor; most upload problems are the cable, the driver, a busy port or BOOT.",
+       "fr": "PlatformIO : Build, Upload, Serial Monitor ; la plupart des problèmes de téléversement viennent du câble, du pilote, d’un port occupé ou de BOOT."
       },
       {
-       "en": "`delay()` blocks; `millis()` with “elapsed ≥ wait” lets several things run at their own rhythm, even across the 49.7-day wrap.",
-       "fr": "`delay()` bloque ; `millis()` avec « écoulé ≥ attente » laisse plusieurs choses tourner chacune à son rythme, même au passage à 0 après 49,7 jours."
+       "en": "A compile error reads file:line:column; fix the first one, often at the end of the line before.",
+       "fr": "Une erreur de compilation se lit fichier:ligne:colonne ; corrigez la première, souvent à la fin de la ligne précédente."
+      },
+      {
+       "en": "`delay()` blocks; `millis()` with “elapsed ≥ wait” lets each LED keep its own rhythm, even across the 49.7-day wrap.",
+       "fr": "`delay()` bloque ; `millis()` avec « écoulé ≥ attente » laisse chaque LED garder son rythme, même au passage à 0 après 49,7 jours."
       },
       {
        "en": "Three commits so far: be086c8, 480595e, 800765f (your hashes differ).",
@@ -1640,8 +1512,8 @@
     {
      "type": "p",
      "text": {
-      "en": "[[Part 2|t1.l08.s10/p1#why]] adds LED 2, works on a **branch**, splits the code into modules, merges, tags and publishes.",
-      "fr": "La [[partie 2|t1.l08.s10/p1#why]] ajoute la LED 2, travaille sur une **branche**, découpe le code en modules, fusionne, étiquette et publie."
+      "en": "[[Part 4|t1.l08.s10/p1#why]] adds LED 2, works on a **branch**, splits the code into modules, merges, tags and publishes.",
+      "fr": "La [[partie 4|t1.l08.s10/p1#why]] ajoute la LED 2, travaille sur une **branche**, découpe le code en modules, fusionne, étiquette et publie."
      }
     }
    ]
@@ -1651,202 +1523,6 @@
   "questions": [
    {
     "id": "q1",
-    "type": "single",
-    "diagram": {
-     "name": "mlb-git-areas",
-     "caption": {
-      "en": "The three areas.",
-      "fr": "Les trois zones."
-     }
-    },
-    "prompt": {
-     "en": "What does `git add src/main.cpp` do?",
-     "fr": "Que fait `git add src/main.cpp` ?"
-    },
-    "options": [
-     {
-      "id": "a",
-      "correct": true,
-      "text": {
-       "en": "It copies the current version of main.cpp into the staging area, for the next commit",
-       "fr": "Il copie la version actuelle de main.cpp dans la zone de préparation, pour le prochain commit"
-      }
-     },
-     {
-      "id": "b",
-      "text": {
-       "en": "It records a new commit containing main.cpp",
-       "fr": "Il enregistre un nouveau commit contenant main.cpp"
-      }
-     },
-     {
-      "id": "c",
-      "text": {
-       "en": "It sends main.cpp to GitHub",
-       "fr": "Il envoie main.cpp sur GitHub"
-      }
-     },
-     {
-      "id": "d",
-      "text": {
-       "en": "It creates the file main.cpp",
-       "fr": "Il crée le fichier main.cpp"
-      }
-     }
-    ],
-    "explain": {
-     "en": "add stages; commit records what is staged; push (Part 2) sends commits to a remote.",
-     "fr": "add prépare ; commit enregistre ce qui est préparé ; push (partie 2) envoie les commits vers un dépôt distant."
-    }
-   },
-   {
-    "id": "q2",
-    "type": "order",
-    "prompt": {
-     "en": "Put the steps of page 2 in order, from an empty computer to the first commit.",
-     "fr": "Mettez les étapes de la page 2 dans l’ordre, d’un ordinateur vierge au premier commit."
-    },
-    "items": [
-     {
-      "id": "a",
-      "text": {
-       "en": "git config --global user.name / user.email",
-       "fr": "git config --global user.name / user.email"
-      }
-     },
-     {
-      "id": "b",
-      "text": {
-       "en": "Create the PlatformIO project",
-       "fr": "Créer le projet PlatformIO"
-      }
-     },
-     {
-      "id": "c",
-      "text": {
-       "en": "git init in the project folder",
-       "fr": "git init dans le dossier du projet"
-      }
-     },
-     {
-      "id": "d",
-      "text": {
-       "en": "git add .",
-       "fr": "git add ."
-      }
-     },
-     {
-      "id": "e",
-      "text": {
-       "en": "git commit -m \"Create the PlatformIO project\"",
-       "fr": "git commit -m \"Create the PlatformIO project\""
-      }
-     }
-    ],
-    "explain": {
-     "en": "Identity first (every commit needs it), then the files, then the repository, then stage, then commit.",
-     "fr": "L’identité d’abord (chaque commit en a besoin), puis les fichiers, puis le dépôt, puis préparer, puis commiter."
-    }
-   },
-   {
-    "id": "q3",
-    "type": "multi",
-    "prompt": {
-     "en": "Which of these should NOT be recorded in Git for this project? Choose all that apply.",
-     "fr": "Lesquels de ces éléments ne doivent PAS être enregistrés dans Git pour ce projet ? Choisissez toutes les bonnes réponses."
-    },
-    "options": [
-     {
-      "id": "a",
-      "correct": true,
-      "text": {
-       "en": "the .pio build folder",
-       "fr": "le dossier de compilation .pio"
-      }
-     },
-     {
-      "id": "b",
-      "correct": true,
-      "text": {
-       "en": ".vscode/c_cpp_properties.json, with paths of your PC",
-       "fr": ".vscode/c_cpp_properties.json, avec les chemins de votre PC"
-      }
-     },
-     {
-      "id": "c",
-      "text": "src/main.cpp"
-     },
-     {
-      "id": "d",
-      "text": "platformio.ini"
-     },
-     {
-      "id": "e",
-      "text": ".gitignore"
-     }
-    ],
-    "explain": {
-     "en": "Generated or machine-specific files stay out; the sources, the settings and the .gitignore itself belong in the history.",
-     "fr": "Les fichiers générés ou propres à la machine restent dehors ; les sources, les réglages et le .gitignore lui-même vont dans l’historique."
-    }
-   },
-   {
-    "id": "q4",
-    "type": "code_output",
-    "diagram": {
-     "name": "mlb-file-states",
-     "caption": {
-      "en": "The states of a file.",
-      "fr": "Les états d’un fichier."
-     }
-    },
-    "prompt": {
-     "en": "main.cpp was modified (and is tracked). What does the last command print?",
-     "fr": "main.cpp a été modifié (et il est suivi). Qu’affiche la dernière commande ?"
-    },
-    "code": {
-     "lang": "bash",
-     "text": "git add src/main.cpp\ngit restore --staged src/main.cpp\ngit status --short"
-    },
-    "options": [
-     {
-      "id": "a",
-      "correct": true,
-      "text": " M src/main.cpp"
-     },
-     {
-      "id": "b",
-      "text": "M  src/main.cpp"
-     },
-     {
-      "id": "c",
-      "text": "?? src/main.cpp"
-     },
-     {
-      "id": "d",
-      "text": "nothing: the change is discarded"
-     }
-    ],
-    "explain": {
-     "en": "restore --staged only unstages: the edit is still in the working tree, so the M is in the right column.",
-     "fr": "restore --staged ne fait que retirer de la préparation : la modification est toujours dans le répertoire de travail, le M est donc dans la colonne de droite."
-    }
-   },
-   {
-    "id": "q5",
-    "type": "truefalse",
-    "answer": false,
-    "prompt": {
-     "en": "`git commit` needs an internet connection, because the history is kept on GitHub.",
-     "fr": "`git commit` a besoin d’une connexion internet, car l’historique est gardé sur GitHub."
-    },
-    "explain": {
-     "en": "False. The whole history is in the .git folder on your disk; only push and pull talk to a remote.",
-     "fr": "Faux. Tout l’historique est dans le dossier .git sur votre disque ; seuls push et pull parlent à un dépôt distant."
-    }
-   },
-   {
-    "id": "q6",
     "type": "fill_blank",
     "diagram": {
      "name": "mlb-circuit",
@@ -1911,7 +1587,7 @@
     }
    },
    {
-    "id": "q7",
+    "id": "q2",
     "type": "code_output",
     "prompt": {
      "en": "LED 1 is off (led1State is LOW). What value does waitTime get?",
@@ -1946,7 +1622,7 @@
     }
    },
    {
-    "id": "q8",
+    "id": "q3",
     "type": "single",
     "diagram": {
      "name": "mlb-timing",
@@ -1993,6 +1669,209 @@
     "explain": {
      "en": "Non-blocking timing is the point: several jobs, each at its own rhythm, in one loop.",
      "fr": "La temporisation non bloquante est le but : plusieurs travaux, chacun à son rythme, dans une seule boucle."
+    }
+   },
+   {
+    "id": "q4",
+    "type": "code_output",
+    "diagram": {
+     "name": "mlb-file-states",
+     "caption": {
+      "en": "The states of a file.",
+      "fr": "Les états d’un fichier."
+     }
+    },
+    "prompt": {
+     "en": "main.cpp was modified (and is tracked). What does the last command print?",
+     "fr": "main.cpp a été modifié (et il est suivi). Qu’affiche la dernière commande ?"
+    },
+    "code": {
+     "lang": "bash",
+     "text": "git add src/main.cpp\ngit restore --staged src/main.cpp\ngit status --short"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": " M src/main.cpp"
+     },
+     {
+      "id": "b",
+      "text": "M  src/main.cpp"
+     },
+     {
+      "id": "c",
+      "text": "?? src/main.cpp"
+     },
+     {
+      "id": "d",
+      "text": "nothing: the change is discarded"
+     }
+    ],
+    "explain": {
+     "en": "restore --staged only unstages: the edit is still in the working tree, so the M is in the right column.",
+     "fr": "restore --staged ne fait que retirer de la préparation : la modification est toujours dans le répertoire de travail, le M est donc dans la colonne de droite."
+    }
+   },
+   {
+    "id": "q5",
+    "type": "order",
+    "prompt": {
+     "en": "Put the Velxio steps in order, from an empty workspace to a blinking LED.",
+     "fr": "Mettez les étapes Velxio dans l’ordre, d’un espace vide à une LED qui clignote."
+    },
+    "items": [
+     {
+      "id": "a",
+      "text": {
+       "en": "New workspace: ESP32 DevKit V1",
+       "fr": "New workspace : ESP32 DevKit V1"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "+ Add an LED and a resistor",
+       "fr": "+ Add une LED et une résistance"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "Set the resistor to 220 in the inspector",
+       "fr": "Régler la résistance à 220 dans l’inspecteur"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Wire D4 → resistor → LED A, LED C → GND",
+       "fr": "Câbler D4 → résistance → A de la LED, C de la LED → GND"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "Paste the code into sketch.ino and press Run",
+       "fr": "Coller le code dans sketch.ino et appuyer sur Run"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Board, parts, values, wires, then the code and Run.",
+     "fr": "Carte, composants, valeurs, fils, puis le code et Run."
+    }
+   },
+   {
+    "id": "q6",
+    "type": "code_output",
+    "prompt": {
+     "en": "Velxio’s Output shows this. Where is the mistake?",
+     "fr": "L’Output de Velxio affiche ceci. Où est l’erreur ?"
+    },
+    "code": {
+     "lang": "plain",
+     "text": "sketch.ino:9:27: error: expected ';' before '}' token"
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "At the end of the line just before line 9 (a missing ;)",
+       "fr": "À la fin de la ligne juste avant la ligne 9 (un ; manquant)"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "en": "At column 9 of line 27",
+       "fr": "À la colonne 9 de la ligne 27"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "en": "In the circuit: a wire is missing",
+       "fr": "Dans le circuit : un fil manque"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "In libraries.json",
+       "fr": "Dans libraries.json"
+      }
+     }
+    ],
+    "explain": {
+     "en": "file:line:column; the compiler notices the missing ; only when it meets the next token, the }.",
+     "fr": "fichier:ligne:colonne ; le compilateur ne voit le ; manquant qu’en rencontrant le symbole suivant, la }."
+    }
+   },
+   {
+    "id": "q7",
+    "type": "multi",
+    "prompt": {
+     "en": "The upload fails. Which of these can fix it? Choose all that apply.",
+     "fr": "Le téléversement échoue. Lesquelles de ces actions peuvent le réparer ? Choisissez toutes les bonnes réponses."
+    },
+    "options": [
+     {
+      "id": "a",
+      "correct": true,
+      "text": {
+       "en": "Close the Serial Monitor that holds the port",
+       "fr": "Fermer le moniteur série qui tient le port"
+      }
+     },
+     {
+      "id": "b",
+      "correct": true,
+      "text": {
+       "en": "Hold BOOT during Connecting…",
+       "fr": "Maintenir BOOT pendant Connecting…"
+      }
+     },
+     {
+      "id": "c",
+      "correct": true,
+      "text": {
+       "en": "Use a USB cable that carries data",
+       "fr": "Utiliser un câble USB qui transporte les données"
+      }
+     },
+     {
+      "id": "d",
+      "text": {
+       "en": "Run git commit first",
+       "fr": "Lancer d’abord git commit"
+      }
+     },
+     {
+      "id": "e",
+      "text": {
+       "en": "Raise monitor_speed",
+       "fr": "Augmenter monitor_speed"
+      }
+     }
+    ],
+    "explain": {
+     "en": "Port, cable, driver and boot mode are the usual causes; Git and the monitor speed have nothing to do with uploading.",
+     "fr": "Le port, le câble, le pilote et le mode de démarrage sont les causes habituelles ; Git et la vitesse du moniteur n’ont rien à voir avec le téléversement."
+    }
+   },
+   {
+    "id": "q8",
+    "type": "truefalse",
+    "answer": true,
+    "prompt": {
+     "en": "In Velxio, Run compiles the code first if it has changed.",
+     "fr": "Dans Velxio, Run compile d’abord le code s’il a changé."
+    },
+    "explain": {
+     "en": "True: Run = compile if needed, then start the emulated board.",
+     "fr": "Vrai : Run = compiler si nécessaire, puis démarrer la carte émulée."
     }
    }
   ]

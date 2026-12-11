@@ -1,0 +1,143 @@
+{
+  "format": "velxio-project",
+  "version": 1,
+  "name": "MultiLedBlink-step3",
+  "boards": [
+    {
+      "id": "esp32",
+      "boardKind": "esp32",
+      "x": 50,
+      "y": 50,
+      "activeFileGroupId": "group-esp32",
+      "languageMode": "arduino",
+      "serialBaudRate": 115200
+    }
+  ],
+  "fileGroups": {
+    "group-esp32": [
+      {
+        "name": "sketch.ino",
+        "content": "#include <Arduino.h>\n// Arduino Blink Example\n\nconstexpr uint8_t LED_PIN = 4;\nconstexpr uint32_t Dl_MS = 500;\n\n// ---- LED 1: 1.2 s ON, 0.8 s OFF\nconst int LED1_PIN = 4;\nconst unsigned long HIGH_TIME_1 = 1200; // 1.2 seconds\nconst unsigned long LOW_TIME_1  = 800;  // 0.8 seconds\n\nunsigned long previousMillis1 = 0;\nbool led1State = HIGH;\n\nvoid setupTask1() {\n  pinMode(LED1_PIN, OUTPUT);\n  digitalWrite(LED1_PIN, led1State); // Start ON\n}\n\nvoid loopTask1() {\n  unsigned long currentMillis = millis();\n  unsigned long waitTime = (led1State == HIGH) ? HIGH_TIME_1 : LOW_TIME_1;\n\n  if (currentMillis - previousMillis1 >= waitTime) {\n    previousMillis1 = currentMillis;\n    led1State = !led1State;           // Flip between HIGH and LOW\n    digitalWrite(LED1_PIN, led1State);\n  }\n}\n\n// ---- LED 2: 0.5 s ON, 0.5 s OFF\nconst int LED2_PIN = 5;\nconst unsigned long HIGH_TIME_2 = 500;  // 0.5 seconds\nconst unsigned long LOW_TIME_2  = 500; // 0.5 seconds\n\nunsigned long previousMillis2 = 0;\nbool led2State = HIGH;\n\nvoid setupTask2() {\n  pinMode(LED2_PIN, OUTPUT);\n  digitalWrite(LED2_PIN, led2State); // Start ON\n}\n\nvoid loopTask2() {\n  unsigned long currentMillis = millis();\n  unsigned long waitTime = (led2State == HIGH) ? HIGH_TIME_2 : LOW_TIME_2;\n\n  if (currentMillis - previousMillis2 >= waitTime) {\n    previousMillis2 = currentMillis;\n    led2State = !led2State;           // Flip between HIGH and LOW\n    digitalWrite(LED2_PIN, led2State);\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n    setupTask1();\n    setupTask2();\n}\n\nvoid loop() {\n  loopTask1();\n  loopTask2();\n}"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "r1",
+      "metadataId": "resistor",
+      "x": 320,
+      "y": 205,
+      "properties": {
+        "value": "220"
+      }
+    },
+    {
+      "id": "led1",
+      "metadataId": "led",
+      "x": 470,
+      "y": 190,
+      "properties": {
+        "color": "red"
+      }
+    },
+    {
+      "id": "r2",
+      "metadataId": "resistor",
+      "x": 320,
+      "y": 105,
+      "properties": {
+        "value": "220"
+      }
+    },
+    {
+      "id": "led2",
+      "metadataId": "led",
+      "x": 470,
+      "y": 90,
+      "properties": {
+        "color": "green"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "waypoints": [],
+      "id": "w-gpio4-r1",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "4"
+      },
+      "end": {
+        "componentId": "r1",
+        "pinName": "1"
+      },
+      "color": "#e67e22"
+    },
+    {
+      "waypoints": [],
+      "id": "w-r1-led1",
+      "start": {
+        "componentId": "r1",
+        "pinName": "2"
+      },
+      "end": {
+        "componentId": "led1",
+        "pinName": "A"
+      },
+      "color": "#e67e22"
+    },
+    {
+      "waypoints": [],
+      "id": "w-led1-gnd",
+      "start": {
+        "componentId": "led1",
+        "pinName": "C"
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "GND.1"
+      },
+      "color": "#2c3e50"
+    },
+    {
+      "waypoints": [],
+      "id": "w-gpio5-r2",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "5"
+      },
+      "end": {
+        "componentId": "r2",
+        "pinName": "1"
+      },
+      "color": "#27ae60"
+    },
+    {
+      "waypoints": [],
+      "id": "w-r2-led2",
+      "start": {
+        "componentId": "r2",
+        "pinName": "2"
+      },
+      "end": {
+        "componentId": "led2",
+        "pinName": "A"
+      },
+      "color": "#27ae60"
+    },
+    {
+      "waypoints": [],
+      "id": "w-led2-gnd",
+      "start": {
+        "componentId": "led2",
+        "pinName": "C"
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "GND.1"
+      },
+      "color": "#2c3e50"
+    }
+  ],
+  "activeBoardId": "esp32"
+}

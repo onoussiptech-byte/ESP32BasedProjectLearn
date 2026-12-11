@@ -1,0 +1,106 @@
+$ pio run
+Processing nodemcu-32s (platform: espressif32; board: nodemcu-32s; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/nodemcu-32s.html
+PLATFORM: Espressif 32 (8.0.0) > NodeMCU-32S
+HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - framework-arduinoespressif32 @ 4.30312.261116 (3.3.12) 
+ - framework-arduinoespressif32-esp32-libs @ 3.3.12 
+ - tool-esptool @ 2.50400.0 (5.4.0) 
+ - tool-riscv32-esp-elf-gdb @ 11.2.0+20220823 
+ - tool-xtensa-esp-elf-gdb @ 11.2.0+20230208 
+ - toolchain-riscv32-esp @ 14.2.0+20260121 
+ - toolchain-xtensa-esp-elf @ 14.2.0+20260121
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 44 compatible libraries
+Scanning dependencies...
+No dependencies
+Building in release mode
+Compiling .pio\build\nodemcu-32s\src\main.cpp.o
+Building .pio\build\nodemcu-32s\bootloader.bin
+Generating partitions .pio\build\nodemcu-32s\partitions.bin
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\ColorFormat.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\Esp.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\FirmwareMSC.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\FunctionalInterrupt.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\HEXBuilder.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\HWCDC.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\HardwareSerial.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\HashBuilder.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\IPAddress.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\MD5Builder.cpp.o
+esptool v5.4.0
+Creating ESP32 image...
+Merged 2 ELF sections.
+Successfully created ESP32 image.
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\MacAddress.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\Print.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\Stream.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\StreamString.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\StringUtils.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\Tone.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\USB.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\USBCDC.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\USBHost.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\USBMSC.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\WMath.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\WString.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\base64.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\cbuf.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\chip-debug-report.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-adc.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-bt.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-cpu.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-dac.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-gpio.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-hosted.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-i2c-ng.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-i2c-slave.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-i2c.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-ldo.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-ledc.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-log-wrapper.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-matrix.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-misc.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-periman.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-psram.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-rgb-led.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-rmt.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-sigmadelta.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-spi.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-time.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-timer.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-tinyusb.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-touch-ng.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-touch.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\esp32-hal-uart.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\firmware_msc_fat.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\freertos_stats.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\idf_openthread_mpool_wrapper.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\libb64\cdecode.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\libb64\cencode.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\main.cpp.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\stdlib_noniso.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\wiring_pulse.c.o
+Compiling .pio\build\nodemcu-32s\FrameworkArduino\wiring_shift.c.o
+Archiving .pio\build\nodemcu-32s\libFrameworkArduino.a
+Linking .pio\build\nodemcu-32s\firmware.elf
+Retrieving maximum program size .pio\build\nodemcu-32s\firmware.elf
+Checking size .pio\build\nodemcu-32s\firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]   6.7% (used 22100 bytes from 327680 bytes)
+Flash: [==        ]  19.2% (used 251244 bytes from 1310720 bytes)
+Building .pio\build\nodemcu-32s\firmware.bin
+esptool v5.4.0
+Creating ESP32 image...
+Merged 3 ELF sections.
+Successfully created ESP32 image.
+========================= [SUCCESS] Took N seconds =========================
+src\main.cpp: In function 'void setup()':
+src\main.cpp:8:7: warning: unused variable 'result' [-Wunused-variable]
+    8 |   int result = myFunction(2, 3);
+      |       ^~~~~~

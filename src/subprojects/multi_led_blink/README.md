@@ -1,4 +1,4 @@
-# MultiLED Blink (lessons 1.8.9 and 1.8.10)
+# MultiLED Blink (lessons 1.8.7 to 1.8.10)
 
 Two LEDs blink at different rhythms on an ESP32 (NodeMCU-32S board, PlatformIO, Arduino framework), without `delay()`:
 
@@ -32,3 +32,17 @@ The `.txt` files are the output of the tutorial's git commands, recorded in a fr
 
 Lessons quote these files with `"project": "multiled"` (code, `"firmware": "step2/src/main.cpp"`) and
 `"project": "multigit"` (transcripts, `"firmware": "04-first-commit.txt"`).
+
+## `pio/`: real PlatformIO output
+
+Made by `src/tools/make_multiled_pio.py`, which runs PlatformIO Core 6.2.0 on copies of the steps: `01-version`,
+`02-boards` (nodemcu-32s), `03-init`, `04-build-step0`, `05-build-step1`, `06-build-step4`, `07-targets`, `08-clean`. Only
+the scratch path (shown as `C:\Projects\MultiLedBlink`), the home folder (`C:\Users\you`) and the timings are rewritten.
+Lessons quote them with `"project": "multipio"`.
+
+## `velxio/`: the circuit and code as Velxio projects
+
+`MultiLedBlink-step1.vlx` to `-step4.vlx`, made by `src/tools/make_multiled_velxio.py`: an ESP32 DevKit V1, LED 1 (red)
+on GPIO 4 and LED 2 (green) on GPIO 5, each through 220 Ω to GND. `main.cpp` becomes `sketch.ino`; the module files keep
+their names. Open one with File > Open project in Velxio (velxio.dev or a local copy). Lessons quote them with
+`"project": "multivlx"`.

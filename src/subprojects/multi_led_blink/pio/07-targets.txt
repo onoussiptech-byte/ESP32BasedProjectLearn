@@ -1,0 +1,9 @@
+$ pio run --list-targets
+Environment    Group     Name         Title                        Description
+-------------  --------  -----------  ---------------------------  ----------------------
+nodemcu-32s    Platform  buildfs      Build Filesystem Image
+nodemcu-32s    Platform  erase        Erase Flash
+nodemcu-32s    Platform  size         Program Size                 Calculate program size
+nodemcu-32s    Platform  upload       Upload
+nodemcu-32s    Platform  uploadfs     Upload Filesystem Image
+nodemcu-32s    Platform  uploadfsota  Upload Filesystem Image OTA

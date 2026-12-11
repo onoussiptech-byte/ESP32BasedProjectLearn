@@ -337,6 +337,34 @@ fast-forward merge is; what .gitignore keeps out and why; which commit `HEAD` po
   'none'`, and browsers re-check a worker at most 24 h old on every navigation), the new worker installs, takes over
   (skipWaiting + clients.claim) and refreshes the old pages. The "Update now" bar of 2.0.1 stays as the manual way.
 
+## 8q. Version 2.2: MultiLED Blink in four parts, 1.8.7 to 1.8.10
+
+The two 2.1 sub-lessons were redone as four, to teach PlatformIO and Velxio in detail beside the ESP32 and Git, for a
+reader who knows none of them. 1.8.7 and 1.8.8 replace the planned "The 1-Wire bus" and "Using a library" (they had no
+content). 17 teaching pages, 8 questions per sub-lesson (all six question types). The 2.1 text of 1.8.9/1.8.10 is reused
+inside the new pages, with its references between parts renumbered.
+
+- 1.8.7 Part 1 (2 pages): the project and its five steps; the ESP32 development board for a beginner (`pio boards`
+  output, USB chip, 3.3 V, EN/BOOT, pins to avoid); source -> firmware.bin -> flash, drawing `mlb-tools`; setup()/loop();
+  installing VS Code + PlatformIO (pio-install, pio-home, `pio --version`), Velxio (velxio.dev or Docker, .vlx export),
+  Git + GitHub Desktop and the first-time setup.
+- 1.8.8 Part 2 (5 pages): PlatformIO words (platform, board, framework, environment), the VS Code window, toolbar and
+  Project Tasks (pio-editor, pio-toolbar, pio-tasks); Project Wizard (pio-wizard) and `pio project init`; the template
+  line by line; platformio.ini line by line and options; the first build read line by line, targets, clean; version
+  control from zero, `git init`, `.gitignore`, three areas; first commit (commands and GitHub Desktop).
+- 1.8.9 Part 3 (5 pages): LED circuit and breadboard; Velxio in detail (window, + Add, inspector, wiring keys, .vlx);
+  step 1 in Velxio (compile, run, serial, a real compile error) and with PlatformIO (build, upload, monitor, upload
+  problems); commit; why delay() blocks; step 2 millis() checked on the Scope; the staging mistake.
+- 1.8.10 Part 4 (5 pages): step 3 with both rhythms on the Scope; branch; step 4 modules created in VS Code and Velxio;
+  one compile per .cpp and one link, from the real build output; linkage; commit, merge, tag; history, publish, cheat
+  sheet, professional habits.
+
+Material added: `src/subprojects/multi_led_blink/pio/` (real PlatformIO output, `"project": "multipio"`, made by
+`src/tools/make_multiled_pio.py`) and `velxio/MultiLedBlink-step1..4.vlx` (Velxio projects, made by
+`src/tools/make_multiled_velxio.py`; steps 3 and 4 were run in Velxio). Figures: velxio-mlb-* (8 own screenshots of the
+local Velxio, AGPL-3.0; Velxio's docs give no licence, so none of their pictures are cropped) and pio-* (6 crops of the
+PlatformIO docs, Apache-2.0, licence in licenses/). The update of old installed copies is the 2.1 mechanism, unchanged.
+
 ## 9. Order of work
 
 1. Overview, Account, Settings, workspace switch, separate scores, recovery code removed, Tabs 3 and 4 with all titles (EN/FR).

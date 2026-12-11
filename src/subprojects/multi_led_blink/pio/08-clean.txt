@@ -1,0 +1,7 @@
+$ pio run -t clean
+Processing nodemcu-32s (platform: espressif32; board: nodemcu-32s; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+Removing .pio\build\nodemcu-32s
+Done cleaning
+========================= [SUCCESS] Took N seconds =========================
